@@ -1,0 +1,190 @@
+/* Bookings page cards, DS3 (user's references, 3 Dec 2026): event banner, date box, title, count chips,
+   and a gold upgrade strip tucked under the card. Existing design keeps its own card. Colours: DS3 tokens only. */
+#screen .ub-body .ub-ev.bc.bc.bc{display:block!important;position:relative;z-index:1;isolation:isolate;overflow:hidden!important;padding:0!important;gap:0!important;border:1px solid var(--border-tertiary)!important;border-radius:24px!important;background:var(--bg-primary)!important;color:var(--content-primary)!important;box-shadow:none!important;text-align:start}
+.bc-media{position:absolute;inset:0 0 auto;height:138px;display:block;overflow:hidden;z-index:0}
+.ub-ev.bc .bc-media img.bc-img{width:100%!important;height:100%!important;border-radius:0!important;object-fit:cover;display:block}
+.bc-media img.bc-img[data-art="event-3"]{object-position:50% 74%;-webkit-mask-image:linear-gradient(to bottom,black 75%,transparent 80%);mask-image:linear-gradient(to bottom,black 75%,transparent 80%)}   /* the poster's sponsor strip stays out of the card */
+.bc-media::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,color-mix(in srgb,var(--bg-primary) 6%,transparent) 0,color-mix(in srgb,var(--bg-primary) 18%,transparent) 52%,color-mix(in srgb,var(--bg-primary) 70%,transparent) 78%,var(--bg-primary) 99%)}
+.bc-body{position:relative;z-index:1;display:flex;flex-direction:column;gap:14px;padding:116px 16px 16px}
+.bc-row{display:flex;align-items:center;gap:12px}
+.bc-date{flex:none;width:58px;height:66px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid var(--border-tertiary);border-radius:16px;background:color-mix(in srgb,var(--bg-primary) 72%,transparent)}
+.bc-date i{font-style:normal;font-size:12px;line-height:16px;font-weight:600;color:var(--bg-accent)}
+.bc-date b{font-size:18px;line-height:22px;font-weight:600;color:var(--content-primary)}
+.bc-date em{font-style:normal;font-size:14px;line-height:18px;font-weight:600;color:var(--content-primary)}
+.bc-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.bc-tx b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:17px;line-height:24px;font-weight:600;color:var(--content-primary)}
+.bc-tx small{font-size:13px;line-height:18px;color:var(--content-secondary)}
+.bc-chips{display:flex;flex-wrap:wrap;gap:8px}
+.bc-chip{display:inline-flex;align-items:center;gap:6px;height:28px;box-sizing:border-box;padding:0 10px;border:1px solid var(--border-tertiary);border-radius:999px;background:var(--bg-secondary);font-size:13px;line-height:18px;font-weight:600;white-space:nowrap;color:var(--content-primary)}
+.bc-chip svg{width:14px;height:14px;flex:none}
+#screen .ub-ev.bc .ub-newtag{top:10px;right:10px;z-index:3}
+/* upgrade strip */
+#screen .ub-body .bc-upg{position:relative;z-index:0;flex:none;display:flex;align-items:center;gap:8px;width:calc(100% - 40px);height:78px;box-sizing:border-box;margin:-24px 20px 0;padding:24px 16px 0;border:0;border-radius:0 0 24px 24px;overflow:hidden;text-align:start;background:linear-gradient(100deg,color-mix(in srgb,var(--bg-brand-2) 36%,var(--bg-primary)) 0,color-mix(in srgb,var(--bg-brand-2) 26%,var(--bg-primary)) 55%,color-mix(in srgb,var(--bg-brand-2) 6%,var(--bg-primary)) 100%)}
+.bc-upg-ic{position:relative;display:block;flex:none;width:52px;height:52px;margin:0 -2px 0 -4px}
+/* the same light that crosses the words passes over the tickets first, clipped to their shape */
+.bc-upg-ic::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 40%,color-mix(in srgb,var(--content-primary) 72%,transparent) 50%,transparent 60%) 100% 0/300% 100% no-repeat;-webkit-mask:url(../assets/ticket-upgrade-gold-sharp.png) center/contain no-repeat;mask:url(../assets/ticket-upgrade-gold-sharp.png) center/contain no-repeat}
+@keyframes bc-shine-ic{0%{background-position:100% 0}30%,100%{background-position:0 0}}
+.bc-upg img{display:block;width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 2px 3px color-mix(in srgb,var(--bg-primary) 70%,transparent))}
+.bc-upg-t{position:relative;flex:1;min-width:0;font-size:15px;line-height:22px;font-weight:600;letter-spacing:.1875px;background:linear-gradient(105deg,transparent 41%,var(--content-primary) 50%,transparent 59%) 100% 0/250% 100% no-repeat,linear-gradient(90deg,color-mix(in srgb,var(--content-warning) 40%,var(--content-primary)),color-mix(in srgb,var(--content-warning) 55%,var(--bg-brand-6)));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:var(--content-warning)}
+/* a light shine crosses the words once, as the strip comes into view (.is-shine, set by u3Shine in js/upgrades.js).
+   --shine-at is negative after a redraw, so a shine already running carries on and does not start again */
+@media (prefers-reduced-motion:no-preference){
+  .is-shine .bc-upg-ic::after{animation:bc-shine-ic 3.2s ease-in-out var(--shine-at,0s) 1 backwards}
+  .is-shine .bc-upg-t{animation:bc-shine 3.2s ease-in-out calc(.4s + var(--shine-at,0s)) 1 backwards}
+}
+@keyframes bc-shine{0%{background-position:100% 0,0 0}55%,100%{background-position:0 0,0 0}}
+@media (prefers-reduced-motion:reduce){.bc-upg-t{animation:none}.bc-upg-ic::after{display:none}}
+/* the home button: the same light, again every 5 seconds (about 1s of sweep, then rest) */
+.hu-cta{overflow:hidden}
+.hu-cta::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(105deg,transparent 40%,color-mix(in srgb,var(--content-primary) 55%,transparent) 50%,transparent 60%) 100% 0/300% 100% no-repeat}
+@keyframes hu-shine{0%{background-position:100% 0}20%,100%{background-position:0 0}}
+@media (prefers-reduced-motion:no-preference){.hu-cta::after{animation:hu-shine 5s ease-in-out .4s infinite}}
+@media (prefers-reduced-motion:reduce){.hu-cta::after{display:none}}
+/* the home headline and its tickets: the same light, again every 5 seconds (the words follow the tickets by .4s) */
+@keyframes hu-shine-t{0%{background-position:100% 0,0 0}35%,100%{background-position:0 0,0 0}}
+@media (prefers-reduced-motion:no-preference){
+  #screen .hu-head .bc-upg-ic::after{animation:hu-shine 5s ease-in-out infinite}
+  #screen .hu-head .bc-upg-t{animation:hu-shine-t 5s ease-in-out .4s infinite}
+}
+.bc-upg>svg{position:relative;flex:none;color:color-mix(in srgb,var(--content-warning) 55%,var(--bg-brand-6))}
+.bc-spark{position:absolute;inset:24px 0 0;pointer-events:none}
+.bc-spark i{position:absolute;width:12px;height:12px;background:var(--content-primary);opacity:.24;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+.bc-spark i:nth-child(1){left:12px;top:5px}
+.bc-spark i:nth-child(2){left:56%;top:1px;width:10px;height:10px}
+.bc-spark i:nth-child(3){left:74px;bottom:7px;width:8px;height:8px}
+[dir="rtl"] .bc-upg>svg{transform:scaleX(-1)}
+/* home entry point for ticket upgrades */
+.hu-head{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 16px 16px;text-align:center}
+/* one soft pool of light behind the tickets: eased steps so no ring shows, and it is gone before the filters above and the card below */
+.hu-head::before{content:"";position:absolute;z-index:-1;inset:-20px 0 0;pointer-events:none;background:radial-gradient(ellipse 50% 50% at 50% 50%,color-mix(in srgb,var(--bg-brand-2) 44%,transparent) 0,color-mix(in srgb,var(--bg-brand-2) 35%,transparent) 18%,color-mix(in srgb,var(--bg-brand-2) 23%,transparent) 36%,color-mix(in srgb,var(--bg-brand-2) 13%,transparent) 54%,color-mix(in srgb,var(--bg-brand-2) 6%,transparent) 70%,color-mix(in srgb,var(--bg-brand-2) 2%,transparent) 85%,transparent 100%)}
+.hu .bc-upg-ic{width:80px;height:80px;margin:-7px 0 -9px}   /* the margins take back the transparent edge of the image */
+.hu .bc-upg-ic img{display:block;width:80px;height:80px;object-fit:contain}
+.hu .bc-upg-t{flex:none;max-width:100%;margin:0;font-size:18px;line-height:24px;font-weight:700;letter-spacing:-.09px}   /* DS3 title body */
+.hu-spark{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.hu-spark i{position:absolute;width:12px;height:12px;background:var(--bg-brand-2);opacity:.62;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+.hu-spark i:nth-child(1){left:32%;top:2px}
+.hu-spark i:nth-child(2){left:78%;top:20px;width:9px;height:9px}
+.hu-spark i:nth-child(3){left:25%;top:45px;width:9px;height:9px}
+.hu-spark i:nth-child(4){left:68%;top:38px}
+.hu-spark i:nth-child(5){left:13%;top:60px;width:9px;height:9px}
+/* the stars twinkle gently, each on its own beat so they never blink together */
+.hu-spark i{animation:hu-twinkle 3.2s ease-in-out infinite}
+.hu-spark i:nth-child(2){animation-duration:2.6s;animation-delay:-1.1s}
+.hu-spark i:nth-child(3){animation-duration:3.8s;animation-delay:-2.3s}
+.hu-spark i:nth-child(4){animation-duration:2.9s;animation-delay:-.5s}
+.hu-spark i:nth-child(5){animation-duration:3.5s;animation-delay:-1.8s}
+@keyframes hu-twinkle{0%,100%{opacity:.22;transform:scale(.72)}50%{opacity:.85;transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.hu-spark i{animation:none}}
+.hu-wrap{margin:0 16px}
+.hu-wrap--off{border-radius:24px 24px 0 0;background:linear-gradient(var(--bg-brand-5) 0 60px,transparent 60px)}
+.hu-off{display:flex;align-items:center;justify-content:center;gap:6px;min-height:26px;box-sizing:border-box;margin:0;padding:4px 16px 2px;text-align:center;font-size:13px;line-height:20px;font-weight:600;color:var(--content-inverse)}
+.hu-off svg{flex:none}
+.hu-card{position:relative;padding:16px;border:1px solid color-mix(in srgb,var(--content-primary) 20%,transparent);border-radius:24px;background:linear-gradient(135deg,var(--bg-secondary) 0,var(--bg-primary) 34%,var(--bg-primary) 68%,var(--bg-secondary) 100%)}
+.hu-main{display:flex;align-items:center;gap:12px;width:100%;padding:0;border:0;background:none;color:var(--content-primary);text-align:start}
+.hu-main::after{content:"";position:absolute;inset:0;border-radius:inherit}   /* the whole card opens the tickets; the gold button sits above this */
+.hu .hu-main img.hu-art{flex:none;width:78px;height:78px;border-radius:16px;object-fit:cover}
+.hu-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.hu-tx small{font-size:13px;line-height:20px;font-weight:600;letter-spacing:.1625px;color:var(--bg-accent)}
+.hu-tx b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:17px;line-height:24px;font-weight:600}
+.hu-tx>span{font-size:13px;line-height:20px;letter-spacing:.13px;color:var(--content-secondary)}
+.hu-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.hu-can{display:flex;flex-direction:column;min-width:0}
+.hu-can small{font-size:13px;line-height:20px;letter-spacing:.13px;color:var(--content-secondary)}
+.hu-can b{font-size:15px;line-height:22px;font-weight:600;letter-spacing:.1875px;color:var(--content-primary)}
+.hu-cta{position:relative;z-index:1;display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 16px;border:1px solid color-mix(in srgb,var(--content-warning) 62%,var(--bg-brand-6));border-radius:999px;font-size:15px;line-height:22px;font-weight:700;letter-spacing:.1875px;white-space:nowrap;color:var(--bg-primary);background:linear-gradient(90deg,color-mix(in srgb,color-mix(in srgb,var(--content-warning) 55%,var(--bg-brand-6)) 55%,var(--bg-primary)) 0,color-mix(in srgb,var(--content-warning) 34%,var(--content-primary)) 22%,color-mix(in srgb,color-mix(in srgb,var(--content-warning) 66%,var(--bg-brand-6)) 78%,var(--content-primary)) 48%,color-mix(in srgb,color-mix(in srgb,var(--content-warning) 52%,var(--bg-brand-6)) 74%,var(--bg-primary)) 78%,color-mix(in srgb,color-mix(in srgb,var(--content-warning) 55%,var(--bg-brand-6)) 80%,var(--bg-primary)) 100%)}
+[dir="rtl"] .hu-cta svg{transform:scaleX(-1)}
+
+/* ---------- tickets page: the upgrade pill (user's reference) ---------- */
+#screen .u3-mtban .bc-pill{position:relative;display:flex;align-items:center;gap:8px;width:100%;min-height:66px;box-sizing:border-box;padding:8px 16px 8px 0;overflow:hidden;border:1px solid var(--border-tertiary);border-radius:24px;text-align:start;cursor:pointer;background:linear-gradient(95deg,color-mix(in srgb,var(--bg-brand-2) 36%,var(--bg-primary)) 0,color-mix(in srgb,var(--bg-brand-2) 28%,var(--bg-primary)) 45%,color-mix(in srgb,var(--bg-brand-2) 7%,var(--bg-primary)) 100%)}
+#screen .u3-mtban .bc-spark{inset:0}
+#screen .u3-mtban .bc-spark i:nth-child(1){left:12px;top:2px}
+#screen .u3-mtban .bc-spark i:nth-child(2){left:56px;top:7px;width:9px;height:9px}
+#screen .u3-mtban .bc-spark i:nth-child(3){position:absolute;left:51%;top:-4px;bottom:auto;width:12px;height:12px}
+#screen .u3-mtban .bc-spark i:nth-child(4){position:absolute;left:84%;bottom:-3px;width:12px;height:12px}
+#screen .u3-mtban .bc-spark i:nth-child(5){position:absolute;right:6px;bottom:11px;width:8px;height:8px}
+#screen .u3-mtban .bc-upg-ic{flex:none;align-self:stretch;position:relative;width:62px;height:auto;margin:0}
+/* the whole tilted art stays inside the pill: at 56px and -14deg it reaches about 27px left and 29px right of its centre */
+#screen .u3-mtban .bc-upg-ic img,#screen .u3-mtban .bc-upg-ic::after{position:absolute;left:5px;top:50%;width:56px;height:56px;margin-top:-28px;transform:rotate(-14deg)}
+#screen .u3-mtban .bc-upg-ic::after{content:"";right:auto;bottom:auto}
+#screen .u3-mtban .bc-pill-tx{position:relative;display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+#screen .u3-mtban .bc-upg-t{flex:none;align-self:flex-start;max-width:100%;font-size:15px;line-height:22px;font-weight:600;letter-spacing:.1875px}   /* DS3 body bold */
+#screen .u3-mtban .bc-pill-sub{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;min-height:20px;font-size:13px;line-height:20px;font-weight:400;letter-spacing:.13px;color:var(--content-secondary)}
+#screen .u3-mtban .bc-pill-sub .u3-price{display:inline-flex;vertical-align:bottom}
+#screen .u3-mtban .bc-pill-sub--low{font-weight:600;color:var(--content-warning)}
+#screen .u3-mtban .bc-pill-low{font-weight:600;color:var(--content-warning)}
+#screen .u3-mtban .bc-pill-off{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--content-brand-5)}
+#screen .u3-mtban .bc-pill-deal{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px}
+#screen .u3-mtban .bc-pill-deal>i{width:4px;height:4px;border-radius:50%;background:var(--content-secondary);opacity:.6}
+#screen .u3-mtban .bc-pill-alt{display:grid}
+#screen .u3-mtban .bc-pill-alt>span{grid-area:1/1;animation:bc-alt 8s ease-in-out infinite}
+#screen .u3-mtban .bc-pill-alt>span+span{animation-delay:-4s}
+@keyframes bc-alt{0%,44%{opacity:1;transform:none}50%,94%{opacity:0;transform:translateY(4px)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#screen .u3-mtban .bc-pill-alt>span{grid-area:auto;animation:none}}   /* no turns: both lines show, one under the other */
+#screen .u3-mtban .bc-pill>svg{position:relative;flex:none;color:color-mix(in srgb,var(--content-warning) 55%,var(--bg-brand-6))}
+#screen .u3-mtban .bc-pill:active{transform:scale(.985)}
+#screen .u3-mtban .bc-pill:focus-visible{outline:2px solid var(--content-primary);outline-offset:2px}
+[dir="rtl"] #screen .u3-mtban .bc-pill>svg,#screen[dir="rtl"] .u3-mtban .bc-pill>svg{transform:scaleX(-1)}
+
+/* ---------- Tickets page header, "Strip" version (user's reference): DS3 type styles and colour tokens only ---------- */
+#screen.u-strip:has(#mtHero) .hdr .ttl{opacity:1;transform:none;display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font-size:15px;line-height:22px;font-weight:600;letter-spacing:.1875px;color:var(--content-primary)}   /* DS3 body bold */
+#screen.u-strip:has(#mtHero) .hdr .mid{min-width:0;flex-direction:column;justify-content:center}
+#screen.u-strip .hdr .mts-n{text-align:center;font-size:12px;line-height:16px;font-weight:400;color:var(--content-secondary)}   /* DS3 caption 1 */
+.u-strip #ubody>.mt-hero.mt-strip{display:block;position:relative;padding:0 0 4px}
+.u-strip #ubody>.mt-strip>img.ub-art{position:absolute;z-index:0;left:0;top:-122px;width:100%;height:190px;margin:0;border-radius:0;object-fit:cover;opacity:.26;filter:blur(14px) saturate(1.2);pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,black 35%,transparent);mask-image:linear-gradient(to bottom,black 35%,transparent)}
+.u-strip .mts{position:relative;z-index:1;display:flex;margin:0;padding:16px 0;overflow-x:auto;scrollbar-width:none;background:color-mix(in srgb,var(--bg-primary) 50%,transparent);border-block:1px solid var(--border-tertiary);-webkit-mask-image:linear-gradient(to right,black calc(100% - 20px),transparent);mask-image:linear-gradient(to right,black calc(100% - 20px),transparent)}
+.u-strip .mts::-webkit-scrollbar{display:none}
+.u-strip .mts{cursor:grab}
+.u-strip .mts.dragging{cursor:grabbing}
+[dir="rtl"] .u-strip .mts{-webkit-mask-image:linear-gradient(to left,black calc(100% - 20px),transparent);mask-image:linear-gradient(to left,black calc(100% - 20px),transparent)}
+.u-strip .mts-c{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 16px;white-space:nowrap}
+.u-strip .mts-c:first-child{padding-inline-start:20px}
+.u-strip .mts-c:last-child{padding-inline-end:20px}
+.u-strip .mts-c+.mts-c{border-inline-start:1px solid var(--border-tertiary)}
+.u-strip .mts-k{text-transform:uppercase}
+.u-strip .mts-more{justify-content:center}
+.u-strip .mts-all{height:32px;padding:0 12px;border:1px solid var(--border-secondary);border-radius:999px;background:none;font-family:inherit;cursor:pointer}
+.u-strip .mts-all:active{background:color-mix(in srgb,var(--content-primary) 10%,transparent)}
+.u-strip .mts-venue{padding:0;border:0;background:none;font-family:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- header "More" dropdown (user's reference): DS3 body L and colour tokens only ---------- */
+#screen .hm-wrap{position:absolute;inset:0;z-index:60}
+#screen .hm-back{position:absolute;inset:0}
+#screen .hm{position:absolute;inset-inline-end:20px;width:266px;padding:8px 0;border:1px solid color-mix(in srgb,var(--content-primary) 10%,transparent);border-radius:20px;background:var(--bg-tertiary);box-shadow:0 16px 40px color-mix(in srgb,var(--bg-primary) 70%,transparent);transform-origin:top right;animation:hm-in .16s ease-out}
+[dir="rtl"] #screen .hm,#screen[dir="rtl"] .hm{transform-origin:top left}
+#screen .hm-i{position:relative;display:flex;align-items:center;gap:16px;width:100%;height:48px;padding:0 24px;border:0;background:none;font-family:inherit;text-align:start;white-space:nowrap;cursor:pointer}
+#screen .hm-i svg{flex:none}
+#screen .hm-i:nth-child(-n+2)::after{content:"";position:absolute;bottom:0;inset-inline:62px 24px;height:1px;background:color-mix(in srgb,var(--content-primary) 18%,transparent)}
+#screen .hm-i:hover,#screen .hm-i:focus-visible{background:color-mix(in srgb,var(--content-primary) 8%,transparent);outline:none}
+@keyframes hm-in{from{opacity:0;transform:scale(.94)}}
+@media (prefers-reduced-motion:reduce){#screen .hm{animation:none}}
+#screen.u-strip .hdr .nav .c>.act{flex:none;min-width:44px}
+#screen.u-strip .hdr .nav .bi[data-hmore]{flex:none;width:44px;min-width:44px;height:44px;border-radius:50%}   /* a true circle, the same as Back */
+
+/* ---------- DS3 audit, Bookings tab: type, spacing and the date-box veil. Ticket upgrades flow only:
+   the Cashless Bookings tab draws the same cards and keeps its own values ---------- */
+body[data-flow="upgrade"] #screen .ub-body .bc-body{gap:12px}
+body[data-flow="upgrade"] #screen .ub-body .bc-date{background:color-mix(in srgb,var(--bg-primary) 70%,transparent)}
+body[data-flow="upgrade"] #screen .ub-body .bc-date i{font-weight:700;letter-spacing:.12px}
+body[data-flow="upgrade"] #screen .ub-body .bc-date b{line-height:24px;font-weight:700;letter-spacing:-.09px}
+body[data-flow="upgrade"] #screen .ub-body .bc-date em{font-size:13px;line-height:20px;font-weight:600;letter-spacing:.1625px}
+body[data-flow="upgrade"] #screen .ub-body .bc-tx small{line-height:20px;font-weight:400;letter-spacing:.13px}
+body[data-flow="upgrade"] #screen .ub-body .bc-chip{gap:4px;padding:0 8px;line-height:20px;font-weight:600;letter-spacing:.1625px}
+body[data-flow="upgrade"] #screen .ub-body .ub-lnk{font-size:15px;line-height:22px;font-weight:600;letter-spacing:.1875px}
+
+/* ---------- DS3 audit, group headings: Bookings tab ("Today", "Upcoming") and My Tickets ---------- */
+body[data-flow="upgrade"] #screen :is(.ub-body,.mt-list) .tp-gh b{font-size:18px;line-height:24px;font-weight:700;letter-spacing:-.09px}
+body[data-flow="upgrade"] #screen :is(.ub-body,.mt-list) .tp-gh span{font-size:13px;line-height:20px;font-weight:400;letter-spacing:.13px}
+
+/* ---------- DS3 audit, My Tickets: ticket text, tags and tab count. Card backgrounds, gradients, cut dots and outlines are untouched.
+   !important only where the older ticket rules use it ---------- */
+body[data-flow="upgrade"] #screen .mt-list .tp-card .tp-band>b{font-size:17px!important;line-height:24px!important;font-weight:600!important}
+body[data-flow="upgrade"] #screen .mt-list .tp-card .tp-band>b .u3-badge[data-tier]{font-size:10px;line-height:14px;font-weight:700;letter-spacing:.1px}
+body[data-flow="upgrade"] #screen .mt-list .tp-card .tp-band .tp-no{font-size:13px!important;line-height:20px!important;font-weight:600;letter-spacing:.1625px}
+body[data-flow="upgrade"] #screen .mt-list .tp-card .tp-grid small{font-size:12px;line-height:16px;font-weight:400;letter-spacing:.12px}
+body[data-flow="upgrade"] #screen .mt-list .tp-card .tp-tags :is(.tag,.u-pill){gap:4px!important;padding:0 8px!important;font-weight:700!important;letter-spacing:.12px}
+body[data-flow="upgrade"] #screen:not(.u-tdark) .mt-list .tp-card .tp-tags :is(.tag,.u-pill){background:var(--u3-bg-t10-inv)!important}
+body[data-flow="upgrade"] #screen:not(.u-tdark) .mt-list .tp-card .tp-qr{background:var(--u3-bg-t5-inv)!important}
+body[data-flow="upgrade"] #screen #ubody>.u-ut i{padding:0 8px;font-size:12px;line-height:16px;font-weight:700;letter-spacing:.12px}
+
+/* ---------- DS3 audit, Add-ons tab: the category filters are the DS3 small chip (32, 44 to touch through .u-app .pill::after) ---------- */
+body[data-flow="upgrade"] #screen #ubody>.u-fchips:has(+.uo-list) .pill{height:32px;min-height:32px!important;padding:0 12px;font-size:13px;line-height:20px;font-weight:700;letter-spacing:.1625px}

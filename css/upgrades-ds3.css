@@ -1,0 +1,1078 @@
+/* Ticket upgrades, DS3 rebuild (27 Nov 2026).
+   Every value comes from the wbk-ds3 webapp Storybook build (theme.ts, iframe.css) and the DS3 component pages.
+   Scope: new upgrade offer components only, prefix .u3-. Loaded last so no old .u-* rule reaches it.
+   Colours: only the --u3-* tokens below; each is either an alias of a prototype token or the exact DS3 value
+   (dark scheme, the prototype has no light theme). Component rules never hold a literal colour. */
+
+/* ---------- 1. Tokens (DS3 name in the comment; dark values from iframe.css) ---------- */
+:root{
+  /* Backgrounds */
+  --u3-bg-primary: var(--bg-primary);                 /* Bg-Primary #0b0b0e */
+  --u3-bg-secondary: var(--bg-secondary);             /* Bg-Secondary #18181b */
+  --u3-bg-tertiary: var(--bg-tertiary);               /* Bg-Tertiary #252528 */
+  --u3-bg-accent: var(--bg-accent);                   /* Bg-Accent / Button CTA-BG #ff2c79 */
+  --u3-bg-primary-inverse: #ffffff;                   /* Bg-Primary-Inverse (Button Primary-BG) */
+  --u3-bg-light-fixed: #ffffff;                       /* Bg-Light-Fixed (the ticket is always white) */
+  --u3-bg-dark-fixed: #0b0b0e;                        /* Bg-Dark-Fixed */
+  --u3-bg-backshade: #000000b2;                       /* Backshade */
+  --u3-bg-disabled: #ffffff0d;                        /* Bg-Disabled */
+  --u3-bg-t5: #ffffff0d;                              /* Transparent/5% */
+  --u3-bg-t10: #ffffff1a;                             /* Transparent/10% */
+  --u3-bg-t20: #ffffff33;                             /* Transparent/20% */
+  --u3-bg-t90: #ffffffe6;                             /* Transparent/90% (Tag on media) */
+  --u3-bg-t5-inv: #0000000d;                          /* Transparent/5% Invers */
+  --u3-bg-t10-inv: #0000001a;                         /* Transparent/10% Invers */
+  --u3-bg-t20-inv: #00000033;                         /* Transparent/20% Invers */
+  --u3-bg-t50-inv: #00000080;                         /* Transparent/50% Invers */
+  --u3-bg-positive: #0f3e21;                          /* Bg-Positive */
+  --u3-bg-positive-t: rgba(34,197,94,.08);            /* Bg-Positive Transparent (Tag Offers) */
+  --u3-bg-notice: #322c00;                            /* Bg-Notice */
+  --u3-bg-negative: #320e0e;                          /* Bg-Negative */
+  --u3-bg-brand: #ff2c79;                             /* Bg-Brand */
+  --u3-bg-brand-t: rgba(255,44,121,.09);              /* Bg-Brand Transparent (stepper with a count) */
+  --u3-bg-brand2: #7b49ff;                            /* Bg-Brand 2 (ticket tier bar) */
+  --u3-bg-brand2-t: rgba(123,73,255,.1);              /* Bg-Brand 2 Transparent (Tag Popular) */
+  --u3-bg-brand3-t: rgba(29,88,255,.11);              /* Bg-Brand 3 Transparent (Tag Trust) */
+  --u3-bg-brand7-t: rgba(255,72,72,.09);              /* Bg-Brand 7 Transparent (Tag Urgent) */
+  --u3-bg-info-strong: #1746cc;                       /* Bg-Info-Strong */
+  /* Content */
+  --u3-content-primary: var(--content-primary);       /* Content-Primary #e4e4e7 */
+  --u3-content-secondary: var(--content-secondary);   /* Content-Secondary #a1a1aa */
+  --u3-content-tertiary: var(--content-tertiary);     /* Content-Tertiary #56565d */
+  --u3-content-accent: #ff2c79;                       /* Content-Accent */
+  --u3-content-primary-inverse: #18181b;              /* Content-Primary-Inverse (Button Primary label) */
+  --u3-content-light-fixed: #ffffff;                  /* Content-Light-Fixed (CTA label, text on art) */
+  --u3-content-dark-fixed: #0b0b0e;                   /* Content-Dark-Fixed (ink on the white ticket) */
+  --u3-content-emph-inverse: #18181b;                 /* Content-Emphasised-Inverse */
+  --u3-content-positive: #22c55e;                     /* Content-Positive */
+  --u3-content-negative: #ff6c6c;                     /* Content-Negative */
+  --u3-content-notice: #fcc800;                       /* Content-Notice */
+  --u3-content-info: #4a79ff;                         /* Content-Info */
+  --u3-content-disabled: #ffffff4d;                   /* Content-Disabled */
+  --u3-content-brand2: #af91ff;                       /* Content-Brand 2 */
+  --u3-content-brand3: #779aff;                       /* Content-Brand 3 */
+  --u3-content-brand7: #ff4848;                       /* Content-Brand 7 */
+  /* Borders */
+  --u3-border-primary: var(--border-primary);         /* Border-Primary #e4e4e7 (the one selected item) */
+  --u3-border-tertiary: var(--border-tertiary);   /* Border-Tertiary 10%, one value for the whole prototype */
+  --u3-border-dimmed: var(--border-dimmed);       /* Border-Dimmed 5% */
+  --u3-border-dimmed-light: #0000000f;                /* Border-Dimmed 6%, light scheme (the white ticket style) */
+  --u3-border-accent: #ff2c79;                        /* Border-accent */
+  --u3-bg-secondary-inverse: #e4e4e7;                 /* Bg-Secondary-Inverse (Toast) */
+  /* Tier identity: DS3 keeps tier colour as organiser data; mapped to brand-ramp tokens (white label 4.9:1 or more) */
+  --u3-tier-ga1: #3c3c43;                             /* Greys/600, a neutral for general admission */
+  --u3-tier-prem: #1d58ff;                            /* Bg-Brand 3 */
+  --u3-tier-vip: #7b49ff;                             /* Bg-Brand 2 (VIP colour in the DS3 TicketBadge stories) */
+  --u3-border-secondary: #ffffff4d;                   /* Border-Secondary (Radio and Checkbox ring) */
+  /* Shadows the DS3 code itself uses (no DS3 token yet), declared once */
+  --u3-shadow-pill: 0 2px 8px rgba(0,0,0,.28);                              /* Add button */
+  --u3-shadow-hint: 0 1px 3px rgba(0,0,0,.40),0 6px 16px rgba(0,0,0,.32);    /* Stepper hint */
+  --u3-shadow-toast: 0 2px 6px rgba(0,0,0,.30),0 14px 36px rgba(0,0,0,.48);  /* Toast */
+  /* Type */
+  --u3-font: Figtree, -apple-system, 'SF Arabic', 'Noto Sans Arabic', 'Geeza Pro', 'Segoe UI', Tahoma, sans-serif;
+  /* Motion */
+  --u3-ease: cubic-bezier(.32,.72,0,1);               /* sheet and dock curve */
+  --u3-ease-out: cubic-bezier(.22,1,.36,1);           /* --ease-smooth-out */
+  --u3-ease-rise: cubic-bezier(.23,1,.32,1);          /* rail and stagger rise */
+}
+
+/* ---------- 2. Base: what every .u3 component resets (old .u-app rules otherwise reach it) ---------- */
+.u3,.u3 *{box-sizing:border-box;font-family:var(--u3-font);-webkit-font-smoothing:antialiased}
+.u3,.u3-toast{font-weight:400}   /* DS3 weights only: the prototype body is 350 */
+.u3 *,.u3-toast *{letter-spacing:inherit}   /* beats .u-app *{letter-spacing:normal}; type classes set the value */
+[dir=rtl] .u3,[dir=rtl] .u3 *{font-family:Vazirmatn,var(--u3-font);letter-spacing:0}   /* Arabic letters join: no tracking */
+:where(.u3) button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}   /* low specificity: every u3 class wins */
+.u3 button,.u-app button[class*="u3-"]{min-height:0}   /* beats .u-app button{min-height:44px}; sizes come from each component */
+.u3 p,.u3 h2,.u3 h3,.u3 h4{margin:0}
+.u3 .wi,.u3 .u3-rial{flex:none;display:block}
+[dir=rtl] .u3 .wi-mirror{transform:scaleX(-1)}
+
+/* ---------- 3. Type (17 DS3 styles, theme.ts values: weights 400 / 600 / 700 / 900) ---------- */
+.u3-t-display-xs{font-size:24px;line-height:28px;font-weight:900;letter-spacing:-.5px;text-transform:uppercase}
+.u3-t-display-s{font-size:32px;line-height:36px;font-weight:900;letter-spacing:-.5px;text-transform:uppercase}
+.u3-t-title-screen{font-size:30px;line-height:34px;font-weight:700;letter-spacing:-.15px}
+.u3-t-title-section{font-size:22px;line-height:28px;font-weight:700;letter-spacing:-.11px}
+.u3-t-title-body{font-size:18px;line-height:24px;font-weight:700;letter-spacing:-.09px}
+.u3-t-body-l{font-size:17px;line-height:24px;font-weight:400;letter-spacing:.085px}
+.u3-t-body{font-size:15px;line-height:22px;font-weight:400;letter-spacing:.15px}
+.u3-t-body-s{font-size:13px;line-height:20px;font-weight:400;letter-spacing:.13px}
+.u3-t-body-l-bold{font-size:17px;line-height:24px;font-weight:600;letter-spacing:0}
+.u3-t-body-bold{font-size:15px;line-height:22px;font-weight:600;letter-spacing:.1875px}
+.u3-t-body-s-bold{font-size:13px;line-height:20px;font-weight:600;letter-spacing:.1625px}
+.u3-t-caption-1{font-size:12px;line-height:16px;font-weight:400;letter-spacing:.12px}
+.u3-t-caption-1-bold{font-size:12px;line-height:16px;font-weight:700;letter-spacing:.12px}
+.u3-t-caption-2{font-size:10px;line-height:14px;font-weight:400;letter-spacing:.1px}
+.u3-t-caption-2-bold{font-size:10px;line-height:14px;font-weight:700;letter-spacing:.1px}
+.u3-num{font-variant-numeric:tabular-nums}   /* figures that change under the reader: totals, counts */
+.u3-cneg{color:var(--u3-content-negative)}
+.u3-c1{color:var(--u3-content-primary)}
+.u3-c2{color:var(--u3-content-secondary)}
+.u3-c3{color:var(--u3-content-tertiary)}
+.u3-cpos{color:var(--u3-content-positive)}
+
+/* ---------- 4. Price: riyal mark first, sized to the figure, same colour ---------- */
+.u3-price{display:inline-flex;align-items:center;gap:2px;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.u3-price--lg{gap:4px}
+.u3-price .u3-rial{display:block}
+
+/* ---------- 5. Button (Button-XYVVmPKa.js): radius 9999, outlines as inset shadows ---------- */
+.u3-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;border-radius:9999px;white-space:nowrap;transition:transform .2s var(--u3-ease-out)}
+.u3-btn:active{transform:scale(.95)}
+.u3-btn--l{height:52px;padding:14px 20px;gap:8px;font-size:17px;line-height:24px;font-weight:600;letter-spacing:0}
+.u3-btn--m{height:46px;padding:12px;font-size:15px;line-height:22px;font-weight:600;letter-spacing:.1875px}
+.u3-btn--s{height:32px;padding:6px 10px;font-size:13px;line-height:20px;font-weight:600;letter-spacing:.1625px}
+.u3-btn--s::after{content:"";position:absolute;inset:-6px -2px}            /* 44px touch target around the 32px button */
+.u3-btn--full{width:100%}
+.u3-btn--cta{background:var(--u3-bg-accent);color:var(--u3-content-light-fixed)}
+.u3-btn--primary{background:var(--u3-bg-primary-inverse);color:var(--u3-content-primary-inverse)}
+.u3-btn--tertiary{background:transparent;color:var(--u3-content-primary);box-shadow:inset 0 0 0 1px var(--u3-border-tertiary)}
+.u3-btn--quiet{background:var(--u3-bg-t10);color:var(--u3-content-primary)}   /* Transparent/10% (ConfirmScreen "Back to home") */
+.u3-btn--link::after{content:"";position:absolute;inset:-11px -4px}
+.u3-btn--link{height:auto;padding:0;background:none;color:var(--u3-content-primary);background-image:radial-gradient(circle,currentColor .6px,transparent .9px);background-size:4px 2px;background-repeat:repeat-x;background-position:0 100%}
+.u3-btn .wi{width:18px;height:18px}
+.u3-btn:focus-visible{outline:2px solid var(--u3-border-primary);outline-offset:2px}
+
+/* Icon button Tertiary (Banner close: 24px with a 16px cross; Nav button 40px with a 20px icon) */
+.u3-ibtn{position:relative;display:grid;place-items:center;flex:none;border-radius:9999px;color:var(--u3-content-primary);box-shadow:inset 0 0 0 1px var(--u3-border-tertiary)}
+.u3-ibtn--xs{width:24px;height:24px}
+.u3-ibtn--xs::after{content:"";position:absolute;inset:-10px}
+.u3-ibtn--m{width:40px;height:40px}
+.u3-ibtn:focus-visible{outline:2px solid var(--u3-border-primary);outline-offset:2px}
+
+/* ---------- 6. Tag (Tag-BxA9u8IL.js): read-only, sentence case, regular weight, never pink ---------- */
+.u3-tag{display:inline-flex;align-items:center;gap:4px;border-radius:9999px;white-space:nowrap;font-weight:400;flex:none}
+.u3-tag--s{height:22px;padding:0 6px;font-size:10px;line-height:14px;letter-spacing:.1px}
+.u3-tag--xs{height:18px;padding:2px 6px;gap:2px;font-size:10px;line-height:14px;letter-spacing:.1px}
+.u3-tag--m{height:30px;padding:4px 6px;font-size:15px;line-height:22px;letter-spacing:.15px}
+.u3-tag--s .wi,.u3-tag--xs .wi{width:12px;height:12px}
+.u3-tag--m .wi{width:16px;height:16px}
+.u3-tag--s span,.u3-tag--m span{padding:0 2px}
+.u3-tag--default{background:var(--u3-bg-t5);color:var(--u3-content-secondary)}
+.u3-tag--urgent{background:var(--u3-bg-brand7-t);color:var(--u3-content-brand7)}
+.u3-tag--offers{background:var(--bg-brand-5);color:var(--u3-content-dark-fixed)}
+.u3-tag--popular{background:var(--u3-bg-brand2-t);color:var(--u3-content-brand2)}
+.u3-tag--trust{background:var(--u3-bg-brand3-t);color:var(--u3-content-brand3)}
+.u3-tag--media{background:var(--u3-bg-t90);color:var(--u3-content-emph-inverse)}
+
+/* ---------- 7. Divider and hairlines ---------- */
+.u3-hr{height:0;border:0;border-top:.5px solid var(--u3-border-dimmed);margin:0}
+
+/* ---------- 8. Ticket badge (Figma Ticket category) and Count thumb ---------- */
+.u3-badge{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:32px;height:24px;padding:0 4px;color:var(--u3-content-light-fixed);font-size:11px;line-height:14px;font-weight:600;letter-spacing:.1625px;white-space:nowrap}
+.u3-badge svg{position:absolute;inset:0;width:100%;height:100%;fill:var(--u3-tier,var(--u3-tier-prem))}
+.u3-badge span{position:relative}
+.u3-badge[data-tier=ga1]{--u3-tier:var(--u3-tier-ga1)}
+.u3-badge[data-tier=prem]{--u3-tier:var(--u3-tier-prem)}
+.u3-badge[data-tier=vip]{--u3-tier:var(--u3-tier-vip)}
+.u3-count{position:relative;display:flex;flex:none}
+.u3-count__disc{position:absolute;top:-10px;inset-inline-start:-10px;min-width:20px;height:20px;padding:0 4px;border-radius:9999px;display:grid;place-items:center;background:var(--u3-bg-primary);color:var(--u3-content-primary);box-shadow:inset 0 0 0 1px var(--u3-border-primary);font-size:12px;line-height:16px;font-weight:700;letter-spacing:.12px;pointer-events:none}
+
+/* ---------- 9. Banner, in-list (Banner.stories): Bg-Secondary, 24 corners, no colour of its own ---------- */
+.u3-banner{display:flex;flex-direction:column;gap:12px;width:100%;padding:16px;border-radius:24px;background:var(--u3-bg-secondary);overflow:hidden;text-align:start;color:var(--u3-content-primary)}
+.u3-banner__head{display:flex;align-items:center;gap:12px}
+.u3-banner__icon{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--u3-bg-tertiary);color:var(--u3-content-primary)}
+.u3-banner__titles{flex:1;min-width:0}
+.u3-banner__titles h3,.u3-banner__titles p{margin:0;text-wrap:pretty}
+.u3-banner__close{flex:none;align-self:flex-start;display:flex}
+.u3-banner__foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.u3-banner__price{display:flex;flex-direction:column;min-width:0}
+.u3-banner__amt{display:flex;align-items:baseline;gap:4px;white-space:nowrap}
+.u3-banner__msg{margin:0;text-wrap:pretty}
+.u3-banner__msg .u3-price{display:inline-flex;vertical-align:-1px}
+.u3-banner .u3-banner__go{flex:none;height:40px;padding-inline:20px;margin-inline-start:auto}
+.is-folding{pointer-events:none}   /* the fold itself runs from JS (height, padding, opacity) */
+/* wrappers: where each banner sits (the home slot keeps .u-hz for the flow gate, so its old card styling is reset here) */
+.u3-homeslot{padding:12px 20px 16px}   /* 24 to the chips above and to the carousel below */
+#screen .u-hz.u3-homeslot{margin:0!important;padding:12px 20px 16px!important;background:none!important;box-shadow:none!important;border-radius:0!important;animation:none!important}
+.u3-mtban{padding:8px 20px 0}
+
+/* ---------- 10. Offer link, line form (OfferLink): an invitation costs a line ---------- */
+.u3-offerline{position:relative;display:flex;align-items:center;gap:4px;max-width:100%;margin:16px 0;padding:0 16px;color:var(--u3-content-primary);text-align:start;transition:transform .15s var(--u3-ease-out)}
+.u3-offerline::after{content:"";position:absolute;inset:-11px 0}
+.u3-offerline:active{transform:scale(.99)}
+.u3-offerline .wi{width:18px;height:18px}
+.u3-offerline__label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:underline dotted;text-decoration-thickness:2px;text-underline-offset:4px}
+.u3-offerline__label .u3-price{display:inline-flex;vertical-align:-1px}
+.u3-mtline{padding:0 20px}
+
+
+/* ---------- 12. Stacked container (theme stack): what you have, and what you can do about it ---------- */
+.u3-offercard{padding:4px 16px 16px;border-radius:24px;background:var(--u3-bg-secondary)}   /* confirmation offer: one card level */
+.u3-offercard__after{display:flex;align-items:center;gap:12px;padding-top:16px;border-top:.5px solid var(--u3-border-dimmed)}
+.u3-offercard__after > .u3-t-body-s{flex:1;min-width:0;text-wrap:pretty}
+.u3-offercard__after > .u3-btn--s{padding:0 12px}
+
+/* Summary item rows (OrderRow) */
+.u3-row{display:flex;align-items:center;gap:16px;padding:12px 0}
+.u3-row__mark{flex:none;width:32px;height:40px;display:flex;align-items:center;justify-content:center}
+.u3-row__text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.u3-row__text > *{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u3-row__title{display:flex;align-items:center;gap:8px;min-width:0}
+.u3-row__title > span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.u3-row__rule{height:0;border:0;border-top:.5px solid var(--u3-border-dimmed);margin:0;margin-inline-start:48px}
+.u3-pricecol{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none;margin-inline-start:auto;text-align:end}
+.u3-pricecol__was{display:inline-flex;align-items:center;gap:2px;direction:ltr;font-size:12px;line-height:16px;letter-spacing:.12px;color:var(--u3-content-secondary);text-decoration:line-through}
+.u3-pricecol__now{display:inline-flex;align-items:center;gap:2px;direction:ltr;white-space:nowrap}
+.u3-pricecol__from{font-weight:400;margin-inline-end:4px}
+.u3-pricecol__unit{font-size:10px;line-height:14px;letter-spacing:.1px;color:var(--u3-content-secondary);white-space:nowrap}
+
+/* Booking confirmed: the offer in its own section, after the receipt */
+.u3-confoffer{display:flex;flex-direction:column;gap:12px;margin-top:24px;padding:0 20px;container-type:inline-size}
+.u3-confoffer__head{display:flex;flex-direction:column;gap:4px;text-align:start}
+.u3-confoffer .u3-row__text > *{white-space:normal;overflow:visible;text-overflow:clip}   /* what is offered is never cut */
+.u3-confoffer .u3-row__title{flex-wrap:wrap;gap:4px 8px}
+.u3-confoffer .u3-row__title > span:first-child{overflow:visible;text-overflow:clip}
+/* screens under 360 (content under 320): the price goes under the text, in line with it */
+@container (max-width:319px){.u3-confoffer .u3-row{flex-wrap:wrap;row-gap:4px}.u3-confoffer .u3-pricecol{flex-basis:100%;flex-direction:row;align-items:center;justify-content:flex-start;gap:4px;margin:0;padding-inline-start:48px}}
+.u3-confoffer.is-in{animation:u3rise .3s var(--u3-ease-rise) both}
+@keyframes u3rise{from{opacity:0;transform:translateY(12px)}}
+
+/* ---------- 13. Add button (AddButton, cta): pink because it adds ---------- */
+.u3-add{position:relative;display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 8px;border-radius:9999px;background:var(--u3-bg-brand);color:var(--u3-content-light-fixed);box-shadow:var(--u3-shadow-pill);white-space:nowrap;font-size:13px;line-height:20px;font-weight:600;letter-spacing:.1625px;transition:transform .2s var(--u3-ease-out)}
+.u3-add::after{content:"";position:absolute;inset:-4px -2px}
+.u3-add:active{transform:scale(.95)}
+.u3-add > span{padding:0 4px}
+.u3-add .wi{width:16px;height:16px}
+.u3-add.is-added{background:var(--u3-bg-secondary);color:var(--u3-content-primary)}
+.u3-add.is-added .wi{color:var(--u3-content-positive)}
+.u3-soldpill{display:inline-flex;align-items:center;height:32px;padding:6px 10px;border-radius:9999px;background:var(--u3-bg-disabled);color:var(--u3-content-disabled);font-size:13px;line-height:20px;font-weight:600;letter-spacing:.1625px}
+
+/* ---------- 14. Stepper (Stepper-D9Lw6tfN.js) ---------- */
+.u3-step{position:relative;display:inline-flex;align-items:center;justify-content:space-between;width:104px;height:40px;padding:4px;border-radius:9999px;background:var(--u3-bg-t5-inv);box-shadow:inset 0 0 0 1px var(--u3-border-tertiary);transition:background .15s ease-out,box-shadow .15s ease-out}
+.u3-step.is-on{background:var(--u3-bg-brand-t);box-shadow:inset 0 0 0 1px var(--u3-border-accent)}
+.u3-step__b{position:relative;width:32px;height:32px;border-radius:9999px;display:grid;place-items:center;color:var(--u3-content-accent)}
+.u3-step__b::after{content:"";position:absolute;inset:-6px}
+.u3-step__b[aria-disabled=true]{color:var(--u3-content-disabled)}
+.u3-step__v{min-width:32px;text-align:center;font-size:15px;line-height:22px;font-weight:600;letter-spacing:.1875px;color:var(--u3-content-primary);font-variant-numeric:tabular-nums}
+.u3-step.is-shake{animation:u3shake .3s ease-in-out}
+@keyframes u3shake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}90%{transform:translateX(-2px)}}
+.u3-hint{position:absolute;top:50%;inset-inline-start:calc(104px + 8px);transform:translateY(-50%);display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:9999px;background:var(--u3-bg-notice);color:var(--u3-content-notice);box-shadow:var(--u3-shadow-hint);font-size:12px;line-height:16px;letter-spacing:.12px;white-space:nowrap;z-index:2;animation:u3hint .16s ease-out both}
+.u3-hint .wi{width:12px;height:12px}
+@keyframes u3hint{from{opacity:0;transform:translate(-4px,-50%) scale(.98)}}
+.u3-tier__act:has(.u3-hint) .u3-tier__sum{visibility:hidden}
+
+/* ---------- 15. Info row (InfoRow): the fact the page is about, and the way to change it ---------- */
+.u3-inforow{display:flex;align-items:center;gap:12px;width:calc(100% - 40px);margin:0 20px 16px;padding:16px;border-radius:16px;background:var(--u3-bg-secondary);box-shadow:inset 0 0 0 .5px var(--u3-border-tertiary);text-align:start;color:var(--u3-content-primary)}
+.u3-inforow__lead{flex:none;width:24px;height:40px;display:grid;place-items:center}
+.u3-inforow__text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.u3-inforow__text > *{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u3-inforow__btn{flex:none;height:36px;padding:0 12px;border-radius:9999px;display:inline-flex;align-items:center;box-shadow:inset 0 0 0 1px var(--u3-border-tertiary);font-size:13px;line-height:20px;font-weight:600;letter-spacing:.1625px;color:var(--u3-content-primary)}
+
+/* Prompt strip (navigation bar chrome, event day) */
+.u3-prompt{display:flex;align-items:center;justify-content:center;gap:8px;min-height:28px;margin:0 0 12px;padding:4px 20px;background:var(--bg-brand-5);color:var(--u3-content-dark-fixed);font-size:13px;line-height:20px;font-weight:600;letter-spacing:.13px;text-align:center}
+.u3-prompt .wi{flex:none}   /* offer strip: lime (DS3 Bg-Brand 5), dark ink, offer icon first */
+
+/* ---------- 16. Tier card: composed from Ticket row, Ticket badge, TicketTags, Add button, Stepper, Tag ---------- */
+.u3-tiers{display:flex;flex-direction:column;gap:12px;padding:0 20px}
+.u3-tier{position:relative;display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:30px;box-shadow:inset 0 0 0 .5px var(--u3-border-tertiary);color:var(--u3-content-primary);transition:box-shadow .15s var(--u3-ease-out)}
+.u3-tier.is-on{box-shadow:inset 0 0 0 1px var(--u3-border-secondary);background:var(--u3-bg-secondary)}
+.u3-tier__notes{display:flex;flex-wrap:wrap;gap:2px 12px;margin-bottom:-4px}
+.u3-tier__top{display:flex;align-items:flex-start;gap:12px}
+.u3-tier__titles{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:start}
+.u3-tier__name{position:relative;display:inline-flex;align-items:center;gap:4px;color:var(--u3-content-primary);text-align:start}
+.u3-tier__name::after{content:"";position:absolute;inset:-10px -4px}
+.u3-tier__name .wi{color:var(--u3-content-secondary)}
+.u3-tier__desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.u3-tier .u3-badge{margin-top:0}
+.u3-tags{display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;scrollbar-width:none;padding-inline-end:8px}
+.u3-tags.is-clipped{-webkit-mask-image:linear-gradient(to right,var(--u3-bg-dark-fixed) calc(100% - 28px),transparent);mask-image:linear-gradient(to right,var(--u3-bg-dark-fixed) calc(100% - 28px),transparent)}
+.u3-tags::-webkit-scrollbar{display:none}
+.u3-tags{cursor:grab;user-select:none;-webkit-user-select:none;overscroll-behavior-x:contain}
+.u3-tags.dragging{cursor:grabbing}
+.u3-tags.noscroll{cursor:auto}
+[dir=rtl] .u3-tags.is-clipped{-webkit-mask-image:linear-gradient(to left,var(--u3-bg-dark-fixed) calc(100% - 28px),transparent);mask-image:linear-gradient(to left,var(--u3-bg-dark-fixed) calc(100% - 28px),transparent)}
+.u3-tier__alloc{text-wrap:pretty}
+.u3-tier__alloc .u3-price{display:inline-flex;vertical-align:-1px}
+.u3-tier__act{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+.u3-slot{position:relative;min-width:112px;height:48px;display:flex;align-items:center}
+.u3-tier__sum{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.u3-compare{display:flex;justify-content:center;margin:16px 20px 0}
+.u3-note{padding:16px 20px 0}
+.u3-note .u3-price{display:inline-flex;vertical-align:-1px}
+.u3-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 20px;text-align:center}
+.u3-empty .u3-btn{margin-top:12px}
+
+/* ---------- 17. Summary dock (the booking flow's tray): opaque, 34 corners, 12 in from the edges ---------- */
+.u3-dockwrap{position:absolute;left:0;right:0;bottom:0;z-index:12;padding:0 12px 28px;background:linear-gradient(to top,var(--u3-bg-primary) 60%,transparent);pointer-events:none;transition:transform .3s var(--u3-ease)}
+.u3-dockwrap.is-hidden{transform:translateY(240px)}
+.u3-dock{pointer-events:auto;display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:34px;background:var(--u3-bg-secondary);box-shadow:inset 0 0 0 .5px var(--u3-border-tertiary)}
+.u3 .u3-dock__bar{min-height:40px}
+.u3-dock__bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;padding:8px 12px;color:var(--u3-content-primary);text-align:start}
+.u3-dock__count{display:inline-flex;align-items:center;gap:4px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u3-dock__tot{display:inline-flex;align-items:center;gap:4px;flex:none}
+.u3-dock__tot .wi{transform:rotate(180deg)}
+.u3-dock__block{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 16px;border-radius:9999px;background:var(--u3-bg-negative);color:var(--u3-content-negative);font-size:13px;line-height:20px;letter-spacing:.13px;text-align:center}
+
+/* ---------- 18. Review and pay: Order summary card in a Stacked container, Price lines ---------- */
+.u3-review{padding:0 20px}
+.u3-sec{padding:12px 0}
+.u3-review > .u3-sec:first-child{padding-top:8px}
+.u3-sectitle{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px;margin-bottom:12px}   /* titles on the 20 gutter */
+.u3-ordercard{padding:16px 16px 4px;border-radius:24px;box-shadow:inset 0 0 0 1px var(--u3-border-tertiary)}
+.u3-ordercard__event{display:flex;align-items:center;gap:12px;padding-bottom:4px}
+.u3-ordercard__event img{flex:none;width:40px;height:48px;border-radius:8px;object-fit:cover;background:var(--u3-bg-t5)}
+.u3-ordercard__event > div{min-width:0;display:flex;flex-direction:column;gap:2px}
+.u3-ordercard__event :is(b,span){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u3-ordernote{padding-top:12px;text-wrap:pretty}
+.u3-ordercard__head{padding:12px 0 4px}
+.u3-disc{position:relative;flex:none;width:32px;height:32px;border-radius:9999px;display:grid;place-items:center;background:var(--u3-bg-t5);box-shadow:inset 0 0 0 .5px var(--u3-border-tertiary);color:var(--u3-content-secondary)}
+.u3-disc::after{content:"";position:absolute;inset:-6px}
+.u3-pricecard{padding:16px;border-radius:24px;box-shadow:inset 0 0 0 1px var(--u3-border-tertiary);background-image:linear-gradient(118.17deg,var(--u3-bg-tertiary) 2.61%,var(--u3-bg-primary) 23.92%,var(--u3-bg-primary) 63.88%,var(--u3-bg-secondary) 100%)}
+.u3-pline{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0}
+.u3-pline.is-off,.u3-pline.is-off *{color:var(--bg-brand-5)}
+.u3-pline__rule{height:0;border:0;border-top:.5px solid var(--u3-border-dimmed);margin:8px 0 4px}
+.u3-ptotal{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-top:4px}
+.u3-ptotal__fig{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.u3-btndock{position:absolute;left:0;right:0;bottom:0;z-index:12;display:flex;flex-direction:column;gap:8px;padding:12px 20px 28px;background:var(--u3-bg-primary)}
+.u3-btndock::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:24px;background:linear-gradient(to top,var(--u3-bg-primary),transparent);pointer-events:none}
+.u3-btndock__note{padding:8px 0;text-align:center}
+.u3-btndock__note a{color:var(--u3-content-primary);text-decoration:underline}
+.u3-pay{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;height:52px;border-radius:9999px;font-size:17px;line-height:24px;font-weight:600;transition:transform .2s var(--u3-ease-out)}
+.u3-pay:active{transform:scale(.97)}
+.u3-pay--applepay{background:var(--u3-bg-primary-inverse);color:var(--u3-content-primary-inverse)}
+.u3-pay--applepay img{height:22px;width:auto;display:block}
+.u3-pay--card{background:var(--u3-bg-accent);color:var(--u3-content-light-fixed)}
+
+/* ---------- 19. Toast (Toast-CGkwn_LJ.js), with an optional Undo ---------- */
+.u3-toast{position:absolute;top:64px;left:50%;z-index:120;display:flex;align-items:center;gap:16px;width:max-content;max-width:calc(100% - 40px);min-height:44px;padding:4px 16px;border-radius:22px;background:var(--bg-inverse);box-shadow:var(--u3-shadow-toast);color:var(--u3-content-primary-inverse);font-size:13px;line-height:20px;letter-spacing:.13px;transform:translateX(-50%);animation:u3toast .35s var(--u3-ease-out) both}
+.u3-toast b{font-weight:400;padding:8px 0}
+.u3-toast button{position:relative;min-height:0;font-size:13px;line-height:20px;font-weight:600;color:var(--u3-content-primary-inverse);text-decoration:underline;background:none;border:0;padding:0;cursor:pointer}
+.u3-toast button::after{content:"";position:absolute;inset:-12px -8px}
+.u3-toast.is-out{animation:u3toastOut .25s var(--u3-ease-out) forwards}
+@keyframes u3toast{from{opacity:0;transform:translate(-50%,-16px) scale(.97);filter:blur(2px)}}
+@keyframes u3toastOut{to{opacity:0;transform:translate(-50%,-8px) scale(.97)}}
+
+/* ---------- 19b. Review pass (27 Nov): pieces the critics asked for ---------- */
+/* Booking card's last row (BookingListCard social-row slot): a hairline, then the upgrade line inside the card */
+.ub-ev .u3-peekrow{position:relative;z-index:1;display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px 14px;border-top:.5px solid var(--u3-border-dimmed);color:var(--u3-content-primary);text-align:start}
+.ub-ev .u3-peekrow .wi{flex:none}
+.u3-peek__text{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u3-peek__text .u3-price{display:inline-flex;vertical-align:-1px}
+#screen:not(.u-tdark) .ub-ev .u3-peekrow,#screen:not(.u-tdark) .ub-ev .u3-peekrow .u3-c1{color:var(--u3-content-dark-fixed)}   /* light ticket style: the card is white */
+#screen:not(.u-tdark) .ub-ev .u3-peekrow{border-top-color:var(--u3-border-dimmed-light)}
+#screen:not(.u-tdark) .ub-ev .u3-peekrow .u3-c2{color:color-mix(in srgb,var(--u3-content-dark-fixed) 64%,transparent)}
+/* Page title under the navigation bar; the event-day Prompt is chrome, outside the scroll */
+.u3-pagetitle{display:flex;flex-direction:column;gap:4px;padding:8px 20px 16px}
+#screen > .u3-prompt{position:absolute;left:0;right:0;top:122px;z-index:11;margin:0}   /* pinned under the 122px navigation bar, outside the scroll */
+#screen > .u3-prompt ~ .body .u3-pagetitle{padding-top:36px}
+/* Segmented control (Upgrades | Add-ons) */
+.u3-segwrap{padding:0 20px 16px}
+.u3-seg{display:flex;padding:4px;border-radius:9999px;box-shadow:inset 0 0 0 1px var(--u3-border-tertiary)}
+.u3-seg__b{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;height:40px;padding:0 12px;border-radius:9999px;font-size:15px;line-height:22px;font-weight:400;letter-spacing:.15px;color:var(--u3-content-secondary);transition:background .25s var(--u3-ease-out),color .25s var(--u3-ease-out)}
+.u3 .u3-seg__b{min-height:40px}
+.u3-seg__b.is-on{background:var(--u3-bg-secondary-inverse);color:var(--u3-content-primary-inverse)}
+/* Struck original with its own percent off (the DS3 Price discount row) */
+.u3-pricecol__disc{display:inline-flex;align-items:center;gap:4px;font-size:10px;line-height:14px;letter-spacing:.1px;color:var(--u3-content-secondary)}
+.u3-pricecol__disc s{position:relative;display:inline-flex;text-decoration:none}
+.u3-pricecol__disc s::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid currentColor}
+/* Pay with: List item Select (Radio trailing), contained */
+.u3-pmlist{display:flex;flex-direction:column;gap:8px}
+.u3-pmrow{display:flex;align-items:center;gap:16px;width:100%;min-height:56px;padding:12px 16px;border-radius:24px;box-shadow:inset 0 0 0 .5px var(--u3-border-tertiary);text-align:start;color:var(--u3-content-primary);transition:box-shadow .15s var(--u3-ease-out)}
+.u3-pmrow.is-on{box-shadow:inset 0 0 0 1px var(--u3-border-primary)}
+.u3-pmrow__mark{flex:none;width:40px;display:flex;align-items:center;justify-content:center}
+.u3-pmrow__mark img,.u3-pmrow__mark svg{max-width:40px;height:auto;display:block}
+.u3-pmrow__label{flex:1;min-width:0}
+.u3-radio{flex:none;width:24px;height:24px;border-radius:9999px;display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--u3-border-secondary)}
+.u3-radio.is-on{background:var(--u3-bg-primary-inverse);box-shadow:none;color:var(--u3-content-primary-inverse)}
+.u3-vat{display:inline-flex;align-items:center;gap:2px}
+.u3-terms{padding:16px 8px 0;text-align:center;text-wrap:pretty}
+.u3-inlinelink{position:relative;display:inline;font:inherit;color:var(--u3-content-primary);text-decoration:underline;text-underline-offset:2px;background:none;border:0;padding:0;cursor:pointer}
+.u3-inlinelink::after{content:"";position:absolute;inset:-12px -4px}
+.u3-disc--mark::after{display:none}
+/* Alert, Negative (payment declined): reports, never promotes */
+.u3-alert{display:flex;align-items:flex-start;gap:12px;margin-top:16px;padding:16px;border-radius:30px;background:var(--u3-bg-negative)}
+.u3-alert > .wi{color:var(--u3-content-negative)}
+.u3-alert > div{display:flex;flex-direction:column;gap:2px}
+/* Upgrades closed note on My Tickets */
+/* upgrades closed: same card shape as the upgrade banner, so it reads as that slot, now shut */
+.u3-closed{display:flex;align-items:center;gap:12px;margin:16px 20px 16px;padding:16px;border-radius:24px;background:var(--u3-bg-secondary)}
+.u3-closed__icon{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--u3-bg-tertiary);color:var(--u3-content-secondary)}
+.u3-closed h3,.u3-closed p{margin:0;text-wrap:pretty}
+.u3-closed p{margin-top:2px}
+/* Sheets opened from the u3 screens */
+.u3-sheet__body{color:var(--u3-content-primary)}
+#sheet-wrap .u3-sheet > .u3-sheet__body{padding-left:20px!important;padding-right:20px!important}   /* the shared sheet body has no side inset of its own here; top and bottom stay with the sheet template (header and footer clearance) */
+.u3 .u3-sheet__h{margin:24px 0 12px}
+.u3 .u3-sheet__h:first-child{margin-top:4px}
+.u3-checks,.u3-dots,.u3-feat{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.u3-checks{gap:12px}
+.u3-checks li{display:flex;align-items:center;gap:12px}
+.u3-checks .wi{color:var(--u3-content-positive)}
+.u3-dots{gap:8px}
+.u3-dots li{position:relative;padding-inline-start:16px;text-wrap:pretty}
+.u3-dots li::before{content:"";position:absolute;inset-inline-start:4px;top:9px;width:4px;height:4px;border-radius:9999px;background:var(--u3-content-tertiary)}
+.u3-dots .u3-price,.u3-feat .u3-price,.u3-sumnote .u3-price{display:inline-flex;vertical-align:-1px}
+.u3-tierhd{display:flex;align-items:center;gap:12px;padding-top:4px}
+.u3-pab{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:52px;padding:0 16px;border-radius:9999px;background:var(--u3-bg-brand);color:var(--u3-content-light-fixed);font-size:17px;line-height:24px;font-weight:600;transition:transform .2s var(--u3-ease-out)}
+.u3-pab:active{transform:scale(.97)}
+.u3-soldbar{display:flex;align-items:center;justify-content:center;width:100%;height:52px;border-radius:9999px;background:var(--u3-bg-t5);color:var(--u3-content-tertiary);font-size:17px;line-height:24px;font-weight:600}
+/* compare tiers: a column per tier headed by its price, then the perks grouped (both, then what the higher tier adds) */
+.u3-cmp__head{display:flex;align-items:stretch;gap:4px;padding:0 8px 4px}
+.u3-cmp__lead,.u3-cmp__row > span:first-child{flex:1;min-width:0}
+.u3-cmp__lead{display:flex;flex-direction:column;justify-content:space-between;padding-block:30px 2px}
+.u3-cmp__c{flex:none;width:80px;display:flex;align-items:center;justify-content:center;text-align:center}
+.u3-cmp__col{flex-direction:column;gap:4px}
+.u3-cmp__price{display:flex;align-items:baseline;justify-content:center;gap:4px;white-space:nowrap}
+.u3-cmp__price .u3-price{justify-content:center}
+.u3-cmp h3.u3-cmp__group{margin:20px 0 8px;padding:0 8px}
+.u3-cmp{container-type:inline-size}
+@container (max-width:310px){.u3-cmp__c{width:68px}.u3-cmp__lead>span{font-size:12px;line-height:16px}}
+.u3-cmp__head + .u3-cmp__table{margin-top:12px}
+.u3-cmp__table{border-radius:16px;box-shadow:inset 0 0 0 .5px var(--u3-border-tertiary);overflow:hidden}
+.u3-cmp__row{display:flex;align-items:center;gap:4px;min-height:48px;padding:12px 8px;border-top:.5px solid var(--u3-border-dimmed)}
+.u3-cmp__row .u3-cpos .wi{display:block;width:20px;height:20px}
+.u3-cmp__no{width:12px;height:2px;border-radius:2px;background:color-mix(in srgb,var(--u3-content-primary) 24%,transparent)}
+.u3-cmp__row:first-child{border-top:0}
+.u3-selrow{display:flex;align-items:center;gap:16px;width:100%;padding:12px 0;text-align:start;color:var(--u3-content-primary)}
+.u3-check{flex:none;width:24px;height:24px;border-radius:4px;display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--u3-border-secondary)}
+.u3-check.is-on{background:var(--u3-bg-accent);box-shadow:none;color:var(--u3-content-light-fixed)}   /* pink (DS3 Bg-Accent) */
+.u3-feat li{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:.5px solid var(--u3-border-dimmed)}
+.u3-feat li:first-child{border-top:0}
+.u3-feat li > div{display:flex;flex-direction:column;gap:2px}
+.u3-sumrows{display:flex;flex-direction:column}
+.u3-sumnote{padding-top:8px}
+.u3-sheet__foot .u3-dock__block{width:100%}
+
+/* ---------- 20. Messages outside the app ---------- */
+/* Host chrome tokens: iOS, Mail and WhatsApp drawn as themselves (third-party UI keeps its own colours; never used by a Webook component) */
+:root{
+  --u3-host-mail: linear-gradient(#4aa8ff,#0a6cf0); --u3-host-mail-paper:#ffffff; --u3-host-mail-ink:#0a6cf0;
+  --u3-host-ios-bg:#000000; --u3-host-ios-blue:#0a84ff;
+  --u3-host-wa-bg:#0b141a; --u3-host-wa-bar:#1f2c34; --u3-host-wa-in:#202c33; --u3-host-wa-out:#005c4b; --u3-host-wa-text:#e9edef;
+  --u3-host-wa-meta:#8696a0; --u3-host-wa-link:#53bdeb; --u3-host-wa-day:#182229; --u3-host-wa-note:#ffd279; --u3-host-wa-verified:#25d366;
+  --u3-host-wa-app: linear-gradient(#5ef777,#25d366); --u3-host-wa-glyph:#ffffff;
+  --u3-host-wa-line:rgba(134,150,160,.2); --u3-host-wa-dot:rgba(134,150,160,.08);
+}
+/* iOS lock-screen notifications (the existing .fnt glass), Webook words inside */
+.u3-nt{width:100%;align-items:flex-start;text-align:start;color:var(--u3-content-primary)}
+.u3-nt__ic{flex:none;width:38px;height:38px;border-radius:9px;display:block;object-fit:cover}
+.u3-host-mail{display:grid;place-items:center;background:var(--u3-host-mail);color:var(--u3-host-mail-paper)}
+.u3-host-waic{display:grid;place-items:center;background:var(--u3-host-wa-app);color:var(--u3-host-wa-glyph)}
+.u3-nt__tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:15px;line-height:20px;letter-spacing:0}
+.u3-nt__top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.u3-nt__top b{font-size:15px;line-height:20px;font-weight:600}
+.fnt.u3-nt .u3-nt__top em{position:static;font-style:normal;font-size:13px;line-height:20px;color:var(--u3-content-secondary)}
+.u3-nt strong{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u3-nt__tx > span:last-child{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.u3-nt .u3-price{display:inline-flex;vertical-align:-1px}
+.u3-nt--note{display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:24px;background:var(--u3-bg-t10);text-align:start}
+/* Mail (host chrome) with the email body in DS3 */
+/* Emails are light mode only, whatever the app theme: DS3 Light column values (WBK-DS3-Reference.md), scoped to the Mail screen. Token values only. */
+.u3-mail{
+  color-scheme:light;
+  --u3-host-ios-bg:#ffffff; --u3-host-ios-blue:#007aff;
+  --u3-bg-primary:#f4f4f5; --u3-bg-secondary:#e4e4e7; --u3-bg-tertiary:#d4d4d8;
+  --u3-bg-primary-inverse:#0b0b0e; --u3-content-primary-inverse:#d4d4d8;
+  --u3-content-primary:#18181b; --u3-content-secondary:#56565d; --u3-content-tertiary:#a1a1aa;
+  --u3-content-positive:#16a34a; --u3-content-disabled:rgba(0,0,0,.3);
+  --u3-border-primary:#18181b; --u3-border-tertiary:rgba(0,0,0,.1); --u3-border-dimmed:rgba(0,0,0,.06);
+  --bg-primary:#f4f4f5; --bg-secondary:#e4e4e7; --content-primary:#18181b; --content-secondary:#56565d;
+}
+/* the grey body runs to the bottom, so no white strip shows under the footer */
+.u3-mail .u3-mail__scroll{padding-bottom:0}
+.u3-mail .u3-mail__body{padding-bottom:64px}
+/* dark status bar and home indicator over the light email */
+#screen:has(.u3-mail) .status,#phone:has(#screen .u3-mail) .home-bar{filter:invert(1)}
+.u3-mail{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;background:var(--u3-host-ios-bg);color:var(--u3-content-primary)}
+.u3-mail__bar{flex:none;height:104px;padding:56px 12px 0;display:flex;align-items:center}
+.u3 .u3-mail__back{min-height:44px}
+.u3-mail__back{display:inline-flex;align-items:center;gap:2px;color:var(--u3-host-ios-blue);font-size:17px;line-height:22px}
+.u3-mail__scroll{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding-bottom:40px}
+.u3-mail__head{display:flex;flex-direction:column;gap:12px;padding:4px 20px 16px;border-bottom:.5px solid var(--u3-border-dimmed)}
+.u3-mail__from{display:flex;align-items:center;gap:12px}
+.u3-mail__from img{width:40px;height:40px;border-radius:50%;display:block}
+.u3-mail__from div{flex:1;min-width:0;display:flex;flex-direction:column}
+.u3-mail__body{display:flex;flex-direction:column;gap:20px;padding:24px 20px;background:var(--u3-bg-primary)}
+.u3-mail__body .u3-price{display:inline-flex;vertical-align:-1px}
+.u3-mail__logo{height:20px;width:auto;align-self:flex-start;display:block}
+.u3-mail__poster{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:24px;background:var(--u3-bg-tertiary)}
+.u3-mail__body h1{margin:0}
+.u3-mail__tier{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:24px;background:var(--u3-bg-secondary)}
+.u3-mail__tiertop{display:flex;align-items:flex-start;gap:12px}
+.u3-mail__tiername{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.u3-mail__perks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.u3-mail__perks li{display:flex;align-items:center;gap:8px}
+.u3-mail__perks .wi{color:var(--u3-content-positive)}
+.u3-mail__lines{display:flex;flex-direction:column;gap:4px;padding:16px;border-radius:24px;background:var(--u3-bg-secondary)}
+.u3-mail__foot{display:flex;flex-direction:column;gap:8px;padding-top:20px;border-top:.5px solid var(--u3-border-dimmed)}
+.u3-mail__foot p{margin:0}
+.u3-mail__foot a{color:var(--u3-content-primary);text-decoration:underline}
+.u3-msgnone{display:flex;flex-direction:column;align-items:center;gap:8px;padding:64px 24px;text-align:center;color:var(--u3-content-primary)}
+.u3-msgnone .u3-btn{margin-top:16px}
+/* WhatsApp (host chrome and bubbles); the template words follow DS3 copy rules */
+.u3-wa{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;color:var(--u3-host-wa-text);background-color:var(--u3-host-wa-bg);background-image:radial-gradient(var(--u3-host-wa-dot) 1px,transparent 1.5px),radial-gradient(var(--u3-host-wa-dot) 1px,transparent 1.5px);background-size:24px 24px;background-position:0 0,12px 12px}
+.u3-wa__head{flex:none;height:108px;padding:56px 12px 0;display:flex;align-items:center;gap:10px;background:var(--u3-host-wa-bar)}
+.u3-wa__back{display:grid;place-items:center;width:32px;height:44px;color:var(--u3-host-wa-text)}
+.u3-wa__head img{border-radius:50%;display:block}
+.u3-wa__who{display:flex;flex-direction:column;min-width:0}
+.u3-wa__who b{display:flex;align-items:center;gap:4px;font-size:16px;line-height:20px;font-weight:600}
+.u3-wa__who b .wi{color:var(--u3-host-wa-verified)}
+.u3-wa__who span{font-size:12px;line-height:16px;color:var(--u3-host-wa-meta)}
+.u3-wa__thread{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:10px;padding:12px 12px 100px}
+.u3-wa__thread>*{flex:none}
+.u3-wa__day{align-self:center;margin:0;padding:4px 12px;border-radius:8px;background:var(--u3-host-wa-day);color:var(--u3-host-wa-meta);font-size:12px;line-height:16px}
+.u3-wa__note{align-self:center;max-width:300px;margin:0;padding:8px 12px;border-radius:8px;background:var(--u3-host-wa-day);color:var(--u3-host-wa-note);font-size:12px;line-height:16px;text-align:center;text-wrap:balance}
+.u3-wa__msg{align-self:flex-start;width:320px;max-width:92%;display:flex;flex-direction:column;gap:2px}
+.u3-wa__card,.u3-wa__bubble{background:var(--u3-host-wa-in);border-radius:12px;border-start-start-radius:2px;font-size:15px;line-height:20px}
+.u3-wa__card{overflow:hidden}
+.u3-wa__img{display:block;width:calc(100% - 8px);margin:4px 4px 0;aspect-ratio:2/1;object-fit:cover;border-radius:9px}
+.u3-wa__body{display:flex;flex-direction:column;gap:8px;padding:10px 12px 8px}
+.u3-wa__body p{margin:0}
+.u3-wa__title{font-size:17px;line-height:22px;font-weight:700;text-wrap:balance}
+.u3-wa__body .u3-wa__meta{margin-top:-6px;font-size:13px;line-height:18px;color:var(--u3-host-wa-meta)}
+.u3-wa__rows{border-block:1px solid var(--u3-host-wa-line)}
+.u3-wa__row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px;padding:6px 0}
+.u3-wa__row+.u3-wa__row{border-top:1px solid var(--u3-host-wa-line)}
+.u3-wa__row>span:last-child{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.u3-wa__row s{display:inline-flex;color:var(--u3-host-wa-meta)}
+.u3-wa__row.is-total{font-weight:700}
+.u3-wa__body .u3-price,.u3-wa__bubble .u3-price{display:inline-flex;vertical-align:-1px}
+.u3-wa__body .u3-wa__small{font-size:12px;line-height:16px;color:var(--u3-host-wa-meta)}
+.u3-wa__end{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;font-size:11px;line-height:14px;color:var(--u3-host-wa-meta)}
+.u3-wa__bubble{position:relative;padding:6px 10px 24px}
+.u3-wa__bubble p{margin:0}
+.u3-wa__time{position:absolute;inset-inline-end:8px;bottom:4px;display:inline-flex;align-items:center;gap:2px;font-size:11px;line-height:14px;color:var(--u3-host-wa-meta)}
+.u3-wa__btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;border-top:1px solid var(--u3-host-wa-line);color:var(--u3-host-wa-link);font-size:15px;line-height:20px;font-weight:600}
+.u3-wa__btn:active{background:var(--u3-host-wa-day)}
+.u3-wa__btn[disabled]{color:var(--u3-host-wa-meta);cursor:default}
+.u3-wa__mine{align-self:flex-end;position:relative;max-width:260px;padding:6px 10px 22px;border-radius:12px;border-start-end-radius:2px;background:var(--u3-host-wa-out);font-size:15px;line-height:20px}
+.u3-wa__mine p{margin:0}
+.u3-wa__mine .wi{color:var(--u3-host-wa-link)}
+.u3-wa__composer{position:absolute;left:0;right:0;bottom:0;height:84px;padding:8px 12px 34px;display:flex;align-items:center;gap:12px;background:var(--u3-host-wa-bar);color:var(--u3-host-wa-text)}
+.u3-wa__composer svg{flex:none}
+.u3-wa__composer span{flex:1;display:flex;align-items:center;height:38px;padding:0 14px;border-radius:19px;background:var(--u3-host-wa-in);color:var(--u3-host-wa-meta);font-size:15px}
+
+/* ---------- 21. Home poster card (Discover zone slot) ----------
+   The event art as a full-width band, then the offer on Bg-Secondary under a hard edge (Banner (large), Graphic Top, at in-list
+   size). Composed from DS3 parts, to flag to the DS3 team: Media fill, Tag On media S, Price M with its discount row, Button
+   Primary S, Icon button Tertiary XS.
+   Alignment and spacing (29 Nov, design panel direction d1 "Price row"): one inset, 16, on every edge: the text's start, the
+   button's end, the close's top and end, the Checked in tag's left and the art's foot; the card's foot is 16 under its lowest
+   part (the button, or the event-day discount row). The content starts 12 under the art, then DS3 Gap-S 4 between the status
+   line, the title and the action row (the DS3 Product card rhythm). The action's label sits on the amount's baseline. Heights at
+   390, 375 and 360, whatever the event name: 212 (before the event, low seats, one ticket), 208 on event day with the discount
+   row, 192 checked in. When the price does not fit beside the action (320 phones, or a 4-digit price on some widths), the
+   action takes its own row under it: 246, 248, 226.
+   Logical properties throughout; the art and its tag are physical, because a picture never mirrors. */
+.u3-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.u3-homeslot{container-type:inline-size}
+.u3-poster{position:relative;isolation:isolate;display:flex;flex-direction:column;width:100%;border-radius:24px;overflow:hidden;
+  background:var(--u3-bg-secondary);color:var(--u3-content-primary);text-align:start;transition:opacity .15s var(--u3-ease-out)}
+/* Media fill: 104 tall, cover, cropped on the event's focal point (percent positions never open a gap); Bg-Tertiary while it loads */
+.u3-poster__art{position:relative;flex:none;height:104px;background:var(--u3-bg-tertiary)}
+.u3-poster__art img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:var(--u3-art-x,50%) var(--u3-art-y,50%)}
+/* Tag On media S on the soldier's side, 16 from the left and from the band's foot, clear of the logo (physical: the art never mirrors) */
+.u3-poster .u3-poster__tag{position:absolute;z-index:1;left:16px;top:66px;pointer-events:none}
+.u3-poster__body{display:flex;flex-direction:column;gap:4px;padding:12px 16px 16px}
+/* status line: always one line. A long fact (the event name) gives way with an ellipsis; the icon, the dot and the context
+   (the date) never do, so a long name can no longer wrap under the icon and out of the 16px clip */
+.u3-hstat{display:flex;align-items:center;column-gap:4px;height:16px;overflow:hidden;min-width:0;white-space:nowrap}
+.u3-hstat .wi{flex:none;color:var(--u3-content-secondary)}
+.u3-hstat--low .wi{color:var(--u3-content-brand7)}   /* Content-Brand 7: the DS3 colour of a real few-left fact (Tag Urgent) */
+.u3-hstat b{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.u3-hstat span{flex:none}
+.u3-hstat__ctx{display:flex;align-items:center;column-gap:4px}
+/* low seats: the fact ("3 Golden Circle Standing seats left") is the message, so here the date gives way instead: when both
+   do not fit, the dot and the date wrap out of the 16px clip together, never half cut. A fact longer than the whole line still
+   ends in an ellipsis beside its icon. */
+.u3-hstat--low{flex-wrap:wrap}
+.u3-hstat--low b{max-width:calc(100% - 16px)}
+.u3 .u3-poster__title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-wrap:balance}
+/* action row: the price at the start, the S button at the end, the button's label on the amount's baseline (so the button
+   tops out 4 under the title and the amount sits on the 4px grid under it). What the price adds under the amount (the event-day
+   discount row) hangs below, clear of the button; the card's 16 foot is measured from the lowest part. The row wraps by
+   content: the price never shrinks, so when it does not fit beside the button, the button takes its own row under it (12
+   under, at the start) instead of the price breaking onto two lines beside it */
+.u3-poster__foot{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px;row-gap:12px}
+.u3-poster__foot > .u3-poster__price{flex:1 0 auto;max-width:100%;display:flex;flex-direction:column;align-items:flex-start}
+/* Price M: From, riyal and figure, unit, on one baseline; it only breaks between parts, and only when the price alone is wider
+   than the card */
+.u3-poster__amt{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:4px}
+.u3-poster__amt > *{white-space:nowrap}
+.u3-poster__amt .u3-price{align-items:baseline}
+.u3-poster__amt .u3-rial{align-self:center}
+.u3 .u3-poster__disc{margin-top:8px}                         /* DS3 Price M: the discount row 8 under the amount */
+.u3-poster__unit-s{display:none}
+/* the action: the whole card is its target (one tab stop); the close sits above it */
+.u3-poster__go{flex:none}
+.u3-poster .u3-poster__go{position:static}
+.u3-poster .u3-poster__go::after{inset:0}
+.u3-poster .u3-poster__go:active{transform:none}           /* a stretched target never shrinks mid press */
+.u3-poster:has(.u3-poster__go:active){opacity:.85}         /* Product card press: the card dims while held (a state, kept under reduced motion) */
+.u3-poster .u3-poster__close{position:absolute;z-index:2;top:16px;inset-inline-end:16px;background:var(--u3-bg-backshade);color:var(--u3-content-light-fixed);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+/* controls on art: a two-tone focus ring that holds on light and dark pictures */
+.u3-poster .u3-poster__go:focus-visible,.u3-poster .u3-poster__close:focus-visible{outline:2px solid var(--u3-border-primary);outline-offset:2px;box-shadow:0 0 0 2px var(--u3-bg-dark-fixed)}
+/* 360 phones: the short unit keeps the price beside the action ("From ⃁450 extra per ticket" needs 177 of 173); 375 and
+   wider keep the full unit */
+@container (max-width:330px){.u3-poster__unit-l{display:none}.u3-poster__unit-s{display:inline}}
+/* 320 phones: the action always takes its own row, 12 under the price, at the start (the DS3 in-list Banner order), and the
+   price, with the full width back, keeps the full unit (after the rules above, so its flex-basis wins) */
+@container (max-width:299px){.u3-poster__foot > .u3-poster__price{flex-basis:100%}.u3-poster__unit-l{display:inline}.u3-poster__unit-s{display:none}}
+
+@media (prefers-reduced-motion:reduce){.u3 *,.u3,.u3-toast,.u3-dockwrap{transition:none!important;animation:none!important}.u3-btn:active,.u3-add:active,.u3-pay:active{transform:none}}
+/* booking card: the upgrade row uses the same type, icon size and spacing as the "N tickets" row above it */
+.ub-ev .u3-peekrow{height:54px;box-sizing:border-box;padding:0 16px;gap:8px}
+.ub-ev .u3-peekrow .wi{width:18px;height:18px}
+.ub-ev .u3-peekrow .u3-peek__text{font-size:15px;line-height:22px;font-weight:400;letter-spacing:normal}
+
+/* ---------- Tier card, read top to bottom: tier and extra price, what you get, who it is for, total and action ---------- */
+.u3-tier{gap:16px;border-radius:24px}
+.u3-tier__top{align-items:flex-start}
+.u3-tier .u3-tier__desc{display:block;overflow:visible;text-wrap:pretty}
+/* the live amount is level with the tier name; unit under it, saving last */
+.u3-tier .u3-pricecol{gap:0;align-self:flex-start}
+.u3-tier .u3-pricecol__now{order:1;align-items:baseline}
+.u3-tier .u3-pricecol__unit{order:3;font-size:12px;line-height:16px}
+.u3-tier .u3-pricecol__disc{order:2;margin-block-start:0;font-size:12px;line-height:16px}
+.u3-tier .u3-pricecol__now .u3-price{align-items:baseline}
+.u3-tier .u3-pricecol__now .u3-rial{align-self:center}
+/* what you get: all of it, in two columns that become one on a very narrow phone */
+.u3-perks{list-style:none;margin:0;padding:16px 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;border-top:1px solid color-mix(in srgb,var(--u3-content-primary) 10%,transparent)}
+.u3-perks li{display:flex;align-items:flex-start;gap:8px;min-width:0}
+.u3-perks li.is-all{grid-column:1/-1;font-weight:600}
+.u3-perks .wi{flex:none;width:16px;height:16px;margin-top:2px;color:var(--u3-content-positive)}
+/* who it applies to */
+.u3-tier__note{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:12px;background:var(--u3-bg-secondary)}
+.u3-tier__note .wi{flex:none;width:16px;height:16px;margin-top:2px;color:var(--u3-content-secondary)}
+.u3-tier__note p{margin:0}
+/* total at the start, action at the end */
+.u3-tier .u3-tier__sum{order:1;display:flex;flex-direction:column;align-items:flex-start;gap:0}
+.u3-tier .u3-slot{order:2;margin-inline-start:auto;justify-content:flex-end}
+/* the stepper hint sits above the stepper and wraps, so it is never cut off */
+.u3-tier .u3-hint{top:auto;bottom:calc(100% + 4px);inset-inline-start:auto;inset-inline-end:0;transform:none;width:max-content;max-width:232px;white-space:normal;border-radius:12px;animation-name:u3hintUp}
+@keyframes u3hintUp{from{opacity:0;transform:translateY(4px) scale(.98)}}
+.u3-tier .u3-hint .wi{flex:none}
+.u3-tier .u3-tier__act:has(.u3-hint) .u3-tier__sum{visibility:visible}
+/* sold out: everything reads as unavailable, but stays legible */
+.u3-tier.is-soldout :is(.u3-tier__name,.u3-pricecol__now,.u3-pricecol__from,.u3-perks li,.u3-perks .wi){color:var(--u3-content-secondary)}
+.u3-tier.is-soldout .u3-soldpill{color:var(--u3-content-secondary)}
+/* add-ons page: the line under its title */
+.u3-addlede{margin:0;padding:0 20px 12px}
+/* banner: "Checked in" pill above the title */
+.u3-banner__titles .u3-banner__tag{display:inline-flex;margin-bottom:6px}
+.u3-banner__titles .u3-banner__tag .wi{color:var(--u3-content-positive)}
+/* readability: larger, brighter text on a soft green fill (was 10px grey) */
+.u3-banner__titles .u3-banner__tag{height:26px;gap:6px;padding:0 10px 0 8px;background:color-mix(in srgb,var(--u3-content-positive) 16%,transparent);color:var(--u3-content-primary);font-size:13px;line-height:18px;font-weight:600;letter-spacing:normal}
+.u3-banner__titles .u3-banner__tag .wi{width:16px;height:16px}
+/* "Checked in": neutral pill, text only */
+.u3-banner__titles .u3-banner__tag{padding:0 10px;background:color-mix(in srgb,var(--u3-content-primary) 10%,transparent);color:var(--u3-content-primary)}
+/* discount: the full price struck through and the saving, beside the price */
+.u3-banner__amt{align-items:center}
+.u3-banner__was{position:relative;margin-inline-start:4px;text-decoration:none}
+.u3-banner__was::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid currentColor}
+.u3-banner__off{display:inline-flex;align-items:center;height:20px;margin-inline-start:4px;padding:0 8px;border-radius:9999px;background:var(--bg-brand-5);color:var(--u3-content-dark-fixed);font-size:12px;line-height:16px;font-weight:600;white-space:nowrap}
+/* "Checked in": small pill */
+.u3-banner__titles .u3-banner__tag{height:20px;padding:0 8px;margin-bottom:4px;font-size:11px;line-height:14px;font-weight:600}
+/* "From" + price + struck price + saving must still sit beside the button on a normal phone */
+.u3-banner__foot{gap:8px}
+.u3-banner .u3-banner__go{padding-inline:14px}
+.u3-banner__amt{gap:3px}
+.u3-banner__was,.u3-banner__off{margin-inline-start:2px}
+.u3-banner__off{padding:0 6px;font-size:11px}
+/* tier card top row: 56 tile, title with info at the end, description, price */
+.u3-tier .u3-tier__top{gap:16px;align-items:stretch}
+.u3-tier .u3-tier__titles{gap:4px;min-height:56px}
+.u3-tier .u3-tier__name{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;width:100%;font-weight:600}
+.u3-tier .u3-tier__name .wi{flex:none;width:20px;height:20px;margin-top:2px}
+.u3-tier .u3-tier__desc{font-size:15px;line-height:22px;font-weight:400;letter-spacing:.15px}
+.u3-tier .u3-pricecol{align-self:flex-end;margin-block-start:auto;margin-inline-start:0;padding-top:4px}
+.u3-tier .u3-pricecol__unit{font-size:10px;line-height:14px}
+.u3-tier.is-soldout .u3-tier__art{opacity:.45}
+/* tier card: a 56 square tile with the ticket badge centred in it */
+.u3-tier__art{flex:none;align-self:flex-start;display:grid;place-items:center;width:56px;height:56px;border-radius:12px;background:color-mix(in srgb,var(--u3-tier-prem) 45%,var(--bg-inverse))}
+.u3-tier__art[data-tier=vip]{background:color-mix(in srgb,var(--u3-tier-vip) 45%,var(--bg-inverse))}
+.u3-tier__art[data-tier=ga1]{background:color-mix(in srgb,var(--u3-tier-ga1) 45%,var(--bg-inverse))}
+.u3-tier__art .u3-badge{width:40px;height:30px;padding:0;font-size:13px;line-height:20px;font-weight:700;letter-spacing:.16px}
+.u3-tier.is-soldout .u3-tier__art{opacity:.45}
+/* header without an icon: line its text up with the price below */
+.tp-card .tp-band{padding-inline:16px!important}
+/* tier colours = the ticket cards on the Tickets page (follows the "Ticket colours" setting), for every ticket badge and the tier tiles */
+.u3-badge[data-tier=ga1]{--u3-tier:var(--tier-ga1);color:var(--tier-ga1-fg)}
+.u3-badge[data-tier=prem]{--u3-tier:var(--tier-prem);color:var(--tier-prem-fg)}
+.u3-badge[data-tier=vip]{--u3-tier:var(--tier-vip);color:var(--tier-vip-fg)}
+.u3-tier__art[data-tier=prem]{background:color-mix(in srgb,var(--tier-prem) 45%,var(--bg-inverse))}
+.u3-tier__art[data-tier=vip]{background:color-mix(in srgb,var(--tier-vip) 45%,var(--bg-inverse))}
+.u3-tier__art[data-tier=ga1]{background:color-mix(in srgb,var(--tier-ga1) 45%,var(--bg-inverse))}
+/* small tier tile used in list rows, pickers and receipts */
+.sm-tile.u3-minit{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--tier-prem) 45%,var(--bg-inverse));color:var(--content-inverse)}
+.sm-tile.u3-minit[data-tier=vip]{background:color-mix(in srgb,var(--tier-vip) 45%,var(--bg-inverse))}
+.sm-tile.u3-minit[data-tier=ga1]{background:color-mix(in srgb,var(--tier-ga1) 45%,var(--bg-inverse))}
+.cm-h .sm-tile.u3-minit{width:36px;height:36px}
+.sm-tile.u3-minit .u3-badge{width:28px;height:21px;padding:0;font-size:9px;line-height:11px;letter-spacing:0}
+.sm-tile.u3-minit .u3-badge svg{position:absolute!important;inset:0;width:100%!important;height:100%!important;transform:none!important}
+/* tier card: seats left sits at the start of the price row, price at the end; it wraps above the price on narrow phones */
+.u3-tier .u3-pricecol{align-self:stretch}
+.u3-tier .u3-pricecol__row{order:1;align-self:stretch;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px 8px}
+.u3-seatsleft{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;margin-inline-end:auto;border-radius:9999px;white-space:nowrap;background:var(--u3-bg-notice);color:var(--u3-content-notice)}
+.u3-seatsleft .wi{flex:none}
+/* home poster: seats-left pill on its own row above the price */
+.u3-poster .u3-poster__seats{align-self:flex-start;margin:4px 0 0}
+
+
+
+/* offers are always lime (DS3 Bg-Brand 5): lime text on dark, a filled lime pill where the ground is light.
+   Green stays for success and "included" ticks only. */
+.u3-pricecol__disc .u3-cpos{color:var(--bg-brand-5);font-weight:600}
+.u3-mail .u3-pricecol__disc .u3-cpos{padding:0 6px;border-radius:9999px;background:var(--bg-brand-5);color:var(--u3-content-dark-fixed)}
+.u-offrow,.u-offrow *{color:var(--bg-brand-5)!important}
+
+/* ---------- Choose tickets (different tiers in one booking): one tier at a time ---------- */
+#screen #ubody.u3-pickbody{padding-bottom:168px!important}   /* room for the dock (count + Continue), so the last ticket scrolls clear of it */
+.u3-pick{margin:0 20px 20px}
+.u3-pick__head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px;margin-bottom:8px}
+.u3-pick__head h2{margin:0}
+.u3-pick__list{padding:0 16px;border-radius:16px;background:var(--u3-bg-secondary)}
+.u3-pick.is-other .u3-pick__list,.u3-pick.is-cant .u3-pick__list{background:transparent;box-shadow:inset 0 0 0 .5px var(--u3-border-tertiary)}
+.u3-pick.is-other .u3-pick__list{opacity:.6}   /* still tappable: it starts a new selection */
+/* the ticket picker is neutral too (user's request): grey tier badges and a white tick box instead of tier colour and pink */
+/* picker badges keep their tier colour (687-689) */
+.u3-pick .u3-check.is-on{background:var(--content-primary);color:var(--content-inverse)}
+.u3-pickdock .u3{display:flex;flex-direction:column;gap:8px;width:100%}
+.u3-pickdock__n{margin:0;text-align:start}
+.u3-pickdock .u3-btn:disabled{background:var(--u3-bg-disabled);color:var(--u3-content-disabled);cursor:default}
+
+/* tier card price: amount at the start, offer and seats pills at the end; pills drop below when there is no room */
+.u3-tprice{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px;align-self:stretch;margin-block-start:auto;padding-top:4px}
+.u3-tprice__main{display:flex;flex-direction:column;align-items:flex-start}
+.u3-tprice__line{display:flex;align-items:baseline;gap:4px;white-space:nowrap}
+.u3-tprice .u3-pricecol__now .u3-price{align-items:baseline}
+.u3-tprice .u3-pricecol__now .u3-rial{align-self:center}
+.u3-tprice__was{position:relative;display:inline-flex;font-size:12px;line-height:16px;color:var(--u3-content-secondary);text-decoration:none}
+.u3-tprice__was::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid currentColor}
+.u3-tprice .u3-pricecol__unit{font-size:12px;line-height:16px;letter-spacing:.12px;white-space:nowrap}
+.u3-tprice__pills{display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin-inline-start:auto}
+.u3-tprice__off{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:9999px;white-space:nowrap;background:var(--bg-brand-5);color:var(--u3-content-dark-fixed)}
+.u3-tprice__pills .u3-seatsleft{margin:0}
+.u3-tier.is-soldout .u3-tprice .u3-pricecol__now{color:var(--u3-content-secondary)}
+.u3-tprice .u3-tprice__line>.u3-pricecol__now{order:0}   /* amount first, old price after it (older .u3-pricecol__now rules set order:1) */
+
+/* upgrade page headings: DS3 Title-Section size, so they fit one line and sit in proportion with the cards */
+.u3-pagetitle h1.u3-t-title-screen{font-size:22px;line-height:28px;letter-spacing:-.11px}
+
+/* ---------- Choose your upgrade, V2: one snapping card per tier, picked with the tick circle ---------- */
+.v2-car{display:flex;flex-direction:row;align-items:stretch;gap:12px;padding:0 20px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:20px;scrollbar-width:none;cursor:grab}
+.v2-car::-webkit-scrollbar{display:none}
+.v2-car>.u3-tier{flex:0 0 calc(100% - 48px);scroll-snap-align:center;scroll-snap-stop:always;cursor:pointer}   /* 20 gutter + 12 gap leaves 56 of the next card */
+.v2-car>.u3-tier:only-child{flex-basis:100%}
+.v2-car>.u3-tier.is-soldout{cursor:default}
+.v2-car.is-drag{scroll-snap-type:none;cursor:grabbing;user-select:none;-webkit-user-select:none}
+.v2-radio{position:absolute;z-index:2;top:16px;inset-inline-end:16px;transition:box-shadow .15s,background-color .15s}   /* look: .u3-radio, as on the payment rows */
+.v2-radio::after{content:"";position:absolute;inset:-10px}
+.v2-radio:disabled{opacity:.35;cursor:default}
+.v2-radio:focus-visible{outline:2px solid var(--u3-border-primary);outline-offset:2px}
+.v2-car .u3-tier__name{justify-content:flex-start;gap:8px;padding-inline-end:40px}
+/* name and description across the top, then the 56 tile beside the price: the next card's slice shows its badge and name */
+.v2-car .u3-tier__top{display:grid;grid-template-columns:56px minmax(0,1fr);grid-template-areas:"art name" "art desc" "art price";grid-template-rows:auto auto 1fr;gap:4px 16px;align-items:start}
+.v2-car .u3-tier__titles{display:contents}
+.v2-car .u3-tier__name{grid-area:name}
+.v2-car .u3-tier .u3-tier__desc{grid-area:desc;padding-inline-end:8px;white-space:normal;text-wrap:pretty}
+.v2-car .u3-tier__art{grid-area:art;align-self:start;justify-self:start;margin-top:0}
+.v2-car .u3-tprice{grid-area:price;align-self:start;margin:4px 0 0;padding:0;min-width:0}
+.v2-car .u3-tprice__line{flex-wrap:wrap;row-gap:0}
+.v2-car .u3-tprice__pills{flex-direction:row;flex-wrap:wrap;align-items:center;margin-inline-start:0}
+.v2-perks li.is-no,.v2-perks li.is-no .wi{color:var(--u3-content-secondary)}
+.v2-dots{display:flex;justify-content:center;gap:2px;padding:8px 20px 0}
+.v2-dot{width:24px;height:24px;display:grid;place-items:center}
+.v2-dot::before{content:"";width:8px;height:8px;border-radius:9999px;background:var(--u3-bg-t20);transition:width .2s var(--u3-ease),background-color .2s}
+.v2-dot.on::before{width:20px;background:var(--u3-content-primary)}
+#screen #ubody.v2-body{padding-bottom:200px!important}
+/* V2 dock: total on one row, Continue under it */
+.u3-dock__bar.v2-total{min-height:52px;padding:8px 12px}
+.v2-total__l{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.v2-total__v{display:inline-flex;align-items:center;gap:4px;flex:none}
+.v2-total__v .wi{transform:rotate(180deg)}
+
+
+/* Your upgrade sheet: one card per move (worked per ticket), then the total card */
+.u3-bill{display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:24px;box-shadow:inset 0 0 0 .5px var(--u3-border-tertiary)}
+.u3-bill+.u3-bill{margin-top:12px}
+.u3-bill--sum{background:var(--u3-bg-tertiary);box-shadow:none}
+.u3-bill__head{display:flex;align-items:center;gap:12px;padding-bottom:12px;margin-bottom:4px;border-bottom:.5px solid var(--u3-border-dimmed)}
+.u3-bill__path{display:inline-flex;align-items:center;gap:4px;flex:none;color:var(--u3-content-secondary)}
+.u3-bill__title{display:flex;flex-direction:column;min-width:0}
+.u3-bill__row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;line-height:20px;color:var(--u3-content-secondary)}
+.u3-bill__row>span:last-child{flex:none;color:var(--u3-content-primary)}
+.u3-bill__row .u3-price,.u3-bill__total .u3-price,.u3-bill__saved .u3-price{display:inline-flex;vertical-align:-1px}
+.u3-bill__row.is-off,.u3-bill__row.is-off>span:last-child{color:var(--bg-brand-5)}
+.u3-bill__row.is-result{margin-top:4px;padding-top:12px;border-top:.5px solid var(--u3-border-dimmed);font-size:15px;line-height:22px;font-weight:600;color:var(--u3-content-primary)}
+.u3-bill__total{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px;padding-top:12px;border-top:.5px solid var(--u3-border-tertiary)}
+.u3-bill__total>span:first-child{display:flex;flex-direction:column;min-width:0}
+.u3-bill__total>span:last-child{flex:none}
+.u3-bill__saved{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0 0;min-height:32px;padding:4px 12px;border-radius:9999px;background:var(--bg-brand-5);color:var(--u3-content-dark-fixed);font-size:13px;line-height:20px;font-weight:600}
+
+/* ---------- Tier details sheet: stand preview, full benefit list, price footer ---------- */
+.u3-checks--all{gap:12px}
+.u3-checks--all li.is-no .wi{color:var(--u3-content-secondary)}
+.u3-tf{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.u3-tf__row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;line-height:20px;color:var(--u3-content-secondary)}
+.u3-tf__row>span:last-child{display:inline-flex;align-items:center;gap:6px;flex:none;color:var(--u3-content-primary)}
+.u3-tf__row s{font-size:12px;color:var(--u3-content-secondary);text-decoration:line-through}
+.u3-tf__row .u3-price{display:inline-flex;vertical-align:-1px}
+.u3-tf__row.is-total{margin-top:4px;padding-top:8px;border-top:.5px solid var(--u3-border-dimmed);font-size:15px;line-height:22px;font-weight:700;color:var(--u3-content-primary)}
+.u3-tf__off{display:inline-flex;align-items:center;height:20px;margin-inline-start:6px;padding:0 8px;border-radius:9999px;background:var(--bg-brand-5);color:var(--u3-content-dark-fixed);font-size:11px;line-height:14px;font-weight:600}
+
+/* V2 footer: the general page footer (as on Review and pay): flat bar, fade above, summary row then the action */
+.u3-dockwrap.v2-foot{padding:0;background:none}
+.v2-foot .u3-dock{position:relative;gap:8px;padding:12px 20px 28px;border-radius:0;background:var(--u3-bg-primary);box-shadow:none}
+.v2-foot .u3-dock::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:24px;background:linear-gradient(to top,var(--u3-bg-primary),transparent);pointer-events:none}
+.v2-foot .u3-dock__bar.v2-total{min-height:44px;padding:0}
+.v2-foot .u3-dock__block{border-radius:9999px}
+/* tier sheet footer: breakdown above, Continue below (the base footer is a row) */
+.u3-sheet--tier .u3-sheet__foot{flex-direction:column;align-items:stretch;justify-content:flex-end;gap:0}
+.u3-sheet--tier .u3-tf{width:100%}
+.u3-sheet--tier .u3-tf__row>span:first-child{min-width:0}
+#sheet-wrap .u3-sheet--tier .u-foot.u3-sheet__foot{flex-direction:column!important;align-items:stretch!important;justify-content:flex-end!important;gap:0!important}
+#sheet-wrap .u3-sheet--tier .u3-sheet__body{padding-bottom:150px!important}   /* clear the footer */
+
+/* stand plan: seat rows, aisles and labels; the chosen tier in its colour, the others quiet */
+.u3-stand{margin:0 0 16px;display:flex;flex-direction:column;gap:8px}
+.u3-stand svg{display:block;width:100%;height:auto;border-radius:16px;background:var(--u3-bg-tertiary)}
+.u3-stand__img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px;background:var(--u3-bg-tertiary)}
+.u3-stand .z-ga1{--zc:var(--tier-ga1)}.u3-stand .z-prem{--zc:var(--tier-prem)}.u3-stand .z-vip{--zc:var(--tier-vip)}
+.u3-stand__band,.u3-stand__zone{fill:none;stroke:color-mix(in srgb,var(--u3-content-primary) 7%,transparent)}
+.u3-stand__zone{fill:color-mix(in srgb,var(--u3-content-primary) 7%,transparent);stroke:none}
+.u3-stand__band.is-on{stroke:color-mix(in srgb,var(--zc) 28%,transparent)}
+.u3-stand__zone.is-on{fill:color-mix(in srgb,var(--zc) 28%,transparent)}
+.u3-stand__seats{fill:none;stroke:color-mix(in srgb,var(--u3-content-primary) 26%,transparent);stroke-linecap:round;stroke-dasharray:.01 5.4}
+.u3-stand__tables circle{fill:color-mix(in srgb,var(--u3-content-primary) 26%,transparent)}
+.u3-stand__tables.is-on circle{fill:var(--zc)}
+.u3-stand__band.is-on+.u3-stand__seats{stroke:var(--zc)}
+.u3-stand__aisle rect{fill:var(--u3-bg-tertiary)}
+.u3-stand__stage{fill:var(--u3-bg-primary);stroke:var(--u3-border-secondary);stroke-width:1}
+.u3-stand__line{fill:none;stroke:var(--u3-border-secondary);stroke-width:1}
+.u3-stand__txt{fill:var(--u3-content-secondary);font:600 8px var(--u3-font);letter-spacing:.14em}
+.u3-stand__tag{fill:var(--u3-content-secondary);font:600 7px var(--u3-font);letter-spacing:.1em;paint-order:stroke;stroke:var(--u3-bg-tertiary);stroke-width:3px;stroke-linejoin:round}
+.u3-stand__tag.is-on{fill:var(--u3-content-primary);font-size:8px}
+.u3-stand__key{display:flex;gap:16px;flex-wrap:wrap}
+.u3-stand__key span{display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:16px;color:var(--u3-content-secondary)}
+.u3-stand__key i{width:10px;height:10px;border-radius:9999px;background:color-mix(in srgb,var(--zc) 45%,transparent)}
+.u3-stand__key .is-on{color:var(--u3-content-primary);font-weight:600}
+.u3-stand__key .is-on i{background:var(--zc)}
+.u3-stand figcaption{margin:0}
+
+.u3-tf--bar{display:flex;flex-direction:row!important;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-bottom:8px}
+
+/* stage view: how far this tier is from the stage */
+.u3-stand.z-ga1{--zc:var(--tier-ga1)}.u3-stand.z-prem{--zc:var(--tier-prem)}.u3-stand.z-vip{--zc:var(--tier-vip)}
+.u3-stand svg.u3-stand__scene{background:linear-gradient(color-mix(in srgb,var(--zc) 26%,var(--u3-bg-tertiary)),var(--u3-bg-tertiary))}
+.u3-stand__scene .u3-stand__beam{fill:var(--zc);opacity:.12}
+.u3-stand__scene .u3-stand__lamp,.u3-stand__scene .u3-stand__bar{fill:var(--zc)}
+.u3-stand__scene .u3-stand__stage{fill:color-mix(in srgb,var(--zc) 14%,var(--u3-bg-primary));stroke:none}
+.u3-stand__scene .u3-stand__lip{fill:color-mix(in srgb,var(--zc) 40%,var(--u3-bg-primary))}
+.u3-stand__scene .u3-stand__screen{fill:var(--zc);opacity:.35}
+.u3-stand__scene .u3-stand__act{fill:var(--u3-content-primary);opacity:.55}
+.u3-stand__heads circle{fill:color-mix(in srgb,var(--u3-content-primary) 22%,var(--u3-bg-tertiary));stroke:var(--u3-bg-tertiary);stroke-width:1.5}
+.u3-stand__dist{display:flex;flex-direction:column;gap:6px;padding:0 4px}
+.u3-stand__ends{display:flex;justify-content:space-between;font-size:11px;line-height:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--u3-content-secondary)}
+.u3-stand__track{position:relative;height:36px}
+.u3-stand__track::before{content:"";position:absolute;left:0;right:0;top:7px;height:2px;border-radius:2px;background:var(--u3-border-secondary)}
+.u3-stand__track>span{position:absolute;top:0;display:flex;flex-direction:column;align-items:center;gap:4px;transform:translateX(-50%);font-size:12px;line-height:16px;color:var(--u3-content-secondary)}
+[dir=rtl] .u3-stand__track>span{transform:translateX(50%)}
+.u3-stand__track i{width:16px;height:16px;border-radius:9999px;box-sizing:border-box;background:var(--u3-bg-primary);border:2px solid color-mix(in srgb,var(--zc) 50%,transparent)}
+.u3-stand__track .is-on{color:var(--u3-content-primary);font-weight:600}
+.u3-stand__track .is-on i{background:var(--zc);border-color:var(--u3-content-primary)}
+.u3-tf--bar{width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.u3-tf--bar .v2-total__v{display:inline-flex;align-items:center;gap:4px;flex:none}
+.u3-tf--bar .v2-total__v .wi{transform:rotate(180deg)}
+.u3-tf--bar:focus-visible{outline:2px solid var(--u3-border-focus,currentColor);outline-offset:2px;border-radius:8px}
+.u-app .hdr .mid.c2 .sub{font-size:12px;line-height:16px}
+.u3-pagetitle--sec{padding-top:20px;padding-bottom:12px}
+.u3-steps{display:flex;gap:4px;padding:0 20px;position:absolute;left:0;right:0;bottom:-2px;pointer-events:none}
+.u3-steps span{flex:1;height:3px;border-radius:2px;background:var(--u3-border-dimmed)}
+.u3-steps .is-done{background:var(--u3-content-secondary)}.u3-steps .is-on{background:var(--u3-content-primary)}
+/* room below the steps bar: 8px more before the first block, and before the offer strip */
+#screen:has(.u3-steps)>.body>.u-band+*{margin-top:16px}
+.hdr:has(.u3-steps) .nav{margin-top:0}
+.hdr .mid:not(.ctr) .ttl2,.hdr .mid:not(.ctr) .sub{text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* My card header: zone name and card count are centred */
+.hdr .mid.c2:has(.sub.swap) .ttl2,.hdr .mid.c2:has(.sub.swap) .sub{text-align:center}
+.hdr:has(.u3-steps) .mid:not(.ctr){align-items:flex-start;min-width:0}
+.hdr:has(.u3-steps) .lead:not(:has(.bi)){display:none}
+.hdr:has(.u3-steps) .act{display:flex;gap:8px}
+.hdr:has(.u3-steps) .nav .c{padding-inline-start:20px}
+.u3-pagetitle:has(+ .u3-addlede){padding-bottom:4px}
+.u3-pagetitle h1:has(.u3-optag){display:flex;align-items:center;gap:8px}
+.u3-optag{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:9999px;background:var(--u3-bg-tertiary);color:var(--u3-content-secondary);font-weight:700;letter-spacing:.12px}
+/* add-ons: the category chips stay under the header while the list scrolls */
+#screen .ud-sec>.u-fchips{position:sticky;top:122px;z-index:20;background:color-mix(in srgb,var(--u3-bg-primary) 70%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.u3-timer{position:relative;display:inline-grid;place-items:center;width:44px;height:44px;flex:none}
+.u3-timer svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.u3-timer circle{fill:none;stroke-width:2}
+.u3-timer__bg{stroke:var(--u3-border-dimmed)}.u3-timer__fg{stroke:var(--u3-content-primary);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear}
+.u3-timer b{font-weight:600;font-variant-numeric:tabular-nums;color:var(--u3-content-primary)}
+.u3-timer.is-low .u3-timer__fg{stroke:var(--u3-content-negative,var(--u3-content-primary))}.u3-timer.is-low b{color:var(--u3-content-negative,var(--u3-content-primary))}
+.u3-exitcard{display:flex;flex-direction:column;gap:2px;margin-top:16px;padding:14px 16px;border-radius:16px;background:var(--u3-bg-tertiary);border:1px solid var(--u3-border-secondary)}
+#sheet-wrap .u3-sheet .u-foot.u3-sheet__foot:has(.u3-btn--tertiary){flex-direction:column!important;align-items:stretch!important;gap:8px!important}
+#sheet-wrap .u3-sheet:has(.u3-btn--tertiary) .u3-sheet__body{padding-bottom:168px!important}
+/* V2: the card dots sit at the right end of the Choose your upgrade heading */
+.u3-pagetitle--sec:has(.v2-dots){flex-direction:row;align-items:center;justify-content:space-between}
+.u3-pagetitle--sec .v2-dots{padding:0;justify-content:flex-end}
+.u3-pagetitle--sec .v2-dots{margin-inline-end:0;gap:8px}
+.u3-pagetitle--sec .v2-dot{position:relative;width:8px;transition:width .2s var(--u3-ease)}
+.u3-pagetitle--sec .v2-dot.on{width:20px}
+.u3-pagetitle--sec .v2-dot::before,.u3-pagetitle--sec .v2-dot.on::before{width:100%}
+.u3-pagetitle--sec .v2-dot::after{content:"";position:absolute;inset:0 -4px}
+.u3-tier .u3-tier__desc{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;-webkit-line-clamp:unset}
+.u3-tier__titles{min-width:0}
+/* tier details: laid out like the add-on details sheet */
+.u3-dtbody{display:flex;flex-direction:column}
+.u3-dttag{align-self:flex-start;display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:8px;background:var(--u3-bg-tertiary);color:var(--u3-content-primary);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.u3-dttitle{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-top:12px}
+.u3-dttitle__l{display:flex;flex-direction:column;gap:2px;min-width:0}
+.u3-dttitle__r{display:flex;flex-direction:column;align-items:flex-end;gap:0;flex:none}
+.u3-dttitle__r s{text-decoration:line-through}
+.u3-dtcard{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:16px;background:var(--u3-bg-tertiary)}
+.u3-dtrow{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.u3-dtrow>span:last-child{text-align:end}
+.u3-sheet--tier .u3-stand{margin-bottom:16px}
+.u3-tnc{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;font-size:13px;line-height:20px;letter-spacing:.13px;color:var(--u3-content-secondary)}
+.u3-tnc li{padding-inline-start:16px;position:relative}
+.u3-tnc li::before{content:"";position:absolute;inset-inline-start:2px;top:7px;width:4px;height:4px;border-radius:50%;background:var(--u3-content-tertiary,var(--u3-content-secondary))}
+.u3-pick .u3-pick__sub{margin:0 20px 12px 0;padding:0}
+.u3-pick__head:has(+ .u3-pick__sub){margin-bottom:2px}
+
+/* upgrade receipt email: Total paid label 17/700 (amount uses .u3-t-title-section) */
+.u3-mail .u-paidline>.u3-t-body-l-bold{font-weight:700}
+
+/* Review and pay: one card radius; DS3 type on the tier badge and the timer */
+.u3-review .u3-alert{border-radius:24px}
+.u3-review .u3-badge{font-size:10px;line-height:14px;font-weight:700;letter-spacing:.1px}
+.u3-timer b{font-weight:700}
+
+/* ---------- Result template (processing, declined, success): 64 status circle, 30 title, body, details in a standard card; 20 gutter ---------- */
+.u3.u-reshd{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:12px 20px 24px;text-align:start}
+.u-reshd h1{margin:0;text-wrap:balance}
+.u-reshd > .u-resic{display:grid;place-items:center;width:64px;height:64px;margin-bottom:4px;border-radius:9999px;background:var(--u3-bg-secondary);color:var(--u3-content-primary)}
+.u-reshd > .u-resic.is-ok{background:var(--u3-bg-positive);color:var(--u3-content-positive)}
+.u-reshd > .u-resic.is-fail{background:var(--u3-bg-notice);color:var(--u3-content-notice)}
+.u-resic .spin{display:block;width:32px;height:32px}
+.u-resnote{padding:0 20px 12px}
+.u-res .receipt + .u-resnote{padding-top:16px}
+.u-res .u-rescard{margin:0 20px;padding:16px 16px 4px;border-radius:24px;background:var(--u3-bg-secondary)}
+.u-res .u-rescard .order.os-o,.u-res .u-rescard .line.os{padding-inline:0}
+.u-res .u-rescard .order.os-o{padding-block:0}
+.u-res .u-rescard .order.os-o + .line.os{margin-top:8px}
+.u-res .u-rescard > .order.os-o:last-child{padding-bottom:12px}
+.u-res .line.os .ctn .tx > div:first-child{font-size:15px;line-height:22px;font-weight:600}
+.u-res .line.os .ctn .tx > div:last-child{line-height:20px}
+.u-res .line.os .pill.os-pill{padding:4px 8px;font-size:13px;line-height:20px;font-weight:600}
+.u-res .sm-tile.u3-minit .u3-badge{font-size:10px;line-height:14px;font-weight:700}
+.u-res .receipt .in{padding-block:20px}
+.u-res .receipt .dl{height:46px;border-radius:9999px;font-size:15px;line-height:22px;font-weight:700}
+
+/* ---------- add-on thumbnail: one style on the picker (64), Review, confirmation, summary sheet and the Add-ons tab (40).
+   Product photo where one exists, else the icon on a neutral tile; no per-item colours ---------- */
+.u-xth{flex:none;display:flex;align-items:center;justify-content:center;width:40px;height:40px;overflow:hidden;border-radius:12px;background:var(--bg-secondary);color:var(--content-primary)}
+.u-xth img{display:block;width:100%;height:100%;object-fit:cover}
+.u-xth svg{width:20px;height:20px}
+.u-xth--l{width:64px;height:64px;border-radius:16px}
+.u-xth--l svg{width:28px;height:28px}
+.sm-tile.u-xth svg{width:20px;height:20px}
+.u-res .u-rescard .u-xth,#sheet-wrap .u-xth{background:var(--bg-tertiary)}   /* on a grey card or sheet the tile steps up one level */
+.ud-vlist .tix .th:has(>.u-xth){width:64px;height:64px;border-radius:16px;background:none}
+.ud-vlist .th .u-xth--l svg{width:28px;height:28px}
+.ud-vlist .tix:has(.u-xth)+.tix::before{left:100px}   /* the row divider starts with the text: 20 + 64 + 16 */
+.u3-review .u3-ordercard .u3-row__mark{width:40px}
+
+/* ---------- My Tickets, Add-ons tab: title and View QR share the first line; the seats or parking line runs the full width under them ---------- */
+#screen .uo-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;column-gap:12px;row-gap:2px}
+#screen .uo-row>.u-xth{grid-column:1;grid-row:1/span 2;align-self:start}
+#screen .uo-row>.uo-tx{display:contents}
+#screen .uo-t{grid-column:2;grid-row:1;align-self:center;min-width:0;color:var(--content-primary)}
+#screen .uo-m{grid-column:2/-1;grid-row:2;display:flex;flex-direction:column;min-width:0;color:var(--content-secondary)}
+#screen .uo-row--noqr .uo-t{grid-column:2/-1}
+#screen .uo-row>.uo-view{grid-column:3;grid-row:1;align-self:center;min-height:0;padding:0 12px;white-space:nowrap}   /* 32 high: beats .u-app button{min-height:44px}; .btn.sm::after keeps the 44 hit area */
+#screen .uo-view svg{width:16px;height:16px}
+
+/* ---------- light ticket cards: the tier badge on a coloured header is white with ink letters, so it does not sink into its own hue ---------- */
+#screen:not(.u-tdark) .mt-list .tp-card .tp-band>b .u3-badge[data-tier]{color:var(--content-inverse)}
+#screen:not(.u-tdark) .mt-list .tp-card .tp-band>b .u3-badge[data-tier] svg{fill:var(--bg-inverse)!important}
+
+/* ---------- DS3 audit: Choose tickets and the confirmation offer. "Select all" is Body S Bold (.u3-inlinelink's font:inherit
+   was beating the type class; its ::after gives the 44 hit area); tier badges are Caption 2 Bold ---------- */
+.u3-pick__head .u3-inlinelink{font-size:13px;line-height:20px;font-weight:600;letter-spacing:.1625px}
+.u3-pickbody .u3-badge,.u3-confoffer .u3-badge{font-size:10px;line-height:14px;font-weight:700;letter-spacing:.1px}
+
+/* ---------- DS3 audit, sheets opened from the u3 screens: one subtitle style; price breakdown tier badges are Caption 2 Bold ---------- */
+#sheet-wrap .u3-sheet .dh small{font-size:15px;line-height:22px;font-weight:400;letter-spacing:.15px}
+.u3-bill .u3-badge{font-size:10px;line-height:14px;font-weight:700;letter-spacing:.1px}
+
+/* ---------- DS3 audit, Add-ons step and Add extras sheet: description, stepper count, small chips (32, 44 to touch through .pill::after), tags ---------- */
+body[data-flow="upgrade"] .ud-vlist .tix .vd.xdesc{font-size:13px;line-height:20px;font-weight:400;letter-spacing:.13px}
+body[data-flow="upgrade"] .ud-vlist .step span{font-size:17px;line-height:24px;font-weight:600}
+body[data-flow="upgrade"] :is(#uxsec,.ux-body) .u-fchips .pill{height:32px;min-height:32px!important;padding:0 12px;font-size:13px;line-height:20px;font-weight:700;letter-spacing:.1625px}
+body[data-flow="upgrade"] :is(#uxsec,.ux-body) .tix .tag.u-no:not(.tp-band .tag){font-weight:700!important;letter-spacing:.12px}
+body[data-flow="upgrade"] :is(#uxsec,.ux-body) .u-sub{font-size:13px;line-height:20px;font-weight:600;letter-spacing:.1625px}
+
+/* ---------- DS3 audit, success and Order summary: Download Invoice is a 46 pill, 20 round the invoice, 10 tier badges ---------- */
+body[data-flow="upgrade"] #screen .receipt .dl[data-act="u_inv"]{height:46px;border-radius:9999px;font-size:15px;line-height:22px;font-weight:700}
+body[data-flow="upgrade"] #screen .receipt:has(.dl[data-act="u_inv"]) .in{padding-block:20px}
+body[data-flow="upgrade"] .sm-tile.u3-minit .u3-badge{font-size:10px;line-height:14px;font-weight:700;letter-spacing:0}
+
+/* ---------- DS3 audit, payment declined: the dock labels use the same weight as the other docks ---------- */
+#screen .u-2b .btn:is([data-act="u_retry"],[data-act="u_pm_change"]){font-weight:600;letter-spacing:0}
+
+/* ---------- DS3 audit, price changed and sold out at pay: Display S amount, Body L "Was", DS3 tag, one body style, state fills ---------- */
+#sheet-wrap .u3-rp .u-reprice>b,#sheet-wrap .u3-rp .u-reprice>b .sar{font-size:32px;line-height:36px;font-weight:900;letter-spacing:-.5px}
+#sheet-wrap .u3-rp .u-reprice>b .sar{gap:4px}
+#sheet-wrap .u3-rp .u-reprice>b .sar .i{width:24px!important;height:24px!important}
+#sheet-wrap .u3-rp .u-reprice>span:first-child{gap:4px;height:24px;font-size:17px;line-height:24px;font-weight:400;letter-spacing:.085px}
+#sheet-wrap .u3-rp .u-reprice>span:first-child s,#sheet-wrap .u3-rp .u-reprice>span:first-child s .sar{height:24px;font-size:17px;line-height:24px;font-weight:600;letter-spacing:0}
+#sheet-wrap .u3-rp .u-delta{gap:4px;height:auto;padding:4px 12px;font-size:13px;line-height:20px;font-weight:700;letter-spacing:.1625px}
+#sheet-wrap .u3-rp .u-delta .sar{font-size:inherit;line-height:inherit;font-weight:inherit}
+#sheet-wrap .u3-rp :is(.u-delta,.u-trend).dn{background:var(--u3-bg-positive)}
+#sheet-wrap .u3-rp :is(.u-delta,.u-trend).up{background:var(--u3-bg-negative)}
+#sheet-wrap .u3-rp :is(.u-reprice+.u-p,.u-msg p){font-size:15px;line-height:22px;font-weight:400;letter-spacing:.15px}
+#sheet-wrap .u3-rp .u-foot .btn{font-weight:600;letter-spacing:0}
+
+/* ---------- DS3 audit, Ticket QR sheet (and the replaced ticket): type and token snaps only. Layout, card backgrounds, gradients,
+   perforation and outlines are untouched. Add-on passes (.uq-pass) and the Cashless wristband keep theirs. !important only where the older rules use it ---------- */
+body[data-flow="upgrade"] #sheet-wrap .u-sheet[data-tier]:not(.uq-pass) .pq-hero .mt-name{font-size:18px;line-height:24px;font-weight:700;letter-spacing:-.09px}
+body[data-flow="upgrade"] #sheet-wrap .u-sheet[data-tier]:not(.uq-pass) .pq-hero .mt-ev small{font-size:13px;line-height:20px;font-weight:400;letter-spacing:.13px}
+body[data-flow="upgrade"] #sheet-wrap .u-sheet[data-tier]:not(.uq-pass) .pq-card .pq-band b{font-size:17px;line-height:24px;font-weight:600}
+body[data-flow="upgrade"] #sheet-wrap .u-sheet[data-tier]:not(.uq-pass) .pq-card .pq-band small{font-size:13px;line-height:20px}
+body[data-flow="upgrade"] #sheet-wrap .u-sheet[data-tier]:not(.uq-pass) .pq-card :is(.pq-head,.pq-incl){font-size:15px!important;line-height:22px!important;font-weight:600!important;letter-spacing:.1875px!important}
+body[data-flow="upgrade"] #sheet-wrap .u-sheet[data-tier]:not(.uq-pass) .pq-card .pq-codes b{font-size:32px!important;line-height:36px!important;font-weight:900!important;letter-spacing:-.5px!important;text-transform:uppercase}
+body[data-flow="upgrade"] #sheet-wrap .u-sheet[data-tier]:not(.uq-pass) .pq-card .pq-two small{font-size:10px;line-height:14px;font-weight:400}
+body[data-flow="upgrade"] #sheet-wrap .u-sheet[data-tier]:not(.uq-pass) .pq-card .pq-two b{font-size:15px;line-height:22px;font-weight:600;letter-spacing:.1875px}
+body[data-flow="upgrade"] #sheet-wrap .u-sheet[data-tier]:not(.uq-pass) .pq-card .pq-fr b{font-size:15px;line-height:22px;font-weight:600}
+body[data-flow="upgrade"] #sheet-wrap .u-sheet[data-tier]:not(.uq-pass) .pq-card .pq-fr small{font-size:13px;line-height:20px}
+body[data-flow="upgrade"] #sheet-wrap .u-sheet[data-tier]:not(.uq-pass) .pq-card .pq-inc li{gap:8px!important}
+body[data-flow="upgrade"] #sheet-wrap .u-sheet[data-tier]:not(.uq-pass) .pq-card .pq-inc li .pq-it{gap:4px;font-size:13px;line-height:20px;font-weight:400;letter-spacing:.13px}
+body[data-flow="upgrade"] #sheet-wrap .u-sheet[data-tier]:not(.uq-pass) .pq-body .pq-note{line-height:20px;letter-spacing:.13px}
+body[data-flow="upgrade"] #sheet-wrap .u-sheet[data-tier]:not(.uq-pass) .pq-body .uq-sum2 span b{font-size:15px;line-height:22px;font-weight:600;letter-spacing:.1875px}
+body[data-flow="upgrade"] #sheet-wrap .u-sheet[data-tier]:not(.uq-pass) .pq-body .uq-sum2 span small{line-height:20px;letter-spacing:.13px}
+/* light ticket sheet: inner fills and the column divider on the DS3 Transparent Invers steps */
+body[data-flow="upgrade"] #sheet-wrap:not(.u-tdark) .u-sheet[data-tier]:not(.uq-pass) .pq-card :is(.pq-fcfs,.pq-inc li){background:var(--u3-bg-t5-inv)}
+body[data-flow="upgrade"] #sheet-wrap:not(.u-tdark) .u-sheet[data-tier]:not(.uq-pass) .pq-card .pq-fi{background:var(--u3-bg-t10-inv)}
+body[data-flow="upgrade"] #sheet-wrap:not(.u-tdark) .u-sheet[data-tier]:not(.uq-pass) .pq-card .pq-two>div+div{border-inline-start-color:var(--u3-bg-t10-inv)}
+
+
+/* Choose your upgrade: the "Upgrading N tickets" card has the same personality (--acc is set from the event art) */
+/* neutral, on the user's request: no tint from the event image */
+.u3-inforow{background:var(--bg-secondary);box-shadow:inset 0 0 0 1px var(--border-tertiary)}
+.u3-inforow__lead{width:40px;border-radius:12px;background:var(--bg-tertiary);color:var(--content-primary)}
+.u3-inforow__text>.u3-t-body-bold{align-self:flex-start;max-width:100%;background-image:linear-gradient(100deg,var(--content-primary) 0 40%,var(--content-secondary) 50%,var(--content-primary) 60% 100%);background-size:260% 100%;background-repeat:no-repeat;background-position:100% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:upgShimmer 2.4s linear infinite}
+.u3-inforow__btn{background:var(--bg-tertiary);box-shadow:none}
+@media (prefers-reduced-motion:reduce){.u3-inforow__text>.u3-t-body-bold{animation:none;-webkit-text-fill-color:var(--content-primary);background:none}}
+.u3-inforow__text>.u3-t-body-bold{white-space:normal}   /* the wider icon tile leaves less room on 320: wrap, never cut */
+.u3:has(>.u3-inforow)+.u3-pagetitle--sec{padding-top:4px}   /* less space between the Upgrading card and the title (36px to 20px) */
+
+/* home contextual banner: one picture, with a second tap area over its "Ticket upgrade available" strip */
+#screen .cs-bn{padding:0 20px!important}
+.cs-bn-art{position:relative;z-index:1}
+.cs-bn-main{display:block;width:100%;padding:0}
+.cs-bn-main img{display:block;width:100%;height:auto}
+.cs-bn-up{position:absolute;right:0;bottom:0;width:57%;height:20%}
+/* light shine that sweeps across the banner every few seconds */
+.cs-bn-art{overflow:hidden;border-radius:16px}
+.cs-bn-art::after{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:35%;z-index:3;pointer-events:none;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--bg-inverse) 48%,transparent),transparent);transform:translateX(-160%) skewX(-18deg);animation:csShine 3.6s ease-in-out .6s infinite}
+@keyframes csShine{0%{transform:translateX(-160%) skewX(-18deg)}40%,100%{transform:translateX(360%) skewX(-18deg)}}
+@media (prefers-reduced-motion:reduce){.cs-bn-art::after{display:none}}
+
+/* the gold upgrade strip as a card of its own on the purchase confirmation */
+#screen .bc-upg.cs-upo{position:relative;display:flex;flex:none;align-items:center;gap:10px;width:calc(100% - 40px);box-sizing:border-box;min-height:84px;margin:0 20px 16px;padding:14px 16px;border-radius:24px;overflow:hidden;text-align:start;background:linear-gradient(100deg,color-mix(in srgb,var(--bg-brand-2) 36%,var(--bg-primary)) 0,color-mix(in srgb,var(--bg-brand-2) 26%,var(--bg-primary)) 55%,color-mix(in srgb,var(--bg-brand-2) 6%,var(--bg-primary)) 100%)}
+#screen .cs-upo .bc-spark{inset:0}
+#screen .bc-upg.cs-upo{margin-top:16px;margin-bottom:0}
+.cs-upo-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;position:relative}
+.cs-upo-tx small{font-size:13px;line-height:18px;color:var(--content-secondary)}

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WBK · Snippet check</title>
+<base href="../">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/ds3.css">
+<link rel="stylesheet" href="css/upgrades.css">
+<link rel="stylesheet" href="css/wallet.css">
+<link rel="stylesheet" href="css/physical.css">
+<link rel="stylesheet" href="css/cashhelp.css">
+<link rel="stylesheet" href="css/sheet.css">
+<style>
+  /* test harness only: layout, no colours */
+  html,body{height:auto}
+  body{padding:16px;background:var(--bg-primary);color:var(--content-primary)}
+  #sum{position:sticky;top:0;z-index:99;padding:8px;background:var(--bg-secondary);font:14px/20px var(--font);border-radius:8px;margin-bottom:12px}
+  .c{width:390px;margin:0 0 16px;border:1px solid var(--border-tertiary);border-radius:12px;padding:12px;position:relative;background:var(--bg-primary)}
+  .c.f{height:760px;padding:0;overflow:hidden}
+  .c .screen{position:relative;inset:auto;display:flex;flex-direction:column}
+  .c.f .screen,.c.f .sheet-wrap{position:absolute;inset:0}
+  .c small{display:block;margin-bottom:6px;color:var(--content-secondary);font:12px var(--font)}
+</style>
+</head>
+<body>
+<div id="sum">Loading components.json…</div>
+<div id="out"></div>
+<!-- ONLY the prototype CSS and the icon scripts: nothing from the library page -->
+<script src="js/icons.js"></script>
+<script src="js/paylogos.js"></script>
+<script>
+(async () => {
+  const d = await (await fetch('library/components.json')).json();
+  const out = document.getElementById('out'); let n = 0, ok = 0; const bad = [];
+  for (const c of d.components) for (const s of c.snippets) {
+    n++;
+    const w = document.createElement('div');
+    const full = s.frame === 'screen' || s.frame === 'sheet';
+    w.className = 'c' + (full ? ' f' : ''); w.dataset.id = c.id; w.dataset.label = s.label;
+    w.innerHTML = full ? (s.frame === 'sheet' ? '<div class="screen" id="screen"></div><div class="sheet-wrap" id="sheet-wrap">' + s.html + '</div>' : '<div class="screen" id="screen">' + s.html + '</div>')
+      : '<small>' + c.id + ' / ' + s.label + '</small><div class="screen" id="screen">' + s.html + '</div>';
+    out.appendChild(w);
+    const box = [...w.querySelectorAll('*')].filter(e => !e.matches('small')).some(e => { const r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4; });
+    if (s.ok && box) ok++; else bad.push(c.id + ' / ' + s.label);
+  }
+  window.__SNIP = { components: d.components.length, snippets: n, rendered: ok, bad };
+  document.getElementById('sum').textContent = 'components ' + d.components.length + ' · snippets ' + n + ' · rendered ' + ok + ' · not rendered ' + bad.length + (bad.length ? ' : ' + bad.slice(0, 5).join(', ') : '');
+})().catch(e => { document.getElementById('sum').textContent = 'ERROR ' + e.message; window.__SNIP = { error: e.message }; });
+</script>
+</body>
+</html>

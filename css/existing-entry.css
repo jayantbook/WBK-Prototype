@@ -1,0 +1,18 @@
+/* ===== Existing design: home entry point for ticket upgrades (the gold card). Used only on the Existing home, see xheCard() in js/upgrades.js =====
+   The card is always 3 : 1.5. Everything inside is sized in cqw (a share of the card's own width), so the content scales with it and never changes the ratio */
+.xhe-card{position:relative;overflow:hidden;container-type:inline-size;aspect-ratio:3/1.5;margin:0 var(--sp-4);border:1px solid color-mix(in srgb,var(--content-primary) 16%,transparent);border-radius:32px;
+  background:
+    radial-gradient(circle at 80% 32%,transparent 0 38%,color-mix(in srgb,var(--content-warning) 12%,transparent) 38% 44%,transparent 44%),
+    radial-gradient(circle at 96% 78%,transparent 0 30%,color-mix(in srgb,var(--content-warning) 10%,transparent) 30% 37%,transparent 37%),
+    linear-gradient(100deg,color-mix(in srgb,var(--content-warning) 52%,var(--bg-primary)) 0,color-mix(in srgb,var(--content-warning) 20%,var(--bg-primary)) 42%,var(--bg-primary) 100%)}
+.xhe-in{box-sizing:border-box;width:100%;height:100%;display:flex;align-items:flex-start;gap:2cqw;padding:5.4cqw 6.4cqw 5cqw 5.8cqw}
+.xhe-tx{position:relative;z-index:1;flex:1;min-width:0;align-self:stretch;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1.6cqw}
+.xhe-t{margin:0;font-size:6.2cqw;line-height:7.6cqw;white-space:nowrap;font-weight:800;letter-spacing:0;text-transform:uppercase;color:var(--content-primary)}
+.xhe-s{margin:0;font-size:4.2cqw;line-height:5.6cqw;font-weight:400;color:var(--content-secondary);white-space:nowrap}
+.xhe-st{margin:0;font-size:3.6cqw;line-height:4.8cqw;font-weight:700;color:var(--content-warning);white-space:nowrap}
+.xhe .xhe-cta{width:48cqw;height:11cqw;justify-content:space-between;gap:1cqw;padding:0 4cqw 0 4.6cqw;font-size:4.1cqw;line-height:6cqw;margin-top:1.6cqw}
+.xhe .xhe-cta svg{flex:none;width:5cqw;height:5cqw}
+.xhe-art{position:relative;z-index:1;flex:none;align-self:flex-start;width:27.6cqw;height:27.6cqw;padding:0;border:0;background:none}
+.xhe-poster{display:block;width:27.6cqw;height:27.6cqw;border-radius:7cqw;object-fit:cover;box-shadow:0 2cqw 6cqw color-mix(in srgb,var(--bg-primary) 55%,transparent)}
+.xhe-tix{position:absolute;left:4.4cqw;top:19.6cqw;width:23cqw;height:23cqw;object-fit:contain;transform:rotate(-7deg);filter:drop-shadow(0 1.6cqw 2cqw color-mix(in srgb,var(--bg-primary) 60%,transparent))}
+[dir="rtl"] .xhe-tix{left:auto;right:4.4cqw}

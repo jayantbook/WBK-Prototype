@@ -1,0 +1,171 @@
+<title>My Card Top Card Logic</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: a single readable spec column. Summary and the API-cost table first, then rules, timeline, edge cases, open questions. */
+:root{--bg:#fbfbfc;--panel:#ffffff;--fg:#16161a;--mute:#5d5d68;--line:#e4e4ea;--accent:#d6165f;--accent-soft:#fde6ee;--ok:#0f7b4a;--ok-soft:#e1f4ea;--warn:#8a5a00;--warn-soft:#fdf0d3;--code:#f1f1f5;--head:"Space Grotesk","Inter",system-ui,sans-serif;--body:"Inter",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0d10;--panel:#16161a;--fg:#ececf1;--mute:#9b9ba8;--line:#2a2a31;--accent:#ff5c8f;--accent-soft:#2c1620;--ok:#5fd39a;--ok-soft:#14261d;--warn:#f0c15a;--warn-soft:#2a2210;--code:#1f1f25;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d0d10;--panel:#16161a;--fg:#ececf1;--mute:#9b9ba8;--line:#2a2a31;--accent:#ff5c8f;--accent-soft:#2c1620;--ok:#5fd39a;--ok-soft:#14261d;--warn:#f0c15a;--warn-soft:#2a2210;--code:#1f1f25;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:400 15px/1.6 var(--body);padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{font-family:var(--head);letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:34px;line-height:1.15}h2{font-size:22px;margin-bottom:14px}h3{font-size:16px;margin:18px 0 6px}
+p{margin:0 0 10px;max-width:70ch}ul,ol{margin:0 0 10px;padding-left:22px;max-width:74ch}li{margin:4px 0}
+code{background:var(--code);padding:1px 6px;border-radius:5px;font:500 13px ui-monospace,SFMono-Regular,Menlo,monospace}
+.meta{color:var(--mute);font-size:13px;display:flex;gap:8px 18px;flex-wrap:wrap;margin-top:10px}
+.lead{font-size:17px;color:var(--fg);max-width:68ch;margin-top:14px}
+.callout{background:var(--accent-soft);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.callout b{color:var(--accent)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;min-width:0}
+.card h3{margin-top:0}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 12px var(--body);text-transform:uppercase;letter-spacing:.06em;color:var(--mute);background:var(--code)}
+tr:last-child td{border-bottom:0}
+.tag{display:inline-block;font:600 11px var(--body);padding:2px 8px;border-radius:99px;letter-spacing:.03em}
+.t-ok{background:var(--ok-soft);color:var(--ok)}.t-warn{background:var(--warn-soft);color:var(--warn)}
+.tl{display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.tl-row{display:grid;grid-template-columns:110px 1fr;gap:14px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.tl-row:last-child{border-bottom:0}
+.tl-t{font:600 13px ui-monospace,Menlo,monospace;color:var(--accent)}
+.tl-b{min-width:0}.tl-b b{display:block}.tl-b span{color:var(--mute);font-size:14px}
+.bar{height:8px;border-radius:99px;background:var(--code);position:relative;margin-top:8px;overflow:hidden}
+.bar i{position:absolute;top:0;bottom:0;border-radius:99px;background:var(--accent)}
+.dots{display:flex;gap:6px;align-items:center;margin:8px 0}
+.dots i{width:6px;height:6px;border-radius:99px;background:var(--line)}.dots i.on{width:18px;background:var(--accent)}
+@media (max-width:520px){h1{font-size:28px}.tl-row{grid-template-columns:1fr;gap:4px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<main>
+<header>
+  <div class="meta"><span>Cashless · Phase V</span><span>For PM and engineering</span><span>Status: prototype built, API behaviour proposed</span></div>
+  <h1>My Card: top card logic</h1>
+  <p class="lead">My Card shows one card. Users move to the next or previous card of the same zone by swipe, dots or arrow keys, and we load card details only for the card they land on.</p>
+</header>
+
+<section class="callout">
+  <p><b>Why this works with the engineering constraint.</b> The cost problem was loading details for every card up front. Here the page needs only the card list (which All Cards already loads) plus the details of the one card on screen. API calls grow with the cards a user opens, not with the cards they own.</p>
+</section>
+
+<section>
+  <h2>1. Data and API calls</h2>
+  <div class="grid2">
+    <div class="card"><h3>Card list (light)</h3><p>One call, shared with All Cards. Enough to draw the card face and to know the neighbours.</p><ul><li>Card id, last 4 digits, zone</li><li>Status: active or inactive</li><li>Card art (from zone)</li><li>Card count per zone</li></ul></div>
+    <div class="card"><h3>Card details (heavy)</h3><p>One call per card, only when that card becomes the one on screen.</p><ul><li>Rides balance and rides by day</li><li>Cash balance and bonus</li><li>Recent activity</li><li>Shared-card state, wallet state</li></ul></div>
+  </div>
+  <h3>Calls per action</h3>
+  <div class="tbl"><table>
+    <tr><th>User action</th><th>List call</th><th>Detail calls</th></tr>
+    <tr><td>Open My Card (from All Cards, Home or a link)</td><td>0 if already loaded, else 1</td><td>1 (the card shown)</td></tr>
+    <tr><td>Swipe or tap a dot to a card not opened yet</td><td>0</td><td>1</td></tr>
+    <tr><td>Go back to a card already opened this session</td><td>0</td><td>0 (cached)</td></tr>
+    <tr><td>Swipe to another card before the first one finished loading</td><td>0</td><td>1 for the final card only (see section 5)</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>2. Which cards can the user move between</h2>
+  <ul>
+    <li><b>Same zone only.</b> The set is the cards in the zone of the card on screen. To reach another zone, the user goes through All Cards.</li>
+    <li><b>Same status tab.</b> Active cards move among active cards, inactive among inactive.</li>
+    <li><b>Same order as All Cards.</b> Sorted by card number, lowest first, so the dots and the list never disagree.</li>
+    <li><b>It loops.</b> Next after the last card shows the first. Previous before the first card shows the last.</li>
+    <li><b>One card in the zone.</b> No dots, swiping does nothing except a small bounce, and the gap under the card is reduced.</li>
+  </ul>
+  <p>Example, zone with three cards:</p>
+  <div class="dots"><i class="on"></i><i></i><i></i></div>
+  <p>Swipe right on the first dot loads the third card. Swipe left on the third loads the first.</p>
+</section>
+
+<section>
+  <h2>3. Controls</h2>
+  <div class="tbl"><table>
+    <tr><th>Control</th><th>Behaviour</th></tr>
+    <tr><td>Swipe left / right</td><td>Horizontal drag of more than 50px. Left shows the next card, right the previous. A shorter drag springs back.</td></tr>
+    <tr><td>Dots</td><td>Shown when the zone has 2 or more cards. The current card is a long pink dot. Tap a dot to jump to that card. Direction of the animation follows the relative position. More than 7 cards: a window of 7 dots follows the current card.</td></tr>
+    <tr><td>Arrow keys</td><td>Left and right do the same as swipe (desktop, accessibility).</td></tr>
+    <tr><td>Tap the card</td><td>Opens All Cards. The tapped card flies back into its place in the list.</td></tr>
+    <tr><td>Tap the QR area on the card</td><td>Opens Show QR to pay for this card.</td></tr>
+    <tr><td>Vertical page scroll</td><td>Does not change the card. It only moves the header subheading (section 4).</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>4. Header</h2>
+  <ul>
+    <li><b>Title:</b> the zone name, always visible.</li>
+    <li><b>Subheading at the top of the page:</b> the number of cards in this zone, "1 card", "2 cards", "3 cards".</li>
+    <li><b>Subheading after the page has scrolled</b> to the point where the card pins under the header: the current card number, for example "•••• 0002". It fades back to the card count when the user scrolls up.</li>
+    <li>The header follows the card on screen, so it updates after every swipe.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>5. Transition and loading</h2>
+  <p>Each change of card runs the same three steps. Timings below are what the prototype uses.</p>
+  <div class="tl">
+    <div class="tl-row"><div class="tl-t">0 – 250 ms</div><div class="tl-b"><b>Card leaves</b><span>The current card slides off the screen in the swipe direction, tilting slightly and fading.</span><div class="bar"><i style="left:0;width:27%"></i></div></div></div>
+    <div class="tl-row"><div class="tl-t">250 – 700 ms</div><div class="tl-b"><b>Next card loads</b><span>A card-shaped shimmer sits where the card will be. The balances and activity area shows its own placeholder. In the real build this is the detail call.</span><div class="bar"><i style="left:27%;width:46%"></i></div></div></div>
+    <div class="tl-row"><div class="tl-t">700 – 1100 ms</div><div class="tl-b"><b>Card zooms in</b><span>The new card grows from the centre (about 78% to 100%, small overshoot). The placeholders disappear and the details show.</span><div class="bar"><i style="left:73%;width:27%"></i></div></div></div>
+  </div>
+  <h3>Rules for the loading step</h3>
+  <ul>
+    <li>The card face never waits for the network. It is drawn from the list data, then shown when the details are ready.</li>
+    <li>If the details are already cached, skip the placeholders: hold about 140 ms, then zoom in.</li>
+    <li>With reduced motion on, skip all animation and placeholders' movement. Swap the card when the data is ready.</li>
+    <li>Minimum hold is about 450 ms in the prototype so the sequence reads clearly. In the real build the hold ends when the response arrives, with the zoom-in as soon as it does, and a ceiling so a slow call does not stall the page (see error state).</li>
+  </ul>
+</section>
+
+<section>
+  <h2>6. Proposed rules for engineering</h2>
+  <p>The prototype blocks new swipes while one transition is running (about 1 second). These are the rules we suggest for the real implementation.</p>
+  <div class="tbl"><table>
+    <tr><th>Topic</th><th>Rule</th></tr>
+    <tr><td>Fast repeated swipes</td><td>Track a target card. Start the detail call when the target settles (suggested 300 ms after the last swipe) so a quick run of swipes makes one call.</td></tr>
+    <tr><td>Out-of-order responses</td><td>Ignore any response whose card id is no longer the target. Cancel the in-flight request if the platform allows it.</td></tr>
+    <tr><td>Cache</td><td>Keep details per card id for the session. Show cached details immediately, then refresh in the background if older than a short time (suggested 60 s).</td></tr>
+    <tr><td>Cache invalidation</td><td>Drop a card's cache after anything that changes it: add cash, add package, a payment, a shared-card spend, bonus expiry, remove card.</td></tr>
+    <tr><td>List freshness</td><td>Refresh the card list when the page regains focus, or after adding or removing a card, so dots and counts stay correct.</td></tr>
+    <tr><td>Error state</td><td>Show the card face, keep the placeholders off, and show "Couldn't load this card" with Retry in the details area. Swiping to another card stays possible. Not built in the prototype.</td></tr>
+    <tr><td>Prefetch</td><td>None. Neighbours are not loaded ahead of time. That is the point of the design.</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>7. Edge cases</h2>
+  <div class="tbl"><table>
+    <tr><th>Case</th><th>Behaviour</th></tr>
+    <tr><td>Zone filter applied from All Cards</td><td>Navigation is limited to the cards of the current card's zone, which the filter already narrows to.</td></tr>
+    <tr><td>Inactive card</td><td>Same swipe and dots, within inactive cards. The inactive view keeps its own rules: greyscale styling, no Add cash or Add package.</td></tr>
+    <tr><td>Shared card (received)</td><td>Included in the zone set like any card, with its "Shared by" row.</td></tr>
+    <tr><td>Remove card</td><td>After removal, show the next card of the zone. If it was the last card of the zone, return to All Cards or the empty state.</td></tr>
+    <tr><td>Add card from My Card</td><td>The Add card sheet preselects the zone of the card on screen. If that zone already has 3 cards, nothing is preselected and Continue is disabled until another zone is chosen.</td></tr>
+    <tr><td>Card limit</td><td>3 cards per zone.</td></tr>
+    <tr><td>Open sheet or Show QR</td><td>Swipe, dots and arrow keys are off while a sheet is open. Show QR is its own screen and always uses the card that was on screen when it opened.</td></tr>
+    <tr><td>Card with no balance</td><td>Swipe works the same. The QR hit area stays off, as today.</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>8. Open questions</h2>
+  <ul>
+    <li><b>Looping.</b> Confirm that next after the last card loops to the first. It was requested for the prototype.</li>
+    <li><b>Cache time.</b> Is 60 seconds right for balances, given spends can happen at the venue?</li>
+    <li><b>Many cards.</b> The limit is 3 per zone, so dots never exceed 3. Keep the 7-dot window rule anyway or drop it?</li>
+    <li><b>Discoverability.</b> Swipe is hidden. Dots and the "N cards" subheading give a hint. Do we want a first-use hint?</li>
+    <li><b>Accessibility.</b> Dots are a tab list with labels such as "Card ending 0002, 2 of 3". Confirm the screen-reader announcement and a non-gesture way to switch (dots and arrow keys cover it).</li>
+    <li><b>Analytics.</b> Which events: card switch by swipe, by dot, loop around, tap to All Cards?</li>
+  </ul>
+</section>
+
+<section>
+  <h2>9. Prototype status</h2>
+  <p><span class="tag t-ok">Built</span> Single card, zone-scoped swipe, dots, arrow keys, looping, header count and card number, card-shaped shimmer, three-step transition, per-session "already opened" memory, single-card spacing, Add card zone preselection.</p>
+  <p><span class="tag t-warn">Not built</span> Real API calls, request cancel and settle delay, cache invalidation, error and retry state, list refresh on focus, analytics.</p>
+  <p>Open the prototype on port 5186 (Phase V). The logic lives in <code>app.js</code>: <code>ccOrder</code>, <code>ccNeighbour</code>, <code>ccTo</code>, <code>ccDots</code>.</p>
+</section>
+</main>

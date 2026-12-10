@@ -1,0 +1,129 @@
+/* Top-up physical card flow (Figma Cashless 2.0, "Top-up Physical cards", node 1570:198034).
+   Own file, loaded after upgrades.css / wallet.css. Only px-* classes. DS3 tokens only. */
+
+/* card number step: scan area + manual entry */
+.px-cam{margin:8px 20px 0;width:calc(100% - 40px);height:330px;border-radius:var(--r-xl);position:relative;overflow:hidden;display:grid;place-items:center;background:var(--bg-secondary);border:1px solid var(--border-dimmed);cursor:pointer}
+.px-cam.on{background:transparent}
+.px-cam .img{position:absolute;inset:14px;border-radius:var(--r-m);background:var(--surface-base) url(../assets/physical-card-scan.webp) 50% 52%/125% auto no-repeat}
+.px-cam .br{position:absolute;width:36px;height:36px;border:3px solid var(--content-primary);opacity:.9}
+.px-cam .br.a{left:10px;top:10px;border-right:0;border-bottom:0;border-top-left-radius:20px}
+.px-cam .br.b{right:10px;top:10px;border-left:0;border-bottom:0;border-top-right-radius:20px}
+.px-cam .br.c{left:10px;bottom:10px;border-right:0;border-top:0;border-bottom-left-radius:20px}
+.px-cam .br.d{right:10px;bottom:10px;border-left:0;border-top:0;border-bottom-right-radius:20px}
+.px-cam .ln{position:absolute;left:0;right:0;top:50%;height:2px;background:var(--content-primary);animation:pxscan 2.4s ease-in-out infinite alternate}
+@keyframes pxscan{from{top:22%}to{top:78%}}
+.px-cam .qrb{width:96px;height:96px;border-radius:20px;background:var(--content-primary);color:var(--content-inverse);display:grid;place-items:center}
+.px-cam.small{width:auto;height:220px;margin-top:8px;cursor:default;background:var(--bg-secondary)}
+.px-cam.small .br{opacity:.12;border-color:var(--content-primary)}
+.px-cam .mid{display:flex;flex-direction:column;align-items:center;gap:16px;color:var(--content-primary);text-align:center;padding:0 24px;font-size:17px;line-height:24px}
+.px-cam .mid .ico{width:64px;height:64px;border-radius:var(--r-full);background:var(--bg-transparent-10);display:grid;place-items:center;color:var(--content-primary)}
+.px-camcap{text-align:center;margin-top:20px;font-size:17px;line-height:24px}
+.px-torch{width:48px;height:48px;border-radius:var(--r-full);background:var(--bg-transparent-10);display:grid;place-items:center;margin:20px auto 0;color:var(--content-primary)}
+.px-deny{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 20px;gap:8px}
+.px-deny .halo{width:96px;height:96px;border-radius:var(--r-full);background:var(--bg-transparent-5);display:grid;place-items:center;margin-bottom:16px}
+.px-deny .halo i{width:64px;height:64px;border-radius:var(--r-full);background:var(--content-tertiary);display:grid;place-items:center;color:var(--content-inverse)}
+.px-deny .btn{margin-top:16px}
+.px-or{display:flex;align-items:center;gap:12px;padding:0 20px;margin:24px 0 16px;color:var(--content-secondary);font-size:13px;line-height:20px}
+.px-or:before,.px-or:after{content:"";flex:1;height:1px;background:var(--border-dimmed)}
+.px-in{margin:0 20px;height:56px;border-radius:var(--r-l);background:var(--bg-secondary);border:1px solid var(--border-dimmed);display:flex;align-items:center;gap:12px;padding:0 8px 0 16px;font-size:17px;line-height:24px;text-align:left;width:calc(100% - 40px)}
+.px-in .v{flex:1;letter-spacing:.04em;color:var(--content-primary);white-space:nowrap}
+.px-in .v.ph{color:var(--content-tertiary);letter-spacing:0}
+.px-in .v.cur:after{content:"";display:inline-block;width:2px;height:22px;margin-left:2px;vertical-align:-4px;background:var(--bg-brand-2)}
+.px-in .go{width:40px;height:40px;border-radius:var(--r-full);background:var(--bg-transparent-10);color:var(--content-tertiary);display:grid;place-items:center;flex:none}
+.px-in .go.on{background:var(--bg-inverse);color:var(--content-inverse)}
+.px-lab{padding:0 20px 4px;font-size:15px;line-height:22px}
+.px-hint{display:flex;gap:8px;align-items:center;padding:12px 24px 0;color:var(--content-secondary);font-size:13px;line-height:20px}
+.px-hint .i{flex:none;color:var(--content-secondary)}
+
+/* number pad (bottom panel) */
+.px-keys{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:8px 4px 75px;background:var(--bg-secondary);display:grid;grid-template-columns:repeat(3,1fr);gap:8px 5px;border-top:1px solid var(--border-dimmed)}
+.px-keys button{height:46px;border-radius:var(--r-s);background:var(--bg-transparent-10);color:var(--content-primary);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:24px;line-height:26px;font-weight:var(--fw-regular)}
+.px-keys button small{font-size:9px;line-height:10px;letter-spacing:.14em;font-weight:var(--fw-semibold);color:var(--content-secondary)}
+.px-keys button.fn{background:transparent}
+.px-keys button:active{background:var(--bg-transparent-5)}
+.px-body-k{padding-bottom:300px}
+
+/* verifying overlay */
+.px-ver{position:absolute;inset:0;z-index:6;background:color-mix(in srgb,var(--surface-base) 70%,transparent);display:grid;align-items:center;padding:0 20px}
+.px-ver .box{border-radius:var(--r-container-l);background:var(--bg-secondary);border:1px solid var(--border-dimmed);padding:28px 20px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.px-ver .spin{margin-bottom:8px}
+
+/* physical card page */
+.px-panel{margin:16px 20px 0;border-radius:var(--r-xl);background:var(--bg-secondary);border:1px solid var(--border-dimmed);padding:16px}
+.px-panel .logo{display:flex;align-items:center;box-sizing:content-box;height:24px;padding-bottom:12px;border-bottom:1px solid var(--border-dimmed)}
+.px-panel .logo img{height:22px;display:block}
+.px-panel .r{padding-top:16px}
+.px-panel .r small{display:block;font-size:12px;line-height:16px;color:var(--content-secondary)}
+.px-panel .r b{display:flex;align-items:center;gap:4px;font-size:17px;line-height:24px;font-weight:var(--fw-regular);margin-top:4px}
+.px-sec{display:flex;align-items:center;justify-content:space-between;padding:34px 20px 16px}
+.px-sec .lnk{display:flex;align-items:center;gap:2px;font-size:13px;line-height:20px;font-weight:var(--fw-semibold)}
+.px-mini{display:flex;gap:12px;padding:0 20px}
+.px-mini button{flex:1;position:relative;text-align:left;border-radius:var(--r-l);background:var(--bg-secondary);border:1px solid var(--border-dimmed);padding:16px;display:flex;flex-direction:column;gap:2px}
+.px-mini .t{font-size:13px;line-height:20px;color:var(--content-secondary)}
+.px-mini .p{display:flex;align-items:center;gap:6px;font-size:22px;line-height:28px;font-weight:var(--fw-bold)}
+.px-mini .p s{font-size:13px;line-height:20px;font-weight:var(--fw-regular);color:var(--content-secondary)}
+.px-mini .tag{margin-top:6px;align-self:flex-start}
+.px-mini .add{position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:var(--r-full);background:var(--bg-accent);color:var(--content-primary);display:grid;place-items:center}
+.px-lh{padding:0 20px 12px}
+
+/* add rides */
+.px-pk{display:flex;gap:16px;padding:12px 20px 19px;align-items:flex-start;border-bottom:1px solid var(--border-dimmed);width:100%;text-align:left}
+.px-pk .th{width:96px;height:96px;border-radius:var(--r-l);overflow:hidden;flex:none;background:var(--bg-secondary)}
+.px-pk .th img{width:100%;height:100%;object-fit:cover;display:block}
+.px-pk .ct{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.px-pk .nm{display:flex;align-items:center;gap:6px;font-size:15px;line-height:22px;font-weight:var(--fw-semibold)}
+.px-pk .nm .i{color:var(--content-secondary)}
+.px-pk .vd{font-size:10px;line-height:14px;color:var(--content-secondary)}
+.px-pk .row{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.px-pk .pr{text-align:right}
+.px-pk .pr b{display:flex;justify-content:flex-end;align-items:center;gap:2px;font-size:17px;line-height:24px;font-weight:var(--fw-bold)}
+.px-pk .pr small{display:block;font-size:10px;line-height:14px;color:var(--content-secondary)}
+.px-pk .pr s{margin-right:4px}
+.px-sum{display:flex;align-items:center;justify-content:space-between;padding:0 4px 12px;font-size:15px;line-height:22px}
+.px-sum b{font-weight:var(--fw-semibold)}
+
+/* package details (full screen) */
+.px-hero{position:relative;height:280px;flex:none}
+.px-hero img{width:100%;height:100%;object-fit:cover;display:block}
+.px-hero .bi{position:absolute;right:16px;top:60px}
+.px-det{padding:20px}
+.px-det .pr{display:flex;align-items:center;gap:8px;font-size:22px;line-height:28px;font-weight:var(--fw-bold);margin-top:12px}
+.px-det .pr s{font-size:15px;line-height:22px;font-weight:var(--fw-regular);color:var(--content-secondary)}
+.px-rr{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding:0 20px}
+.px-rr .c{flex:none;width:150px;border-radius:var(--r-l);background:var(--bg-secondary);border:1px solid var(--border-dimmed);padding:4px 4px 12px;text-align:center;font-size:15px;line-height:22px}
+.px-rr .c .im{height:128px;border-radius:var(--r-m);overflow:hidden;background:var(--bg-tertiary);display:grid;place-items:center;margin-bottom:8px;color:var(--content-secondary)}
+.px-rr .c .im img{width:100%;height:100%;object-fit:cover}
+.px-ddock{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:12px 20px 40px;background:var(--surface-base);border-top:1px solid var(--border-dimmed)}
+.px-ddock .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.px-ddock .top small{display:block;font-size:12px;line-height:16px;color:var(--content-secondary);text-align:right}
+.px-ddock .top b{display:flex;align-items:center;gap:2px;font-size:15px;line-height:22px;font-weight:var(--fw-semibold)}
+.px-ddock .two{display:flex;gap:12px}
+.px-ddock .two .btn{flex:1}
+
+/* add cash */
+.px-cash{display:flex;flex-direction:column;align-items:center;gap:16px;padding:19px 24px 16px}
+.px-cash .ic{width:60px;height:60px;border-radius:var(--r-m);background:var(--bg-disabled);display:grid;place-items:center;color:var(--content-primary)}
+.px-cash .pxa{display:flex;align-items:center;gap:4px;height:48px;font-size:40px;line-height:48px;font-weight:var(--fw-bold)}
+.px-cash .pxa.empty b{color:var(--content-tertiary)}
+.px-cash .pxa.cur b:after{content:"";display:inline-block;width:2px;height:34px;margin-left:2px;vertical-align:-5px;background:var(--bg-brand-2)}
+.px-cash .note{font-size:12px;line-height:16px;color:var(--content-secondary);text-align:center}
+.px-why{border-top:1px solid var(--border-dimmed);margin-top:8px;padding:15px 20px 0}
+.px-why .li-row{padding:12px 0}
+.px-dk{position:absolute;left:0;right:0;z-index:4;padding:12px 20px}
+.px-done-pill{margin-left:auto;flex:none}
+
+.px-sb{display:flex;flex-direction:column;padding-bottom:36px}
+.px-sb.px-body-k{padding-bottom:300px}
+.px-sp{flex:1;min-height:24px}
+.px-sb .px-or{margin:24px 0 20px}
+.px-sb .px-in{flex:none}
+.px-sb .px-hint{flex:none}
+.px-cam .br{z-index:1}
+.px-in .v.cur0:before{content:"";display:inline-block;width:2px;height:22px;margin-right:2px;vertical-align:-4px;background:var(--bg-brand-2)}
+/* ride packages on the card page reuse the My cards offer card (.m2-oc in a .m2o-r rail) */
+.px-offers{padding:0 20px}.px-offers .m2o-r{margin-top:0}
+.px-tiers{padding:0 20px}
+.px-cash .pxa .i{width:32px!important;height:32px!important}
+.px-why .li-row{gap:12px}.px-why .ibox{width:40px;height:40px;border-radius:var(--r-m)}
+.px-why .rowtxt b{font-size:13px;line-height:20px;font-weight:var(--fw-semibold)}
+.px-done-pill{font-size:13px;line-height:20px;padding:0 12px}

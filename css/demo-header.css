@@ -1,0 +1,27 @@
+/* Header of the two-phone demos (dual.html and existing/dual.html): brand, then the Flow / Design pickers, actions on the right. */
+.dh-bar.dh-bar{flex:none;display:flex;align-items:center;justify-content:flex-start;gap:16px;min-height:64px;padding:12px 24px;background:#0e0e10;border-bottom:1px solid #232327;color:#f4f4f5;font-family:Figtree,system-ui,sans-serif}
+.dh-brand{display:flex;align-items:center;gap:12px;white-space:nowrap}
+.dh-brand img{width:51px;height:24px}
+.dh-bar .dh-brand b{display:block;margin:0;font-size:14px;line-height:18px;font-weight:700}
+.dh-bar .dh-brand small{display:block;font-size:12px;line-height:16px;color:#8b8b93}
+.dh-div{width:1px;height:28px;background:#2a2a2f}
+.dh-bar .picks{display:flex;gap:8px;margin:0}
+/* each picker is one pill: quiet label, then the value with its own chevron */
+.dh-bar .dp{display:flex;align-items:center;height:36px;padding-left:14px;border:1px solid #2a2a2f;border-radius:10px;background:#17171a;font-size:12px;color:#8b8b93;transition:border-color .15s}
+.dh-bar .dp:hover{border-color:#43434a}
+.dh-bar .dp:focus-within{border-color:#f4f4f5}
+.dh-bar .dp select{appearance:none;-webkit-appearance:none;height:34px;padding:0 32px 0 8px;border:0;border-radius:10px;outline:0;color:#f4f4f5;font:inherit;font-size:13px;font-weight:600;cursor:pointer;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23a1a1aa' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 4.500 3 3 3-3'/%3E%3C/svg%3E") no-repeat right 12px center}
+.dh-bar .dp select option{background:#17171a;color:#f4f4f5}
+.dh-bar .dh-tools{display:flex;align-items:center;gap:8px;margin-left:auto}
+.dh-bar .dh-k{font-size:12px;color:#8b8b93;margin-right:2px}
+.dh-bar .dh-seg{display:flex;gap:2px;height:36px;padding:3px;border:1px solid #2a2a2f;border-radius:10px;background:#17171a;margin-right:8px}
+.dh-bar .dh-seg button{height:28px;padding:0 12px;border:0;border-radius:7px;background:none;color:#a1a1aa;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.dh-bar .dh-seg button.on{background:#f4f4f5;color:#111113}
+.dh-bar .dh-btn{height:36px;padding:0 14px;border:1px solid #2a2a2f;border-radius:10px;background:transparent;color:#f4f4f5;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background-color .15s,border-color .15s}
+.dh-bar .dh-btn:hover{background:#1c1c20;border-color:#43434a}
+.dh-bar button:focus-visible{outline:2px solid #f4f4f5;outline-offset:2px}
+@media (max-width:1019px){
+  .dh-bar.dh-bar{flex-wrap:wrap;gap:8px;min-height:0;padding:8px 10px}
+  .dh-brand,.dh-div,.dh-bar .dh-k,.dh-bar .dp span{display:none}
+  .dh-bar .dp{padding-left:4px}
+}

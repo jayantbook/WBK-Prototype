@@ -1,0 +1,33 @@
+/* EXISTING design: Profile flow styles (bottom bar and scrolled header). Values from the Figma existing app. */
+/* on scroll the header turns solid dark; the revamped blur band is switched off */
+body[data-pdesign="existing"] #screen .u-pb{visibility:hidden}
+/* the page is cut off at the header edge, so the header stays plain dark and the graphic behind it is seen moving up */
+body[data-pdesign="existing"] #screen.u-blurhdr.u-scrolled > .body{clip-path:inset(122px 0 0 0)}
+body[data-pdesign="existing"] #screen.u-scrolled > .hdr{box-shadow:inset 0 -1px 0 #27272a}
+/* existing home page, Bookings > Ticket Upgrades: the booking card with its upgrade card */
+/* ...drawn like the existing ticket cards inside the booking (.tk in existing.css): white, ink text, side notches, dashed tear line */
+body[data-pdesign="existing"] #screen .u-hz.u-hz2 .ub-ev{background:#fff!important;background-image:none!important;border:0!important;box-shadow:none!important;outline:0!important;border-radius:12px!important;color:#18181b!important;overflow:hidden!important}
+body[data-pdesign="existing"] #screen .u-hz.u-hz2 .ub-ev::before,body[data-pdesign="existing"] #screen .u-hz.u-hz2 .ub-ev::after{content:none}
+body[data-pdesign="existing"] #screen .u-hz.u-hz2 .ub-ev .ub-top{padding:16px}
+body[data-pdesign="existing"] #screen .u-hz.u-hz2 .ub-ev img.ub-art{border-radius:8px!important}
+body[data-pdesign="existing"] #screen .u-hz.u-hz2 .ub-ev .ub-tx b{color:#18181b!important;font-size:16px;line-height:22px;font-weight:700}
+body[data-pdesign="existing"] #screen .u-hz.u-hz2 .ub-ev .ub-tx small,body[data-pdesign="existing"] #screen .u-hz.u-hz2 .ub-ev .ub-venue{color:#18181b!important;font-size:12px;line-height:18px;font-weight:500}
+body[data-pdesign="existing"] #screen .u-hz.u-hz2 .ub-ev .ub-cut{height:0!important;margin:0 9px!important;background:none!important;border-top:1px dashed #18181b}
+body[data-pdesign="existing"] #screen .u-hz.u-hz2 .ub-ev .ub-cut::after{content:none!important}
+body[data-pdesign="existing"] #screen .u-hz.u-hz2 .ub-ev .ub-cut i{width:17px!important;height:16px!important;top:-8px!important;margin:0!important;border-radius:50%!important;clip-path:none!important;background:var(--bg-primary)!important}
+body[data-pdesign="existing"] #screen .u-hz.u-hz2 .ub-ev .ub-cut i:first-child{left:-18px!important;right:auto!important}
+body[data-pdesign="existing"] #screen .u-hz.u-hz2 .ub-ev .ub-cut i:last-child{right:-18px!important;left:auto!important}
+body[data-pdesign="existing"] #screen .u-hz.u-hz2 .ub-ev .ub-foot{color:#18181b!important;font-size:14px;line-height:20px;font-weight:700}
+body[data-pdesign="existing"] #screen .u-hz.u-hz2 .ub-ev .ub-foot svg,body[data-pdesign="existing"] #screen .u-hz.u-hz2 .ub-ev .ub-fl{color:#18181b!important}
+/* the upgrade row under the ticket count: ink on the white card, like the row above it */
+body[data-pdesign="existing"] #screen .u-hz.u-hz2 .ub-ev .u3-peekrow{color:#18181b;border-top:1px solid #e4e4e7}
+body[data-pdesign="existing"] #screen .u-hz.u-hz2 .ub-ev .u3-peekrow .u3-c1{color:#18181b;font-weight:700}
+body[data-pdesign="existing"] #screen .u-hz.u-hz2 .ub-ev .u3-peekrow .u3-c2{color:#52525b}
+/* existing home page: the five-tab bar replaces the revamped floating bar
+   (the bookings screens' copy of this bar is .appfoot in existing.css; keep the two alike) */
+body[data-pdesign="existing"] #screen .dsc-foot{display:none}
+.xnav{position:absolute;left:0;right:0;bottom:0;z-index:20;height:96px;display:grid;grid-template-columns:repeat(5,1fr);align-items:start;padding:10px 8px 0;background:#09090b;border-top:1px solid #27272a;font-family:Figtree,system-ui,sans-serif}
+.xnav button{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:8px;font-size:12px;font-weight:500;color:#a1a1aa}
+.xnav button.on{color:#ff2c79;font-weight:600}
+/* the wave sits on the footer's top border and takes its place under the selected tab (button starts 11px below the line) */
+.xnav .wave{position:absolute;top:-15px;background:linear-gradient(transparent 4px,#09090b 4px)}

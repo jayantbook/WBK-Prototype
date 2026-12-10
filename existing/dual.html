@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Existing design, sender and receiver</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/dual.css">
+<link rel="stylesheet" href="../css/demo-header.css">
+</head>
+<body class="solo">
+<header class="dh-bar">
+  <div class="dh-brand"><img src="assets/logo-wbk.svg" alt="webook"><i class="dh-div"></i><div><b>Two-phone demo</b><small>Sender and receiver, live</small></div></div>
+  <i class="dh-div"></i>
+  <div class="picks" data-demo-pick data-design="existing" data-base="../"></div>
+  <div class="sw" id="sw" role="tablist" aria-label="Switch phone">
+    <button class="on" role="tab" aria-selected="true" data-w="sender">Sender<i></i></button>
+    <button role="tab" aria-selected="false" data-w="receiver">Receiver<i></i></button>
+  </div>
+  <div class="dh-tools">
+    <span class="dh-k">Receiver</span>
+    <span class="seg dh-seg" id="app" role="group" aria-label="Receiver app"><button data-app="1" class="on">Has the app</button><button data-app="0">No app</button></span>
+    <button class="dh-btn" id="remind">Remind sender</button>
+    <button class="dh-btn" id="reset">Reset</button>
+  </div>
+</header>
+<main class="stage" id="stage">
+  <section class="col on" id="cS"><div class="lbl">Sender <span>Ahmed Khalid</span></div><div class="slot"><div class="phone"><iframe id="sender" title="Sender phone"></iframe></div></div></section>
+  <div class="conn" id="conn" aria-hidden="true"><i class="cd l"></i><i class="ln"></i><i class="cd r"></i><span class="cic" id="cic"></span></div>
+  <section class="col" id="cR"><div class="lbl">Receiver <span id="whoR">Ahmed Nasr</span></div><div class="slot"><div class="phone"><iframe id="receiver" title="Receiver phone"></iframe></div></div></section>
+</main>
+<script src="js/dual.js"></script>
+<script src="../js/demo-pick.js"></script>
+</body>
+</html>

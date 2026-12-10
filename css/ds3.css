@@ -1,0 +1,318 @@
+/* Phase VI: WBK DS3 alignment layer. Loaded after styles.css, so it wins.
+   Every value below is taken from the DS3 core components page
+   (https://wbk-design.github.io/wbk-ds3/design-system/components/core.html).
+   Where Phase V had a custom look, the DS3 component is used instead. */
+
+:root{
+  --ds3-control-l:52px; --ds3-control-m:46px; --ds3-control-s:32px;
+  --r-container-xl:38px;                 /* DS3 Container-Radius-XL */
+  --ds3-ease:cubic-bezier(.32,.72,0,1);  /* DS3 sheet curve (iOS) */
+}
+
+/* ---- Button (DS3: L 52 / M 46 / S 32, bold, Secondary = outline only) ---- */
+.btn{font-weight:700;letter-spacing:.0125em}
+.btn.sec{background:transparent;border:0;box-shadow:inset 0 0 0 1px var(--border-tertiary);color:var(--content-primary)}
+.btn.sec:active{background:var(--bg-transparent-10)}
+.btn.sm{height:var(--ds3-control-s);padding:0 16px;font-size:13px;line-height:20px}
+.pill{height:var(--ds3-control-s);padding:0 16px;font-size:13px;line-height:20px;font-weight:700;letter-spacing:.0125em;background:transparent;border:0;box-shadow:inset 0 0 0 1px var(--border-tertiary);color:var(--content-primary)}
+.pill.sm{height:var(--ds3-control-s)}
+/* Size scale for buttons, pills and icon buttons: L 52 (.lg) / M 46 (.md) / S 32 (.sm / .s). .btn default = L */
+.btn.md,.pill.md{width:auto;height:var(--ds3-control-m);padding:0 20px;font-size:15px;line-height:22px;gap:4px}
+.btn.md .i,.btn.md svg,.pill.md .i,.pill.md svg{width:20px;height:20px}
+.pill.lg{width:auto;height:var(--ds3-control-l);padding:0 24px;font-size:15px;line-height:22px;gap:4px}
+.pill.lg .i,.pill.lg svg{width:20px;height:20px}
+.bi.md{width:var(--ds3-control-m);height:var(--ds3-control-m)}
+.bi.lg{width:var(--ds3-control-l);height:var(--ds3-control-l)}
+.pill:active{background:var(--bg-transparent-10)}
+.btn:active,.pill:active{transform:scale(.97)}
+.btn,.pill{transition:transform .12s,background-color .12s}
+
+/* ---- Icon button / Nav button (DS3: 40 default, S = 32) ---- */
+.bi{background:transparent;border:0;box-shadow:inset 0 0 0 1px var(--border-tertiary)}
+.bi.s{width:var(--ds3-control-s);height:var(--ds3-control-s);padding:8px}
+.step .bi{width:var(--ds3-control-s);height:var(--ds3-control-s);padding:8px}
+
+/* ---- Segmented control (DS3: no track fill, 1px Border-Tertiary, selected = 1px Border-Primary) ---- */
+.seg{background:transparent;box-shadow:inset 0 0 0 1px var(--border-tertiary);border-radius:var(--r-full)}
+.seg button{border-radius:var(--r-full);font-weight:700;font-size:13px;line-height:20px;letter-spacing:.0125em}
+.seg button.on{background:var(--bg-secondary);box-shadow:none;color:var(--content-primary);font-weight:700}
+
+/* ---- Stepper (DS3: 48 px pill with outline, minus/plus are pink CTA icon buttons S) ---- */
+.step{height:48px;width:auto;padding:0 8px;gap:12px;background:transparent;border:0;box-shadow:inset 0 0 0 1px var(--border-tertiary)}
+.ddock .step{background:transparent}
+.step .bi{background:var(--bg-accent);color:var(--btn-cta-content);box-shadow:none}
+.step .bi[disabled]{background:var(--bg-disabled);color:var(--content-disabled);opacity:1}
+.step span{width:24px;font-weight:700}
+
+/* ---- Sheet (DS3: 38px radius, 0.6 scrim, 44x5 grab pill, 0.4s iOS curve) ---- */
+.drawer{border-radius:var(--r-container-xl) var(--r-container-xl) 0 0;animation:ds3up .4s var(--ds3-ease)}
+.drawer::before{content:"";position:absolute;top:8px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:var(--r-full);background:var(--bg-transparent-10);background:color-mix(in srgb, var(--bg-inverse) 20%, transparent);z-index:6;pointer-events:none}
+.drawer.full::before{display:none}
+@keyframes ds3up{from{transform:translateY(100%)}}
+
+/* ---- Confirm sheet (DS3: buttons stacked, full width) ---- */
+.drawer .btn-row.stack{flex-direction:column}
+.drawer .btn-row.stack .btn{flex:none}
+
+/* Toast: kept as in Phase V (DS3 toast override reverted) */
+
+/* ---- Divider (DS3: Border-Tertiary) ---- */
+hr,.divider{border-color:var(--border-tertiary)}
+
+/* ---- Tag (DS3: 4px radius, bold 10/14) ---- */
+.tag,.fpill{border-radius:var(--r-s)}
+
+/* DS3 Confirm sheet: stacked full-width buttons, primary first */
+.fdock.cs{height:auto;padding:8px 20px 24px}
+.fdock.cs .btn-row.stack{gap:12px}
+.fdock.cs .btn-row.stack .btn{width:100%}
+
+
+/* ---- Day chip (DS3 Days picker: 85px, no fill, 1px Border-Tertiary, selected = Content-Primary ring) ---- */
+.chip{height:62px;background:transparent;border:0;box-shadow:inset 0 0 0 1px var(--border-tertiary)}
+.chip b{font-weight:700}
+.chip.on{background:transparent;border:0;box-shadow:inset 0 0 0 1px var(--content-primary)}
+.strip .day-ind{background:transparent!important;border:0!important;box-shadow:inset 0 0 0 1px var(--content-primary);border-radius:24px}
+.strip .chip.na::after{display:none}
+.strip .chip.na{opacity:.35}.strip .chip.na b{text-decoration:line-through;color:inherit}
+.strip .chip.dates{background:var(--bg-tertiary)!important;border:0!important;box-shadow:-8px 0 12px color-mix(in srgb, var(--bg-primary) 60%, transparent)!important}
+
+/* ---- List item (DS3: 66px row, 16px gap, label Body, description Body-S secondary, hairline Border-Tertiary) ---- */
+.li-row{min-height:66px;gap:16px;padding:8px 0}
+.rowtxt b{font-weight:400;font-size:15px;line-height:22px}
+.rowtxt small{font-size:13px;line-height:20px}
+.divider{background:var(--border-tertiary);margin-left:0}
+
+/* ---- Accordion (DS3 2nd level: Body title 18/24, 16px chevron down closed / up open, Border-Tertiary hairline) ---- */
+.faq details,.vfs-i{border:0;border-bottom:1px solid var(--border-tertiary)}
+.faq details:first-child{border-top:0}
+.faq summary,.vfs-i summary{padding:16px 0;gap:16px}
+.faq summary b,.vfs-i summary{font-size:18px;line-height:24px;font-weight:700;letter-spacing:-.005em;color:var(--content-primary)}
+.faq summary svg,.vfs-i summary svg{width:16px;height:16px;color:var(--content-primary);transition:transform .2s}
+.faq details[open] summary svg,.vfs-i[open] summary svg{transform:rotate(180deg)}
+.faq details p,.vfs-i p{font-size:15px;line-height:22px;letter-spacing:.01em;color:var(--content-secondary);padding-right:0;margin:0 0 16px}
+.vfs-i p{padding:0}
+
+/* ---- Date picker (DS3: 48px round day cells, rows 8px apart, Caption-1 weekdays, inverse disc for the selected day, outside window 35%) ---- */
+.cal-w{font-size:12px;line-height:16px;font-weight:400;letter-spacing:.01em;padding-bottom:12px}
+.cal-h{font-size:18px;line-height:24px;font-weight:700;letter-spacing:-.005em;color:var(--content-primary)}
+.cal-g{gap:8px 0}
+.cal-g .cd{width:48px;height:48px;font-size:15px;line-height:22px;font-weight:700;color:var(--content-primary);transition:transform .12s,background-color .12s}
+.cal-g .cd.td{box-shadow:none}
+.cal-g .cd:not(.off):not(.on):active{transform:scale(.92);background:var(--bg-transparent-10)}
+.cal-g .cd.off{opacity:.35;font-weight:700}
+.cal-g .cd.on{background:var(--bg-primary-inverse,var(--bg-inverse));color:var(--content-emphasised-inverse,var(--content-inverse))}
+
+/* ---- Progress bar (DS3: 4px pill track on Bg-Disabled, fill Bg-Primary-Inverse; state tints kept only for expired and "soon") ---- */
+.rprog,.m2 .m2-d .rprog,.m2-d .rprog{height:4px;background:var(--bg-disabled);margin:0}
+.rprog i,.m2 .m2-d .rprog i,.m2-d:not(.l):not(.x):not(.u):not(.w) .rprog i,.nd-pk .m2-d.l .rprog i{background:var(--bg-primary-inverse,var(--bg-inverse))}
+.m2 .m2-d.x .rprog i,.m2-d.x .rprog i{background:color-mix(in srgb, var(--bg-inverse) 30%, transparent)}
+.m2 .m2-d.w .rprog i,.m2-d.w .rprog i{background:var(--content-warning)}
+
+/* ---- Info row (DS3: Bg-Secondary card, 16px radius, 1px Border-Tertiary, 16px padding, 12px gap, Body title + Body-S subtitle) ---- */
+button.wallet-row,.fmem{background:var(--bg-secondary);border-radius:var(--r-l);box-shadow:none;border:1px solid var(--border-tertiary);padding:16px;gap:12px;min-height:72px;height:auto;box-sizing:border-box}
+button.wallet-row .ic{width:40px;height:40px;border-radius:var(--r-m)}
+button.wallet-row .tx b{font-size:15px;line-height:22px;font-weight:400;letter-spacing:.01em}
+button.wallet-row .tx small{margin-top:2px;font-size:13px;line-height:20px}
+.fmem{margin-top:0}.fmem+.fmem{margin-top:12px}
+
+/* Progress bar: active (current) package keeps the green fill */
+.rprog i,.m2 .m2-d .rprog i,.m2-d:not(.l):not(.x):not(.u):not(.w) .rprog i,.nd-pk .m2-d.l .rprog i{background:var(--content-positive)}
+.m2 .m2-d.x .rprog i,.m2-d.x .rprog i{background:color-mix(in srgb, var(--bg-inverse) 30%, transparent)}
+.m2 .m2-d.w .rprog i,.m2-d.w .rprog i{background:var(--content-warning)}
+
+
+/* ---- Select row + Radio (DS3: 24px radius row, 1px Border-Tertiary, chosen = Border-Primary; radio 22px ring, chosen = inverse disc with check) ---- */
+.cf-rows{gap:8px}
+.cf-row{padding:16px;border:0;border-radius:24px;box-shadow:inset 0 0 0 1px var(--border-tertiary);background:transparent}
+.cf-row:first-child{border-top:0}
+.cf-row[aria-checked="true"]{box-shadow:inset 0 0 0 1px var(--border-primary)}
+.cf-row .tx b{font-weight:700;color:var(--content-primary)}
+.cf-row .tx small{font-size:13px;line-height:20px;color:var(--content-secondary)}
+.rad{width:22px;height:22px;border:2px solid color-mix(in srgb, var(--bg-inverse) 20%, transparent)}
+.rad.on{background:var(--bg-primary-inverse,var(--bg-inverse));border-color:var(--bg-primary-inverse,var(--border-primary));color:var(--content-emphasised-inverse,var(--content-inverse))}
+
+/* ---- Tag (DS3: stadium) ---- */
+.tag,.fpill{border-radius:var(--r-full)}
+
+/* Divider between list items starts at the text, after the 48px icon box + 16px gap (DS3 List item) */
+.divider{margin-left:64px}
+.fhow .divider{margin-left:60px}
+
+/* More space between list items */
+.li-row{padding:14px 0;min-height:76px}
+.fhow .frow{padding:16px 0}
+
+
+/* Sheet header band: clears the grab pill, same padding with or without a sub-heading, close button centred on the text block */
+.drawer .dh{height:auto;min-height:72px;padding:28px 20px 12px 20px;align-items:center;gap:16px}
+.drawer .dh>div:first-child{min-width:0}
+.drawer .dh .h22{font-size:22px;line-height:28px}
+.drawer .dh small{margin-top:2px;font-size:13px;line-height:20px;color:var(--content-secondary)}
+
+/* One header band for every sheet that has a .dh (beats the per-sheet overrides) */
+.drawer .dh{height:auto!important;min-height:72px!important;padding:28px 20px 12px 20px!important;align-items:center!important;gap:16px}
+.drawer .dh .h22{font-size:22px;line-height:28px}
+.drawer .dh{align-items:flex-start!important}
+.drawer .dh>.bi,.drawer .dh>button{margin-top:-6px;flex:none}
+
+/* Next-day sheet: package box on Bg-Tertiary */
+.nd-pk .m2-in{background:var(--bg-tertiary)}.nd-pk .m2-d{background:transparent}
+
+/* Order summary: when the summary is expanded the footer uses Bg-Secondary */
+.dock.rd:has(.acc.open),.vq .dock:has(.acc.open){background:var(--bg-secondary)}
+
+/* Order summary offer line: same Bonus line as the package details sheet */
+.vsum .pk-bonus{margin-top:12px}
+
+/* Card: the zone artwork has no QR any more, the app places the QR on top (bottom right, 32px from the edges at 600 px wide) */
+.card .cqr{position:absolute;right:5.3%;bottom:6.5%;width:20%;aspect-ratio:1/1;border-radius:16%;background:url(../assets/prev-cards/card-front.png) 96.1% 91%/500% 335% no-repeat;pointer-events:none}
+
+/* Inactive card message sits inside a 20px section block: no second 20px of padding */
+.sec-blk>.msg{padding-left:0;padding-right:0}
+
+/* Remove-card warning: left bar like the inline messages (4px, 12px gap to the text) */
+.rm-warn{position:relative;padding-left:16px}
+.rm-warn:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:30px;background:var(--content-negative)}
+
+.rm-warn:before{background:var(--content-negative)}
+
+/* Remove-card warning: orange like the warn inline message (bar and title the same orange) */
+.rm-warn:before{background:var(--bg-brand-6)}
+.rm-warn b{color:var(--bg-brand-6)}
+
+/* Remove-card warning type: title Body-Default Bold 15/22, description Body-S 13/20 (DS3 text styles) */
+.rm-warn b{font-size:15px;line-height:22px;font-weight:600;letter-spacing:.0125em}
+.rm-warn small{margin-top:2px;font-size:13px;line-height:20px;letter-spacing:.01em}
+
+/* Remove-card sheet: card outline and bin icon use the same orange as the warning */
+.rmbox{border-color:var(--bg-brand-6)}
+.rmbox .trash{color:var(--bg-brand-6)}
+
+/* iOS home: the dock, Search and hint sit on a plain gradient, so the blur only caused a colour shimmer while the camera icon pulses. Same colour, no blur. */
+.ioh-dock,.ioh-search,.ioh-hint span{-webkit-backdrop-filter:none;backdrop-filter:none}
+/* iOS home: the pulse ring on Camera / webook animated box-shadow, which repaints the whole wallpaper layer and made the dock background flicker.
+   The ring is now a transform + opacity animation (compositor only) and the dock sits on its own layer. */
+.ioh-app.ap-camera .ioh-ic,.ioh-app.ap-webook .ioh-ic{animation:none}
+.ioh-app.ap-camera,.ioh-app.ap-webook{position:relative}
+.ioh-app.ap-camera::before,.ioh-app.ap-webook::before{content:"";position:absolute;top:0;left:50%;width:62px;height:62px;margin-left:-31px;border-radius:15px;border:2px solid color-mix(in srgb, var(--bg-inverse) 60%, transparent);box-sizing:border-box;pointer-events:none;animation:iohRing 1.8s ease-out infinite;will-change:transform,opacity}
+@keyframes iohRing{0%{transform:scale(1);opacity:.7}60%,100%{transform:scale(1.3);opacity:0}}
+.ioh-dock,.ioh-search{transform:translateZ(0);will-change:transform}
+.ioh-search{transform:translate(-50%,0) translateZ(0)}
+@media(prefers-reduced-motion:reduce){.ioh-app.ap-camera::before,.ioh-app.ap-webook::before{animation:none;opacity:0}}
+
+/* All cards list: stat blocks never shrink or centre, so long labels cannot spill left of the title */
+.acinfo-s.acl-st>span{justify-content:flex-start;flex-shrink:0}
+/* Pass layouts: no progress bar, the count and the time left already say it */
+.m2 .m2-days .rprog{display:none}
+
+/* Pass cards: small kind label, bigger number, like the cash balance */
+.m2 .m2-d .m2-dn small{font-size:13px;line-height:18px;font-weight:600;color:var(--content-secondary)}
+.m2 .m2-d .m2-dr:nth-of-type(2) b{font-size:22px;line-height:28px;font-weight:700}
+.m2 .m2-d,.m2 .m2-d+.m2-d{gap:0}
+.m2 .m2-d .m2-dr:nth-of-type(2) b{display:inline-block;margin-top:-2px}
+/* Pass cards: narrower, so more than one and a half fit */
+.m2 .m2-row .m2-days:not(.one) .m2-d,.m2 .m2-row .m2-days:not(.one) .m2-d+.m2-d{flex:0 0 112px}
+/* Same height for the Play Passes and Cash tabs, so the box does not jump when switching */
+/* An active pass (started, still running) shows its count in green */
+.m2 .m2-d.act .m2-dr b{color:var(--content-positive)}
+/* Show QR to pay: equal columns for the three kinds and cash, number big, "left" small */
+.qrwrap .qbal>div:not(.v){flex:1 1 0;min-width:0;white-space:nowrap}
+.qrwrap .qbal b{justify-content:center;gap:0}
+.qrwrap .qbal b .sec{font-size:12px;line-height:16px;font-weight:400;padding-left:4px!important}
+.qrwrap .qbal b .i{margin-right:2px}
+/* Show QR to pay: balances in a 2 x 2 grid, taller card */
+.qrwrap .qbal{display:grid;grid-template-columns:1fr 1fr;row-gap:20px;padding:20px 0 4px;margin-top:20px}
+.qrwrap .qbal>div:not(.v){flex:none;min-width:0}
+.qrwrap .qbal .qb-tap:nth-child(even){border-left:1px solid color-mix(in srgb, var(--bg-inverse) 20%, transparent)}
+.qrwrap .qbal>div{gap:4px}
+.qrwrap .qbal b{font-size:22px;line-height:28px}
+.qrwrap .qbal b .sec{font-size:13px;line-height:20px}
+.qrcard{padding-bottom:24px}
+/* horizontal divider between the two rows of the balance grid */
+.qrwrap .qbal{row-gap:0}
+.qrwrap .qbal .qb-tap{padding:14px 0}
+.qrwrap .qbal .qb-tap:nth-child(n+3){border-top:1px solid color-mix(in srgb, var(--bg-inverse) 20%, transparent)}
+.qrwrap .qbal .qb-tap:nth-child(-n+2){padding-top:0}
+.qrwrap .qbal .qb-tap:nth-last-child(-n+2):nth-child(n+3){padding-bottom:0}
+/* QR balances: 1 centred, 2 to 3 in a row, 4 in a 2 x 2 grid */
+.qrwrap .qbal.n1,.qrwrap .qbal.n2,.qrwrap .qbal.n3{display:flex;justify-content:center;padding:20px 0 4px}
+.qrwrap .qbal.n1 .qb-tap,.qrwrap .qbal.n2 .qb-tap,.qrwrap .qbal.n3 .qb-tap{flex:1 1 0;border:0;padding:0}
+.qrwrap .qbal.n1 .qb-tap{flex:0 1 auto;min-width:140px}
+.qrwrap .qbal.n2 .qb-tap+.qb-tap,.qrwrap .qbal.n3 .qb-tap+.qb-tap{border-left:1px solid color-mix(in srgb, var(--bg-inverse) 20%, transparent)}
+/* Pass cards as tickets: soft background, notches on both sides, dashed stub line, no vertical divider lines */
+.m2 .m2-row .m2-days .m2-d,.m2 .m2-row .m2-days .m2-d+.m2-d{background:color-mix(in srgb, var(--bg-inverse) 7%, transparent);border-radius:14px;padding:12px 16px;border:0;margin-left:0;
+  -webkit-mask:radial-gradient(circle 7px at 0 54%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 54%,#0000 97%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle 7px at 0 54%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 54%,#0000 97%,#000) right/51% 100% no-repeat}
+.m2 .m2-row .m2-days:not(.one) .m2-d,.m2 .m2-row .m2-days:not(.one) .m2-d+.m2-d{flex:0 0 128px}
+.m2 .m2-row .m2-days .m2-d+.m2-d{margin-left:10px}
+.m2 .m2-row .m2-days .m2-d+.m2-d::before{display:none}
+.m2 .m2-row .m2-days .m2-d .m2-dn{padding-bottom:8px;border-bottom:1px dashed color-mix(in srgb, var(--bg-inverse) 20%, transparent);margin-bottom:6px}
+.m2 .m2-row .m2-days.one .m2-d{padding-right:20px}
+/* tickets: no dashed line, tighter */
+.m2 .m2-row .m2-days .m2-d .m2-dn{padding-bottom:0;border-bottom:0;margin-bottom:0}
+.m2 .m2-row .m2-days .m2-d,.m2 .m2-row .m2-days .m2-d+.m2-d{padding:10px 16px}
+/* Pass sheet: each pass expands to show where it was used */
+.pk-db{padding:0 20px 24px}
+.pk-d summary{padding:16px 0}
+.pk-s{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pk-s b{font-size:17px;line-height:24px;font-weight:600;color:var(--content-primary)}
+.pk-s small{font-size:13px;line-height:18px;font-weight:400;color:var(--content-secondary)}
+.pk-d .pk-g{margin:0 0 4px}
+.pk-d .li-row{padding:12px 0}
+.pk-d>p{padding:0 0 16px}
+.pk-d[open]{padding-bottom:8px}
+.pk-d:last-child{border-bottom:0}
+/* kind icon on top of the pass ticket */
+.m2 .m2-row .m2-days .m2-d .m2-dn{flex-direction:column;align-items:flex-start;gap:6px}
+.m2 .m2-row .m2-days .m2-d .m2-dn svg{width:20px;height:20px;color:var(--content-primary)}
+
+/* package list stepper: neutral, no pink (one pink CTA per screen) */
+.vlist .tix .step .bi{background:var(--bg-transparent-10);color:var(--content-primary)}
+.vlist .tix .step .bi[disabled]{background:var(--bg-disabled);color:var(--content-disabled)}
+
+/* ticket flow section header (restored from Phase 4; was removed with the old venue list) */
+.vgs{display:block}
+.vgs-h{display:flex;align-items:center;gap:12px;padding:20px 20px 4px}
+.vgs-ic{flex:none;width:40px;height:40px;border-radius:12px;background:var(--bg-secondary);display:grid;place-items:center;color:var(--content-primary)}
+.vgs-ic svg{width:24px;height:24px}
+.vgs-h small{display:block;font-size:12px;line-height:16px;color:var(--content-secondary)}
+.vgs-h b{display:block;font-size:17px;line-height:24px;font-weight:var(--fw-semibold)}
+.vgs .vlist{margin-top:0}
+
+/* pass tiles on My cards: 1 pass fills the row, 2 passes share it 50/50, 3 or more scroll sideways */
+.m2 .m2-row .m2-days.one{padding-right:0}
+.m2 .m2-row .m2-days.one .m2-d,.m2 .m2-row .m2-days.one .m2-d+.m2-d{flex:0 0 100%}
+.m2 .m2-row .m2-days.two{overflow-x:hidden;gap:10px}
+.m2 .m2-row .m2-days.two .m2-d,.m2 .m2-row .m2-days.two .m2-d+.m2-d{flex:1 1 0;min-width:0;margin-left:0}
+.m2-row:has(.m2-days.one)::after,.m2-row:has(.m2-days.two)::after{display:none}
+.m2-row .m2-days.one::after,.m2-row .m2-days.two::after{display:none}
+
+/* home: the BLVD World banner stack (See tickets / View card) is not part of this build */
+.bns{display:none!important}
+
+/* notices: larger, easier to read body text */
+.notice .nb p{font-size:14px;line-height:20px;opacity:.78}
+
+/* One disabled look for every button/CTA in the app: translucent fill, disabled label, strong blur behind.
+   The repeated [disabled] only raises specificity so older per-screen disabled colours cannot win. */
+#stage .btn[disabled][disabled][disabled][disabled][disabled][disabled],#stage .btn:disabled:disabled:disabled:disabled:disabled:disabled{background:var(--bg-transparent-10)!important;color:var(--content-disabled)!important;opacity:1!important;box-shadow:none!important;cursor:default;-webkit-backdrop-filter:blur(32px);backdrop-filter:blur(32px)}
+
+/* Footer blur band hugs the dock (button + safe area): no extra band above it */
+#screen .dock .u-pb.u-pbb{inset:0!important}
+/* will-change:opacity makes the dock a "backdrop root", so the blur band inside it could not see the content scrolling behind; docks with a blur band must not set it */
+#screen .dock:has(>.u-pb){will-change:auto}
+
+/* ===== One footer rule for every full-screen dock (same recipe as the Upgrades footer band) =====
+   transparent dock + a blur band behind it: blur 16px, page-colour tint that fades upwards, feathered top edge.
+   Docks that already carry the band (.u-pb, Upgrades) are left alone. */
+#screen>.dock:not(:has(>.u-pb)){will-change:auto;background:transparent!important;border-top:0!important;box-shadow:none!important}
+#screen>.dock:not(:has(>.u-pb))::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);background:linear-gradient(to top,color-mix(in srgb,var(--bg-primary) 92%,transparent) 0%,color-mix(in srgb,var(--bg-primary) 86%,transparent) 28%,color-mix(in srgb,var(--bg-primary) 66%,transparent) 52%,color-mix(in srgb,var(--bg-primary) 34%,transparent) 76%,transparent 100%);-webkit-mask-image:linear-gradient(to top,#000 0%,#000 60%,transparent 100%);mask-image:linear-gradient(to top,#000 0%,#000 60%,transparent 100%)}
+
+/* App-wide header blur: the spacer under the overlay header keeps the page's own top padding */
+#screen.u-blurhdr[data-gh] .body::before{height:calc(122px + var(--gh-pt,0px))}
+#screen.u-blurhdr[data-gh] .body{padding-top:0!important}
+#screen.u-blurhdr[data-gh] .body>.u-band{flex:none}
+/* segmented control inside a sheet: the sheet is already --bg-secondary, so the active tab uses --bg-tertiary to stay visible; inactive tabs are secondary text */
+#sheet-wrap .seg button{color:var(--content-secondary)}
+#sheet-wrap .seg button.on{background:var(--bg-tertiary);color:var(--content-primary)}

@@ -1,0 +1,19 @@
+/* Cash clarity + payment help (cashhelp.js). DS3 tokens only. */
+.ch-l{display:flex;align-items:center;gap:8px;width:100%;padding:12px 0;text-align:left;font-size:13px;line-height:20px;color:var(--content-secondary)}
+.ch-l span{flex:1}
+.ch-l .i{flex:none;color:var(--content-secondary)}
+.ch-l.sub{justify-content:center;color:var(--content-primary);font-weight:var(--fw-semibold);text-decoration:underline;text-underline-offset:3px}
+.ch-qr{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 24px 0}.ch-qr .ch-l{width:auto;padding:6px 0}.ch-qr .ch-l span{flex:none}
+.ch-done{padding:0 24px 8px}
+.ch-done .ch-l{border-top:1px solid var(--border-dimmed);border-bottom:1px solid var(--border-dimmed);padding:14px 0}
+
+/* the two help sheets */
+.ch-sh .ch-lead{padding:0 20px 8px;font-size:15px;line-height:22px;color:var(--content-secondary)}
+.ch-sh .ch-list{padding:0 20px}
+.ch-sh .ch-list .li-row{padding:12px 0}
+.ch-sh .ch-list .li-row+.li-row{border-top:1px solid var(--border-dimmed)}
+.ch-sh .ch-list .ibox{width:40px;height:40px;border-radius:var(--r-m)}
+.ch-sh .ch-gtk{padding:20px 20px 0}
+.ch-sh .ch-gtk .h18{margin-bottom:12px}
+.ch-sh .ch-ok{padding:20px 20px 0}
+.ch-sh .ch-ok p{font-size:15px;line-height:22px;opacity:1;color:var(--content-primary)}

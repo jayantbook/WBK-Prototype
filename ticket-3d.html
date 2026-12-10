@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WBK · Gold ticket</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<style>
+  /* A standalone showcase page: an interactive gold upgrade ticket in plain CSS 3D (no libraries, no model).
+     Page colours come from the DS3 tokens in css/styles.css; the gold is local to this illustration.
+     Every class here starts with tk- so nothing clashes with the prototype's stylesheet. */
+  :root {
+    --g0: #fffaf0; --g1: #fff0c2; --g2: #f1c45e; --g3: #c98c2b; --g4: #8a5414; --g5: #3a2007; --g6: #1d1004;   /* metal: highlight to deepest shadow */
+    --n: 26px;                  /* notch radius */
+    --w: min(82vw, 580px);
+    --t: 7px;                   /* half the ticket thickness */
+  }
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body { background: var(--surface-base); font-family: var(--font); }
+  .tk-scene { position: fixed; inset: 0; display: grid; place-items: center; perspective: 1300px; touch-action: none; cursor: grab; outline: none; -webkit-user-select: none; user-select: none; }
+  .tk-scene.tk-drag { cursor: grabbing; }
+  .tk-ticket { position: relative; width: var(--w); aspect-ratio: 2 / 1; transform-style: preserve-3d;
+    transform: translateY(var(--bob, 0px)) rotateX(calc(var(--rx, 0) * 1deg)) rotateY(calc(var(--ry, 0) * 1deg)); will-change: transform; }
+
+  /* outline: rounded corners and a half-circle notch on each side */
+  .tk-face, .tk-slice { position: absolute; inset: 0; border-radius: 3.2% / 6.4%;
+    -webkit-mask: radial-gradient(circle at 0 50%, transparent 0 var(--n), #000 calc(var(--n) + .5px)) left / 51% 100% no-repeat,
+                  radial-gradient(circle at 100% 50%, transparent 0 var(--n), #000 calc(var(--n) + .5px)) right / 51% 100% no-repeat;
+            mask: radial-gradient(circle at 0 50%, transparent 0 var(--n), #000 calc(var(--n) + .5px)) left / 51% 100% no-repeat,
+                  radial-gradient(circle at 100% 50%, transparent 0 var(--n), #000 calc(var(--n) + .5px)) right / 51% 100% no-repeat; }
+
+  /* thickness: a stack of thin slices, lit from the top edge to the bottom edge */
+  .tk-slice { background: linear-gradient(180deg, var(--g2), var(--g3) 45%, var(--g5)); }
+
+  .tk-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden;
+    background: linear-gradient(calc(118deg + var(--ry, 0) * .6deg), var(--g1) 0%, var(--g2) 20%, var(--g3) 46%, var(--g2) 68%, var(--g4) 100%); }
+  .tk-face.tk-back { transform: rotateY(180deg) translateZ(var(--t)); }
+  .tk-face.tk-front { transform: translateZ(var(--t)); }
+
+  /* bevelled rim: a ring that is bright on the upper left and dark on the lower right */
+  .tk-rim { position: absolute; inset: 0; padding: 2.4% 1.7%; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(135deg, var(--g0), var(--g2) 30%, var(--g4) 70%, var(--g5));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+            mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+
+  /* the recessed frame and the engraved panel */
+  .tk-frame { position: absolute; inset: 6.4% 3.8%; border-radius: 2.2% / 4.4%; background: var(--g6);
+    box-shadow: 0 0 0 1px rgba(255, 225, 160, .4), 0 .3vmin .6vmin rgba(0, 0, 0, .35), inset 0 .35vmin .7vmin rgba(0, 0, 0, .8); }
+  .tk-panel { position: absolute; inset: 2.5% 1.7%; border-radius: 1.6% / 3.2%; overflow: hidden;
+    background:
+      repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 244, 205, .5) 0 .5deg, rgba(0, 0, 0, 0) .5deg 3deg),
+      repeating-conic-gradient(from 1.5deg at 50% 50%, rgba(60, 30, 4, .18) 0 .4deg, rgba(0, 0, 0, 0) .4deg 3deg),
+      radial-gradient(120% 150% at calc(30% + var(--ry, 0) * .25%) 15%, var(--g2), var(--g3) 45%, var(--g4) 88%);
+    box-shadow: inset 0 .25vmin .5vmin rgba(255, 240, 200, .55), inset 0 -.3vmin .6vmin rgba(40, 20, 2, .55); }
+  .tk-panel::before { content: ""; position: absolute; inset: 0; opacity: .45; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.4 -.2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+  /* a soft pool of light at the centre so the arrow reads as raised */
+  .tk-panel::after { content: ""; position: absolute; left: 50%; top: 47%; width: 46%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 244, 205, .55), rgba(255, 244, 205, 0) 68%); }
+
+  /* stub lines, screws and engraved words */
+  .tk-stub { position: absolute; top: 9%; bottom: 9%; width: 0; border-left: .35vmin dotted rgba(58, 32, 7, .65); filter: drop-shadow(0 1px 0 rgba(255, 240, 200, .5)); }
+  .tk-stub.tk-l { left: 15.5%; } .tk-stub.tk-r { right: 15.5%; }
+  .tk-screw { position: absolute; width: 1.7%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--g1), var(--g3) 60%, var(--g5)); box-shadow: 0 0 0 .2vmin var(--g5), 0 .2vmin .3vmin rgba(0, 0, 0, .5); }
+  .tk-screw.tk-a { left: 3.4%; top: 6.2%; } .tk-screw.tk-b { right: 3.4%; top: 6.2%; } .tk-screw.tk-c { left: 3.4%; bottom: 6.2%; } .tk-screw.tk-d { right: 3.4%; bottom: 6.2%; }
+  .tk-label { position: absolute; left: 0; right: 0; bottom: 8.5%; text-align: center; font-weight: 800; font-size: clamp(9px, 1.9vmin, 15px); letter-spacing: .5em; padding-left: .5em;
+    color: var(--g4); text-shadow: 0 1px 0 rgba(255, 240, 200, .75), 0 -1px 0 rgba(40, 20, 2, .5); }
+  .tk-label.tk-top { top: 8%; bottom: auto; font-size: clamp(7px, 1.4vmin, 11px); letter-spacing: .6em; opacity: .85; }
+
+  /* the up arrow: a flat shadow on the panel, then a stack of lit layers that stand up from it (real depth when it turns) */
+  .tk-ash { position: absolute; left: 50%; top: 46%; width: 21%; aspect-ratio: 1 / 1.22; translate: -50% -50%; filter: drop-shadow(.7vmin 1.1vmin .9vmin rgba(30, 15, 2, .6)); }
+  .tk-arr, .tk-layer { clip-path: polygon(50% 0, 100% 46%, 67% 46%, 67% 100%, 33% 100%, 33% 46%, 0 46%); }
+  .tk-ash .tk-arr { position: absolute; inset: 0; background: var(--g6); }
+  .tk-set { position: absolute; left: 50%; top: 46%; width: 21%; aspect-ratio: 1 / 1.22; translate: -50% -50%; transform-style: preserve-3d; }
+  .tk-set.tk-back { transform: rotateY(180deg); }
+  .tk-layer { position: absolute; inset: 0; transform: translateZ(calc(var(--t) + var(--k) * .9px)) scale(calc(1 - var(--k) * .0035)); }
+  .tk-layer.tk-edge { background: linear-gradient(180deg, var(--g3), var(--g5)); }
+  .tk-layer.tk-top { background: linear-gradient(calc(160deg + var(--ry, 0) * .8deg), var(--g0), var(--g1) 18%, var(--g2) 42%, var(--g3) 72%, var(--g4)); }
+  /* polished inner arrow, inset so the edge looks chamfered */
+  .tk-layer.tk-inner { inset: 7% 8% 6% 8%; background: linear-gradient(calc(150deg + var(--ry, 0) * 1deg), var(--g1), var(--g2) 40%, var(--g3) 80%); transform: translateZ(calc(var(--t) + 9.2px)); }
+
+  /* the shine: a soft band that slides across with the turn and the pointer */
+  .tk-sheen { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light;
+    background: linear-gradient(105deg, rgba(255, 255, 255, 0) calc(var(--sx, 50) * 1% - 22%), rgba(255, 255, 255, .95) calc(var(--sx, 50) * 1%), rgba(255, 255, 255, 0) calc(var(--sx, 50) * 1% + 22%)); }
+  .tk-glow { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 235, 180, .65), inset 0 1px 14px rgba(255, 240, 200, .4); }
+
+  .tk-shadow { position: absolute; left: 8%; right: 8%; bottom: -14%; height: 8%; border-radius: 50%; filter: blur(14px); background: var(--bg-accent); opacity: .16; transform: translateZ(-60px) scaleX(var(--sh, 1)); }
+
+  .tk-hint { position: fixed; left: 0; right: 0; bottom: 28px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; pointer-events: none; padding: 0 20px; }
+  .tk-hint b { font-size: 15px; line-height: 22px; font-weight: 600; color: var(--content-primary); transition: opacity .4s ease; }
+  .tk-hint span { font-size: 12px; line-height: 16px; color: var(--content-secondary); }
+  .tk-hint.tk-gone b { opacity: 0; }
+  .tk-reset { position: fixed; top: 20px; right: 20px; width: 44px; height: 44px; border-radius: 9999px; display: grid; place-items: center; border: 1px solid var(--border-tertiary); background: transparent; color: var(--content-primary); cursor: pointer; }
+  .tk-reset:focus-visible, .tk-scene:focus-visible { outline: 2px solid var(--content-primary); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .tk-hint b { transition: none; } }
+</style>
+</head>
+<body>
+<div class="tk-scene" id="scene" tabindex="0" role="img" aria-label="Interactive gold upgrade ticket with a raised up arrow. Drag to spin it; the arrow keys also turn it.">
+  <div class="tk-ticket" id="ticket"></div>
+</div>
+<button class="tk-reset" id="reset" aria-label="Reset the ticket">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+</button>
+<div class="tk-hint" id="hint"><b>Drag to spin</b><span>Inspired by the gold ticket by Kerem Balku on Spline (CC BY 4.0). Plain CSS 3D.</span></div>
+
+<script>
+(() => {
+  const scene = document.getElementById('scene'), ticket = document.getElementById('ticket'), hint = document.getElementById('hint');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // build the ticket: edge slices, two faces, and a stack of arrow layers on each face
+  const face = side => '<div class="tk-face tk-' + side + '"><i class="tk-rim"></i><div class="tk-frame"><div class="tk-panel"><i class="tk-stub tk-l"></i><i class="tk-stub tk-r"></i>'
+    + '<span class="tk-label tk-top">ADMIT ONE</span><div class="tk-ash"><i class="tk-arr"></i></div><span class="tk-label">UPGRADE</span></div></div>'
+    + '<i class="tk-screw tk-a"></i><i class="tk-screw tk-b"></i><i class="tk-screw tk-c"></i><i class="tk-screw tk-d"></i><i class="tk-sheen"></i><i class="tk-glow"></i></div>';
+  const layers = () => { let h = ''; for (let k = 0; k < 9; k++) h += '<i class="tk-layer ' + (k === 8 ? 'tk-top' : 'tk-edge') + '" style="--k:' + k + '"></i>'; return h + '<i class="tk-layer tk-inner"></i>'; };
+  let html = '<div class="tk-shadow" aria-hidden="true"></div>';
+  for (let z = -6; z <= 6; z += 1.5) html += '<i class="tk-slice" style="transform:translateZ(' + z + 'px)"></i>';
+  html += face('front') + face('back') + '<div class="tk-set tk-front">' + layers() + '</div><div class="tk-set tk-back">' + layers() + '</div>';
+  ticket.innerHTML = html;
+
+  // rx / ry are degrees. Dragging adds spin; the spin fades out; then the ticket eases back to a flat face.
+  const s = { rx: -6, ry: 28, vx: 0, vy: 0, drag: false, lx: 0, ly: 0, hx: 0, hy: 0, t: 0 };
+  const rest = y => Math.round(y / 180) * 180;
+
+  scene.addEventListener('pointerdown', e => { s.drag = true; s.lx = e.clientX; s.ly = e.clientY; scene.classList.add('tk-drag'); scene.setPointerCapture(e.pointerId); hint.classList.add('tk-gone'); });
+  scene.addEventListener('pointermove', e => {
+    const r = scene.getBoundingClientRect();
+    s.hx = ((e.clientX - r.left) / r.width - .5) * 2; s.hy = ((e.clientY - r.top) / r.height - .5) * 2;
+    if (!s.drag) return;
+    const dx = e.clientX - s.lx, dy = e.clientY - s.ly; s.lx = e.clientX; s.ly = e.clientY;
+    s.vy = dx * .6; s.vx = -dy * .45; s.ry += s.vy; s.rx += s.vx;
+  });
+  const end = e => { s.drag = false; scene.classList.remove('tk-drag'); try { scene.releasePointerCapture(e.pointerId); } catch (x) {} };
+  scene.addEventListener('pointerup', end); scene.addEventListener('pointercancel', end);
+  scene.addEventListener('pointerleave', () => { s.hx = 0; s.hy = 0; });
+  scene.addEventListener('keydown', e => {
+    const k = { ArrowLeft: [0, -22], ArrowRight: [0, 22], ArrowUp: [18, 0], ArrowDown: [-18, 0] }[e.key];
+    if (k) { e.preventDefault(); s.vx += k[0]; s.vy += k[1]; hint.classList.add('tk-gone'); }
+  });
+  document.getElementById('reset').addEventListener('click', () => { s.vx = s.vy = 0; s.rx = -6; s.ry = 28; });
+
+  let last = performance.now();
+  const tick = now => {
+    const dt = Math.min(.05, (now - last) / 1000); last = now; s.t += dt;
+    if (!s.drag) {
+      s.ry += s.vy; s.rx += s.vx; s.vy *= .96; s.vx *= .96;
+      if (Math.hypot(s.vx, s.vy) < .6) { const k = 1 - Math.pow(.002, dt); s.ry += (rest(s.ry) - s.ry) * k * .5; s.rx += (0 - s.rx) * k * .5; }
+    }
+    const ry = s.ry + s.hx * 9, rx = s.rx - s.hy * 6;
+    ticket.style.setProperty('--ry', ry.toFixed(2));
+    ticket.style.setProperty('--rx', rx.toFixed(2));
+    ticket.style.setProperty('--bob', (calm ? 0 : Math.sin(s.t * 1.1) * 5).toFixed(2) + 'px');
+    ticket.style.setProperty('--sx', (50 + Math.sin((ry % 360) * Math.PI / 180) * 55 + s.hx * 25).toFixed(1));
+    ticket.style.setProperty('--sh', Math.max(.4, Math.abs(Math.cos(ry * Math.PI / 180))).toFixed(2));
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

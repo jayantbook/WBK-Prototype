@@ -1,0 +1,221 @@
+/* EXISTING design, Tap & Play card variant (?tp=1): card artwork rows, the optional-card switch, the receiver's
+   screens and the light email. Loads after existing.css; every class here is only drawn when ?tp=1. */
+
+/* card artwork thumbnail, always 3:2 (the art is 900 x 600) */
+.tpart{display:block;flex:none;width:72px;height:48px;border-radius:8px;overflow:hidden;position:relative;background:#1b63d1;box-shadow:0 8px 16px -6px rgba(0,0,0,.65),0 2px 4px rgba(0,0,0,.35)}
+.tpart img{display:block;width:100%;height:100%;object-fit:cover}
+.tpart::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);background:linear-gradient(120deg,rgba(255,255,255,.18),transparent 42%)}
+
+/* the card row under a ticket */
+.tpc{gap:12px;min-height:72px;padding:12px 14px;background:linear-gradient(100deg,color-mix(in srgb,#1b63d1 24%,var(--x-surface)),var(--x-surface) 68%)}
+.tpc .tpart{flex:none}
+.tpc .tptx{flex:1;min-width:0;display:flex;flex-direction:column}
+.tpc .tptx b{font-size:15px;line-height:20px;font-weight:700}
+.tpc .tptx small{display:block;margin:0;font-size:12px;line-height:16px;font-weight:400;color:var(--x-sub)}
+.tpc .tptx small.st{color:var(--x-text);margin-top:2px}
+/* selected: the ticket stays white and the card keeps its colour; a grey outline joins the rows, and pink is left to the tick and the switch */
+.tpc.sel{background:linear-gradient(100deg,color-mix(in srgb,#1b63d1 24%,var(--x-surface)),var(--x-surface) 68%);border-color:var(--x-mute)}
+.grp:has(.tkw) .tk.sel{background:var(--x-white)}
+/* pending ticket: quieter, but the text stays readable */
+.tpc.off{opacity:1;background:var(--x-surface)}
+.tpc.off .tpart{filter:saturate(.45) brightness(.75)}
+.tpc.off .tptx b{color:var(--x-sub)}
+/* switched off in the picker */
+.tpc.kept .tpart{filter:grayscale(.9) brightness(.7);box-shadow:none}
+.tpc.solo{border-radius:12px;border-top:1px solid var(--x-line);margin-bottom:12px}
+.tpc[role=button]:focus-visible{outline:2px solid var(--x-white);outline-offset:-3px}
+
+/* the ticket keeps all four round corners; the card row tucks in behind it, so its colour fills the bottom corners */
+.tkw>.tk{border-radius:12px;z-index:1}
+.tkw>.tk+.tpc{margin-top:-12px;padding-top:24px;min-height:84px}
+
+/* on the e-ticket (light) */
+.etk .tpc{width:auto;display:flex;margin:4px 12px 12px;border-radius:12px;background:#fff;color:var(--x-ink);border:1px solid #dcdce0}
+.etk .tpc .tptx small{color:#52525b}
+.etk .tpc .tpart{box-shadow:0 6px 12px -6px rgba(0,0,0,.45)}
+.etk .tpc.kept{background:#e9e9ec}
+.etk .tpc.kept .tpart{filter:grayscale(.9);opacity:.75;box-shadow:none}
+.etk .tpc .go{color:var(--x-ink)}
+.etk .tpc[role=button]:focus-visible{outline-color:var(--x-ink)}
+
+/* picker: "Send card with this ticket" */
+.tkw.swon>.tpc{border-radius:0}
+.tpsw{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 14px;text-align:start;background:var(--x-surface);border:1px solid var(--x-mute);border-top-color:var(--x-line);border-radius:0 0 12px 12px;cursor:pointer}
+.tpsw .tptx{flex:1;min-width:0;display:flex;flex-direction:column}
+.tpsw b{font-size:14px;line-height:20px;font-weight:600}
+.tpsw b{position:relative}
+.tpsr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tpsw small{font-size:12px;line-height:16px;color:var(--x-sub)}
+.tpsw .trk{flex:none;width:48px;height:28px;padding:3px;border-radius:100px;background:#71717a;transition:background-color .2s ease}
+.tpsw .trk i{display:block;width:22px;height:22px;border-radius:50%;background:var(--x-white);box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .2s ease}
+.tpsw[aria-checked="true"] .trk{background:var(--x-pink)}
+.tpsw[aria-checked="true"] .trk i{transform:translateX(20px)}
+.tpsw:focus-visible{outline:2px solid var(--x-white);outline-offset:-4px}
+.actions h3 .tpstay{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--x-sub)}
+
+.tpnote{display:flex;align-items:center;gap:14px}
+.tpnote p{flex:1}
+.tpnote .tpart{width:60px;height:40px;transform:rotate(-6deg)}
+
+/* cards whose ticket was sent without them */
+.tpkept{margin:8px 24px 0}
+.grp .tpkept{margin:12px 0 0}
+.tpkept .grp-h{font-size:16px;margin-bottom:12px}
+/* sent tickets: their own group, below the cards kept back */
+.tpsent{margin-top:20px}
+.tpsent:first-child{margin-top:0}
+.tpsent .grp-h{font-size:16px;margin-bottom:12px}
+
+/* send to, sent, link and pending pages: ticket and card lines */
+.tpset+.tpset{margin-top:12px;padding-top:4px;border-top:1px solid var(--x-line)}
+.seatline.tpl .g{width:48px;height:48px;border-radius:12px}
+.seatline.tpl .tpart{width:38px;height:26px;border-radius:4px}
+.seatline.tpl small{font-size:12px;line-height:16px}
+.seatline.tpl.cardl.kept .tpart{filter:grayscale(.9) brightness(.7);box-shadow:none}
+.seatline .inc{white-space:nowrap}
+.seatline.kept .inc{background:transparent;box-shadow:inset 0 0 0 1px #52525b;color:var(--x-sub)}
+/* "You're sending": laid out like the DS3 summary card, in this design's colours */
+.tpsum{margin-top:20px}
+.sxc{padding:16px;border-radius:24px;background:var(--x-surface);text-align:start}
+.sxc-ev{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--x-line)}
+.sxc-ev img{flex:none;width:48px;height:48px;border-radius:12px;object-fit:cover}
+.sxc-ev b{display:block;font-size:16px;line-height:22px;font-weight:600}
+.sxc-ev small{display:block;font-size:14px;line-height:20px;color:var(--x-sub)}
+.sxc-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:16px 0 8px}
+.sxc-h h3{margin:0;font-size:17px;line-height:24px;font-weight:700;text-wrap:balance}
+.sxc-h button{flex:none;min-width:44px;min-height:44px;margin:-10px 0;font-size:13px;font-weight:700;text-align:end;text-decoration:underline;text-underline-offset:3px;color:var(--x-text)}
+.sxc-row{display:flex;align-items:center;gap:12px;padding:8px 0}
+.sxc-tile{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:12px;background:var(--x-amber);color:var(--x-bg);font-size:14px;font-weight:700}
+/* the DS3 ticket badge, on the amber tile */
+.sxc-badge{position:relative;display:grid;place-items:center;width:32px;height:24px;font-size:11px;line-height:14px}
+.sxc-badge svg{position:absolute;inset:0;width:100%;height:100%;fill:color-mix(in srgb,var(--x-bg) 20%,transparent)}
+.sxc-badge b{position:relative;font-weight:700}
+.sxc-tx{flex:1;min-width:0}
+.sxc-tx>b{display:block;font-size:15px;line-height:20px;font-weight:600}
+.sxc-tx>small{display:block;font-size:13px;line-height:18px;color:var(--x-sub)}
+.sxc-box{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:12px;background:color-mix(in srgb,var(--x-text) 8%,transparent);box-shadow:inset 0 0 0 1px var(--x-line)}
+.sxc-card .tpart{width:38px;height:26px;border-radius:4px;box-shadow:none}
+.sxc-row:last-child{padding-bottom:0}
+
+/* receiver, in the app */
+.tpgift{display:flex;align-items:center;gap:14px;margin:-8px 0 16px;padding:16px 14px;border-radius:16px;background:linear-gradient(110deg,color-mix(in srgb,#1b63d1 42%,var(--x-surface)),var(--x-surface))}
+.tpgift .tpart{width:90px;height:60px;transform:rotate(-5deg)}
+.tpgift p{flex:1;font-size:13px;line-height:18px;color:#d4d4d8}
+.tpgift b{display:block;margin-bottom:4px;font-size:15px;line-height:20px;color:var(--x-white)}
+.tpnew{display:flex;align-items:center;gap:10px;margin-top:12px;padding:8px;border-radius:10px;background:var(--x-line);font-size:13px;font-weight:600}
+.tpnew .tpart{width:48px;height:32px;border-radius:6px}
+.inst .tpart.big{width:174px;height:116px;border-radius:14px;margin:0 auto 22px;transform:rotate(-4deg)}
+
+/* ===== receiver's email, light mode ===== */
+#app:has(>.tpm)>.sb{--x-text:#18181b;color:#18181b;background:#fff}
+#app:has(>.tpm)>.home{background:#18181b}
+.mail.tpm{background:#f4f4f5;color:#18181b;color-scheme:light}
+.tpm h1,.tpm h2,.tpm h4{text-wrap:balance}
+.mail.tpm p,.mail.tpm li{margin:0}
+.mail.tpm ul,.mail.tpm ol{list-style:none;padding:0}
+.tpm-bar{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 8px;background:#fff;font-size:14px;color:#52525b}
+.tpm-head{padding:4px 20px 16px;background:#fff;border-bottom:1px solid #e4e4e7}
+.tpm-head h1{font-size:19px;line-height:25px;font-weight:700;margin-bottom:12px}
+.tpm-from{display:flex;align-items:center;gap:12px}
+.tpm-from .av{width:40px;height:40px;font-size:16px;background:#d6125e}
+.tpm-from .av.s{width:44px;height:44px;background:#6d3ae8}
+.tpm-from b{display:block;font-size:14px;line-height:20px}
+.tpm-from small{display:block;font-size:13px;line-height:18px;color:#52525b}
+.tpm-body{margin:12px;border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(24,24,27,.08),0 12px 28px -14px rgba(24,24,27,.22)}
+.tpm-brand{display:flex;align-items:center;justify-content:space-between;padding:14px 18px}
+.tpm-brand img{width:60px;height:28px;filter:brightness(0)}
+.tpm-brand span{font-size:13px;font-weight:600;color:#52525b}
+.tpm-hero{height:200px;background:#1a1263}
+.tpm-hero img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 52%}
+/* the real card presented with the ticket(s), overlapping the artwork */
+.tpm-combo{position:relative;height:150px;margin-top:-40px}
+.tpm-card{position:absolute;z-index:2;left:18px;top:0;width:204px;height:136px;transform:rotate(-6deg);border-radius:14px;border:3px solid #fff;background:#1b63d1;box-shadow:0 18px 28px -12px rgba(12,32,92,.55);overflow:hidden}
+.tpm-card img{display:block;width:100%;height:100%;object-fit:cover}
+.tpm-card i{position:absolute;right:8px;bottom:8px;padding:2px 10px;border-radius:100px;background:#fff;color:#18181b;font-style:normal;font-size:12px;line-height:18px;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.tpm-stub{position:absolute;z-index:1;right:18px;top:34px;width:156px;min-height:108px;padding:12px 10px 12px 38px;border-radius:12px;transform:rotate(5deg);background:#ffdf0a;box-shadow:0 14px 24px -12px rgba(24,24,27,.45)}
+.tpm-stub.many{box-shadow:5px 5px 0 #efb100,0 16px 26px -10px rgba(24,24,27,.45)}
+.tpm-stub::after{content:"";position:absolute;right:-8px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:#fff}
+.tpm-stub small{display:block;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.tpm-stub b{display:block;margin:2px 0;font-size:14px;line-height:17px;font-weight:800}
+.tpm-stub span{display:block;font-size:11px;line-height:15px}
+.tpm-stub em{display:inline-block;margin-top:6px;padding:1px 8px;border-radius:100px;background:#18181b;color:#fff;font-style:normal;font-size:11px;font-weight:700}
+.tpm-combo.solo .tpm-stub{left:50%;right:auto;top:16px;width:240px;margin-left:-120px;padding:14px 20px;text-align:center;transform:rotate(-3deg)}
+.tpm-combo.solo .tpm-stub::before{content:"";position:absolute;left:-8px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:#fff}
+.tpm-intro{padding:16px 20px 20px}
+.mail.tpm .tpm-intro .chip{display:inline-block;padding:4px 12px;border-radius:100px;background:#ffe4ef;color:#9d0d48;font-size:12px;line-height:18px;font-weight:700}
+.mail.tpm h2{margin:12px 0 14px;font-size:26px;line-height:31px;font-weight:800;letter-spacing:-.01em}
+.mail.tpm .tpm-intro p{font-size:15px;line-height:22px;color:#3f3f46}
+.mail.tpm .tpm-intro p+p{margin-top:4px}
+.tpm-cta{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;margin-top:18px;padding:12px 16px;border-radius:12px;background:#d6125e;color:#fff;font-size:17px;line-height:22px;font-weight:700;text-align:center;box-shadow:0 12px 20px -10px rgba(214,18,94,.65)}
+.mail.tpm .tpm-intro p.fine{margin-top:10px;text-align:center;font-size:12px;line-height:18px;color:#52525b}
+.tpm section{padding:20px;border-top:1px solid #e4e4e7}
+.mail.tpm h4{margin:0 0 12px;font-size:17px;line-height:22px;font-weight:700}
+.mail.tpm .tpm-count{margin-bottom:12px;padding:10px 12px;border-radius:10px;background:#eaf1ff;color:#0b3a8c;font-size:14px;line-height:20px}
+.tpm-ev b{display:block;font-size:15px;line-height:20px}
+.tpm-ev small{display:block;margin-top:2px;font-size:13px;line-height:18px;color:#52525b}
+.mail.tpm .tpm-t{margin-top:10px;border:1px solid #dcdce0;border-radius:14px;overflow:hidden}
+.tpm-th,.tpm-tc{display:flex;align-items:center;gap:12px;padding:12px}
+.tpm-th .g{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:#ffdf0a;font-size:14px;font-weight:800}
+.tpm-th b,.tpm-tc b{display:block;font-size:14px;line-height:20px}
+.tpm-th small,.tpm-tc small{display:block;font-size:12px;line-height:16px;color:#52525b}
+.tpm-tc{border-top:1.5px dashed #d4d4d8;background:#f2f6ff}
+.tpm-box{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px #dcdce0}
+.tpm-tc .tpart{width:38px;height:26px;border-radius:4px;box-shadow:0 8px 14px -8px rgba(12,32,92,.6)}
+.tpm-tc.none{background:#fafafa;font-size:13px;color:#52525b}
+.mail.tpm .tpm-uses li,.mail.tpm .tpm-steps li{display:flex;gap:12px;align-items:center;font-size:14px;line-height:20px}
+.mail.tpm .tpm-uses li+li{margin-top:14px}
+.tpm-uses .i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#eaf1ff;color:#1252c4}
+.tpm-uses b{display:block;font-size:14px}
+.tpm-uses small{display:block;font-size:13px;line-height:18px;color:#52525b}
+.mail.tpm .tpm-steps li+li{margin-top:12px}
+.tpm-steps i{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#18181b;color:#fff;font-style:normal;font-size:13px;font-weight:700}
+.tpm-foot{padding:4px 24px 56px}
+.mail.tpm .tpm-foot p{margin-bottom:12px;font-size:13px;line-height:19px;color:#52525b}
+.tpm-foot b{color:#18181b}
+.tpm-bar button:focus-visible,.tpm-cta:focus-visible{outline:3px solid #18181b;outline-offset:2px}
+
+@media (prefers-reduced-motion:reduce){.tpsw .trk,.tpsw .trk i{transition:none}}
+
+/* card balance: its own line under the card number */
+small.bal{display:flex!important;align-items:center;gap:4px;margin-top:2px;font-size:13px!important;line-height:18px!important;font-weight:700!important;color:inherit}
+small.bal svg{flex:none}
+.mail.tpm small.bal,.tpm-tc small.bal{color:#18181b!important}
+.tpc small.bal{color:var(--x-text,#fff)!important}
+
+/* rows in the ticket picker, and any row with an "Included" tag: one compact size, so selecting a ticket never resizes its card */
+.tpc:is(:has(>em),[data-a="pick"]){gap:10px}
+.tpc:is(:has(>em),[data-a="pick"]) .tpart,.tpc:is(:has(>em),[data-a="pick"]) .tpart img{width:52px;height:auto}
+.tpc:is(:has(>em),[data-a="pick"]) .tpart{height:35px}
+.tpc:is(:has(>em),[data-a="pick"]) .tptx b{font-size:13px;white-space:nowrap}
+.tpc:has(>em)>em{flex:none;padding-inline:8px}
+
+/* Bookings: the rides package that came with the card */
+.tpc .tptx .pkl{display:block;margin-top:2px;font-size:13px;line-height:18px;font-weight:500;opacity:.75}
+
+/* receiver "New tickets for you": who sent it, what you get, then agree + accept together at the bottom */
+.rcv h1{font-size:26px;line-height:32px;margin:8px 0 16px}
+.rcv h4{margin:24px 0 12px}
+.rfrom{display:flex;align-items:center;gap:12px}
+.rfrom p{flex:1;min-width:0}
+.rfrom b{display:block;font-size:15px;line-height:20px;font-weight:600}
+.rfrom small{display:block;margin-top:2px;font-size:13px;line-height:18px;color:var(--x-sub)}
+.rcv .tpgift{margin:0}
+.rfoot{flex:none;padding:12px 24px 0;border-top:1px solid var(--x-line)}
+.rfoot .warn{margin:0;padding:12px}
+.rfoot .warn .m{align-items:flex-start;gap:10px;padding-bottom:10px;font-size:12px;line-height:16px}
+.rfoot .warn .m svg{flex:none;width:18px;height:18px}
+.rfoot .warn .a{padding-top:10px;font-size:14px;line-height:20px}
+.rfoot .foot,.rcv .rfoot .foot{border:0;padding:12px 0 37px}
+.rcv .rfoot{padding:24px 0 0;border:0}
+.rcv.web .rfoot .foot{padding:12px 0 24px}
+.rnote{margin-top:12px;font-size:13px;line-height:18px;color:var(--x-sub)}
+/* agreement back in the page: the foot holds the buttons only; Accept looks off but still answers a tap */
+.rcv .warn{margin-top:24px}
+.rfoot{padding-top:0}
+.rfoot .foot{padding-top:16px}
+.rcv .rfoot{padding-top:12px}
+.rfoot .btn[aria-disabled="true"]{opacity:.4}
+/* the reject confirmation sits over the full-page invite sheet too */
+.dim.rask{z-index:60}
+.rcv .ev .evwhen{color:var(--x-text)}
+.ev .evwhen{color:var(--x-text)}

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Share card · Sender and receiver</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<style>
+  :root{color-scheme:dark;--bg:#050506;--surf:#121214;--line:rgba(255,255,255,.1);--txt:#f4f4f5;--mut:#a1a1aa;--pink:#ff2c79}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  body{display:flex;flex-direction:column}
+  .bar{flex:none;display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--surf)}
+  .bar h1{margin:0;font-size:15px;font-weight:600;white-space:nowrap}.bar small{color:var(--mut);font-size:12px}
+  .sp{flex:1}
+  .btn{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--txt);font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .btn:hover{background:rgba(255,255,255,.1)}
+  /* switcher: phones only */
+  .sw{display:none;flex:1;max-width:320px;margin:0 auto;padding:3px;border-radius:999px;background:rgba(255,255,255,.07);position:relative}
+  .sw button{flex:1;position:relative;height:36px;border:0;border-radius:999px;background:none;color:var(--mut);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+  .sw button.on{background:#fff;color:#111}
+  .sw i{position:absolute;right:14px;top:9px;width:9px;height:9px;border-radius:50%;background:var(--pink);display:none}.sw i.show{display:block}
+  .stage{flex:1;min-height:0;display:flex;justify-content:center;gap:0;padding:26px 16px 0}   /* more on top: the phone page already leaves room under the phone */
+  .conn{flex:none;position:relative;width:70px;align-self:stretch}
+  body.solo .conn{display:none}
+  .conn .ln{position:absolute;left:8px;right:8px;top:var(--cy,50%);height:3px;margin-top:-1px;opacity:.45;background:repeating-linear-gradient(90deg,rgba(255,255,255,.7) 0 4px,transparent 4px 12px);background-size:12px 3px;animation:cflow 1.2s linear infinite}
+  .conn .ln.live{opacity:1;background-image:repeating-linear-gradient(90deg,var(--pink) 0 4px,transparent 4px 12px)}
+  @keyframes cflow{to{background-position:12px 0}}
+  .conn .cd{position:absolute;top:var(--cy,50%);width:9px;height:9px;margin-top:-5px;border-radius:50%;background:rgba(255,255,255,.55)}.conn .cd.l{left:0}.conn .cd.r{right:0}
+  .conn .cic{position:absolute;left:0;top:var(--cy,50%);width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;opacity:0;box-shadow:0 0 0 6px rgba(255,44,121,.22),0 8px 24px rgba(255,44,121,.5)}
+  /* label and phone sit in the middle of the space under the header, both ways */
+  .col{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:0}
+  .lbl{font-size:13px;font-weight:600;display:flex;gap:8px;align-items:center}.lbl span{padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.08);font-weight:500;color:var(--mut)}
+  iframe{flex:0 1 892px;width:470px;max-width:100%;min-height:0;border:0;border-radius:24px;background:transparent}
+  /* the receiver only appears once the sender has sent an invite */
+  body.solo #cR{position:absolute;left:-10000px;top:0;visibility:hidden;pointer-events:none}
+  body.solo .sw{display:none!important}
+  #cR.reveal{animation:rin .7s cubic-bezier(.2,.8,.2,1)}
+  @keyframes rin{from{opacity:0;transform:translateX(64px) scale(.94)}}
+  @media(max-width:1019px){
+    .stage{padding:0;gap:0;display:block;position:relative}
+    .col{position:absolute;inset:0;display:none}.col.on{display:flex}
+    .lbl{display:none}
+    iframe{flex:1;width:100%;max-width:470px;border-radius:0}
+    .col{align-items:center}
+    .conn{display:none}
+    .sw{display:flex}.bar h1,.bar small,.bar .full{display:none}
+    .bar{padding:8px 10px;gap:8px;flex-wrap:wrap}
+  }
+</style>
+<link rel="stylesheet" href="css/demo-header.css">
+<style>/* the demo page uses the same colour as the phone screens (Surface-Base), so no panel shows around them */
+  html,body{background:#09090b}</style>
+</head>
+<body class="solo">
+<header class="bar dh-bar">
+  <div class="dh-brand full"><img src="existing/assets/logo-wbk.svg" alt="webook"><i class="dh-div"></i><div><b id="ttl">Two-phone demo</b><small>Sender and receiver, live</small></div></div>
+  <i class="dh-div full"></i>
+  <div class="picks" data-demo-pick data-design="ds3"></div>
+  <div class="sp"></div>
+  <div class="sw" id="sw" role="tablist" aria-label="Switch phone">
+    <button id="tS" class="on" role="tab" aria-selected="true" data-w="sender">Sender<i id="dS"></i></button>
+    <button id="tR" role="tab" aria-selected="false" data-w="receiver">Receiver<i id="dR"></i></button>
+  </div>
+  <div class="sp"></div>
+  <div class="dh-tools">
+    <button class="dh-btn" id="skip" title="Move both phones 24 hours ahead">+24 h</button>
+    <button class="dh-btn" id="reset">Reset</button>
+  </div>
+</header>
+<main class="stage">
+  <section class="col on" id="cS"><div class="lbl">Sender <span>Jayant Sharma</span></div><iframe id="fS" title="Sender phone"></iframe></section>
+  <div class="conn" id="conn" aria-hidden="true"><i class="cd l"></i><i class="ln"></i><i class="cd r"></i><span class="cic" id="cic"></span></div>
+  <section class="col" id="cR"><div class="lbl">Receiver <span id="whoR">Sara Ahmed</span></div><iframe id="fR" title="Receiver phone"></iframe></section>
+</main>
+<script>
+  const q = id => document.getElementById(id), narrow = () => matchMedia('(max-width:1019px)').matches;
+  // flow=tickets runs the Send tickets transfer in the same two phones
+  const Q = new URLSearchParams(location.search), PLAIN = Q.get('card') === '0';
+  const FLOWQ = Q.get('flow') === 'tickets' ? '&flow=tickets' + (PLAIN ? '&card=0' : '') : '';
+  if (FLOWQ) { document.title = (PLAIN ? 'Send ticket' : 'Send ticket + Card') + ' · Sender and receiver'; }
+  q('fS').src = 'index.html?role=sender&embed=1' + FLOWQ; q('fR').src = 'index.html?role=receiver&embed=1' + FLOWQ;
+  let cur = 'sender';
+  function show(w) {
+    cur = w;
+    q('cS').classList.toggle('on', w === 'sender' || !narrow());
+    q('cR').classList.toggle('on', w === 'receiver' || !narrow());
+    ['tS', 'tR'].forEach(id => { const on = (id === 'tS') === (w === 'sender'); q(id).classList.toggle('on', on); q(id).setAttribute('aria-selected', on); });
+    q(w === 'sender' ? 'dS' : 'dR').classList.remove('show');
+  }
+  document.querySelectorAll('.sw button').forEach(b => b.addEventListener('click', () => show(b.dataset.w)));
+  addEventListener('resize', () => show(cur));
+  // a dot on the other tab when something arrives there
+  addEventListener('message', e => {
+    const d = e.data || {}; if (d.t === 'fam-who') { q('whoR').textContent = d.name; return; } if (d.t !== 'fam-badge') return;
+    if (d.who === 'receiver') { if (document.body.classList.contains('solo')) revealReceiver(); travel(d.kind); }
+    if (narrow() && d.who !== cur) q(d.who === 'sender' ? 'dS' : 'dR').classList.add('show');
+  });
+  // the receiver phone slides in while the sender makes room
+  function revealReceiver() {
+    const cS = q('cS'), still = matchMedia('(prefers-reduced-motion: reduce)').matches, x0 = cS.getBoundingClientRect().left;
+    document.body.classList.remove('solo'); q('cR').classList.add('reveal');
+    if (narrow() || still) return;
+    const x1 = cS.getBoundingClientRect().left;
+    cS.animate([{ transform: 'translateX(' + (x0 - x1) + 'px)' }, { transform: 'none' }], { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  }
+  // a message icon travels the dotted line from the sender to the receiver, then the notification lands
+  const ICONS = {
+    msg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4c4.700 0 8.500 3 8.500 6.800S16.700 17.600 12 17.600c-.8 0-1.600-.1-2.300-.3L5.500 19.500l1-3.500C4.900 14.800 3.500 12.900 3.500 10.800 3.500 7 7.300 4 12 4z"/></svg>',
+    mail: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="m4 7 8 6 8-6"/></svg>',
+  };
+  // keep the dotted line level with the middle of the phones
+  function placeConn() { const c = q('conn'), f = q('fR').getBoundingClientRect(), r = c.getBoundingClientRect(); if (f.height) c.style.setProperty('--cy', (f.top + f.height / 2 - r.top) + 'px'); }
+  addEventListener('resize', placeConn); addEventListener('load', placeConn);
+  function travel(kind) {
+    placeConn();
+    if (narrow() || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const c = q('conn'), ic = q('cic'), ln = c.querySelector('.ln'), W = c.clientWidth;
+    ic.innerHTML = ICONS[kind === 'mail' ? 'mail' : 'msg'];
+    ic.getAnimations().forEach(x => x.cancel());
+    ln.classList.add('live');
+    ic.animate([
+      { transform: 'translateX(0) scale(.6)', opacity: 0 },
+      { transform: 'translateX(0) scale(1)', opacity: 1, offset: .1 },
+      { transform: 'translateX(' + W + 'px) scale(1)', opacity: 1, offset: .88 },
+      { transform: 'translateX(' + W + 'px) scale(1.5)', opacity: 0 }
+    ], { duration: 1200, delay: 500, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'both' }).onfinish = () => ln.classList.remove('live');
+  }
+  q('skip').addEventListener('click', () => ['fS', 'fR'].forEach(id => q(id).contentWindow.postMessage({ t: 'fam-skip', ms: 864e5 }, '*')));
+  q('reset').addEventListener('click', () => { ['fS', 'fR'].forEach(id => q(id).contentWindow.location.reload()); document.body.classList.add('solo'); q('cR').classList.remove('reveal'); q('whoR').textContent = 'Sara Ahmed'; show('sender'); });
+  show('sender');
+</script>
+<script src="js/demo-pick.js"></script>
+</body>
+</html>

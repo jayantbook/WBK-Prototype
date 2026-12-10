@@ -1,0 +1,106 @@
+/* SHEET TEMPLATE (shared). One structure for every bottom sheet and full-page sheet:
+     .drawer  >  .dh (header)  +  .db (content, scrolls)  +  .fdock / .u-foot (footer, optional)
+   - Top drawer line: the existing 44x5 handle on .drawer::before, same on every sheet, always above the header.
+   - Header: title 22/28, close button 40x40, 20px side padding. Transparent by default; once the content scrolls it gets a blurred background.
+   - Footer: transparent while the content fits; blurred while the content is scrollable and there is more below; transparent again at the end of the scroll.
+   - Header and footer overlay the content (the scroller has a spacer for each), so the content scrolls underneath the blur.
+   sheet.js adds .sh-t (template on), .sh-scrolled (content scrolled) and .sh-scrollable (content taller than the sheet) and sets --sh-h / --sf-h.
+   Bookings sheets (.u-sheet) already blur their own header and footer; they only share the title, close button and handle rules here. */
+
+/* handle: same on every sheet, above the header */
+#sheet-wrap .drawer::before{z-index:12}
+
+/* header typography and close button: one size everywhere */
+#sheet-wrap .drawer>.dh .h22{font-size:22px!important;line-height:28px!important}
+#sheet-wrap .drawer>.dh>.bi,#sheet-wrap .drawer>.dh>button.bi{width:40px!important;height:40px!important;flex:none}
+#sheet-wrap .drawer>.dh{padding-left:20px!important;padding-right:20px!important}
+
+/* template: header and footer overlay the content */
+#sheet-wrap .drawer.sh-t{position:relative;overflow:hidden}
+#sheet-wrap .drawer.sh-t>.dh{position:absolute;top:0;left:0;right:0;z-index:10;background:transparent!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;transition:background-color .2s ease,box-shadow .2s ease}
+#sheet-wrap .drawer.sh-t>.db{flex:1 1 auto;min-height:0}
+#sheet-wrap .drawer.sh-t>.db::before{content:"";display:block;flex:none;width:100%;height:var(--sh-h,0px)}
+#sheet-wrap .drawer.sh-t>.db::after{content:"";display:block;flex:none;width:100%;height:var(--sf-h,0px)}
+#sheet-wrap .drawer.sh-t>.fdock,#sheet-wrap .drawer.sh-t>.u-foot{position:absolute;left:0;right:0;bottom:0;z-index:10;height:auto;background:transparent!important;border-top:0!important;box-shadow:none;transition:background-color .2s ease,box-shadow .2s ease}
+
+/* blur once the content scrolls (header) / while there is more content below (footer) */
+#sheet-wrap .drawer.sh-t.sh-scrolled>.dh{background:color-mix(in srgb,var(--sh-bg,var(--bg-secondary)) 72%,transparent)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 1px 0 var(--border-dimmed)}
+#sheet-wrap .drawer.sh-t.sh-scrollable>.fdock,#sheet-wrap .drawer.sh-t.sh-scrollable>.u-foot{background:color-mix(in srgb,var(--sh-bg,var(--bg-secondary)) 72%,transparent)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 -1px 0 var(--border-dimmed)}
+
+/* Sheets WITHOUT a header title: the content starts with an icon.
+   Icon container 72x72, 16px corners, icon 48px, 24px from the top of the sheet; the close button floats top right. */
+#sheet-wrap .drawer :is(.fcs-ic,.vlk-ic,.u-cf-ic,.w-xc){width:72px!important;height:72px!important;border-radius:16px!important;background:var(--bg-transparent-5)!important;display:grid!important;place-items:center;flex:none;margin:40px auto 16px!important;color:var(--content-primary)}
+#sheet-wrap .drawer :is(.fcs-ic,.vlk-ic,.u-cf-ic,.w-xc) :is(svg,img){width:48px!important;height:48px!important}
+#sheet-wrap .drawer.fcs{padding-top:0}
+#sheet-wrap .drawer.fcs>.bi{position:absolute;top:16px;right:20px;z-index:11}
+#sheet-wrap .drawer.vlkw>.db,#sheet-wrap .drawer.vlkw>.vlk-x+.db{padding-top:0!important}
+#sheet-wrap .drawer.vlkw>.vlk-x{top:16px;right:20px}
+#sheet-wrap .drawer.sh-notitle>.dh{height:0!important;min-height:0!important;padding:0!important;overflow:visible}
+#sheet-wrap .drawer.sh-notitle>.dh>.bi{position:absolute;top:16px;right:20px;z-index:11}
+/* flex "gap" on the content must not add space around the header / footer spacers */
+#sheet-wrap .drawer.sh-t>.db::before{margin-bottom:calc(var(--sh-gap,0px)*-1)}
+#sheet-wrap .drawer.sh-t>.db::after{margin-top:calc(var(--sh-gap,0px)*-1)}
+#sheet-wrap .drawer :is(.fcs-ic,.vlk-ic,.u-cf-ic,.w-xc) .i{width:48px!important;height:48px!important}
+
+/* Sheet HEIGHT: scrollable sheets are always full height (the sheet's max height); sheets that fit hug their content.
+   Fixed content heights and min-heights are not allowed on the scroller. */
+#sheet-wrap .drawer.sh-t{height:auto}
+#sheet-wrap .drawer.sh-t.sh-overflow{height:92%}
+#sheet-wrap .drawer.sh-t>.db{height:auto!important;max-height:none!important;min-height:0!important}
+
+/* BEHIND A SHEET (DS3), owner picked "Mix" 2026-12-01; sheet.js sets the classes on #phone.
+   .sheet-open  any sheet: the page behind stops scrolling and taking input.
+   shorter sheet (no .peek): the page stays still under a 60% black layer.
+   .peek  nearly full-height sheet: the page shrinks into a card on black, at full strength with softer contrast. */
+#phone{--r-peek:var(--r-container-xl,38px);--peek-y:6px;--peek-cut:50px;transition:background-color .35s ease}
+#phone>#screen{transform-origin:50% 0;transition:transform .35s cubic-bezier(.32,.72,0,1),border-radius .35s cubic-bezier(.32,.72,0,1),filter .35s ease,opacity .35s ease}
+#phone.sheet-open>#screen{pointer-events:none}
+#phone.sheet-open>#screen :is(.body,[class$="-body"]){overflow:hidden!important;overscroll-behavior:none}
+#phone.sheet-open>#sheet-wrap{background:var(--overlayer)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* the sheet: Bg-Secondary with a hairline lit top edge */
+#phone.sheet-open>#sheet-wrap .drawer:not(.u-page):not(.ios){background:var(--bg-secondary)!important;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--content-primary) 10%,transparent)!important}
+/* nearly full height: the card peek (the empty status-bar strip, --peek-cut, is trimmed off the card) */
+#phone.peek,#phone.peek-out{background:var(--surface-base)}
+#phone.peek>#screen,#phone.peek-out>#screen{overflow:hidden;background:var(--bg-primary)}
+#phone.peek>#screen{transform:translateY(var(--peek-y)) scale(.918);border-radius:var(--r-peek);clip-path:inset(var(--peek-cut) 0 0 0 round var(--r-peek));filter:contrast(.85);opacity:.3;animation:peekCut .35s cubic-bezier(.32,.72,0,1) backwards}
+#phone.peek-out>#screen{animation:peekUncut .25s cubic-bezier(.32,.72,0,1) both}
+@keyframes peekCut{from{clip-path:inset(0 0 0 0 round 0px)}}
+@keyframes peekUncut{from{clip-path:inset(var(--peek-cut) 0 0 0 round var(--r-peek))}to{clip-path:inset(0 0 0 0 round 0px)}}
+#phone.peek>#sheet-wrap{background:transparent!important}
+/* the status bar does not shrink with the page */
+#phone.peek>#screen>:is(.island,.status),#phone.peek-out>#screen>:is(.island,.status){visibility:hidden}
+.peek-bar{position:absolute;top:0;left:0;right:0;height:0;z-index:90;pointer-events:none}
+/* tall sheets stop low enough to leave the card showing */
+#phone>#sheet-wrap .drawer.full{height:calc(100% - 66px)}
+#phone>#sheet-wrap .u-sheet.u-fs:not(.u-page){max-height:calc(100% - 66px)!important}
+body.mobile #phone>#sheet-wrap .drawer.full{height:calc(100% - 14px - env(safe-area-inset-top,0px))}
+@media (prefers-reduced-motion:reduce){#phone,#phone>#screen{transition:none!important;animation:none!important}#phone.peek>#screen{transform:none;clip-path:none;border-radius:0;filter:none}#phone.peek>#sheet-wrap{background:var(--overlayer)!important}#phone.peek>#screen>:is(.island,.status){visibility:visible}.peek-bar{display:none}}
+
+/* a sheet underneath another one: it stays put, a little smaller and dimmer, and shows above the one on top */
+#sheet-wrap>.drawer.is-under{border-radius:calc(var(--r-container-xl,38px) / .94) calc(var(--r-container-xl,38px) / .94) 0 0!important;position:absolute;left:0;right:0;bottom:0;z-index:0;transform-origin:50% 0;pointer-events:none;overflow:hidden;transition:transform .4s var(--ds3-ease,cubic-bezier(.2,.8,.2,1)),opacity .4s ease}
+#sheet-wrap>.drawer.is-under.is-peek{transform:translateY(var(--dy,0px)) scale(.94);opacity:.3}
+#sheet-wrap>.drawer.sh-out{animation:dOut .24s cubic-bezier(.4,0,1,1) forwards!important}
+#sheet-wrap>.drawer.is-under~*{display:none}
+#sheet-wrap:has(>.is-under)>.drawer:not(.is-under){max-height:calc(100% - 56px - 110px)}
+/* with two sheets open the page behind is hidden: the first sheet is only a peek above the second */
+#phone:has(#sheet-wrap>.is-under)>#sheet-wrap{background:transparent!important}
+#phone:has(#sheet-wrap>.is-under)>#screen>:not(.island):not(.status){visibility:hidden}
+#sheet-wrap>.drawer:not(.is-under){z-index:1}
+
+/* Footer bottom space: the same as the page dock (button 40px from the bottom), clear of the home indicator.
+   The sheet covers the page's home indicator, so it is drawn again on top of the sheet in the phone frame. */
+#sheet-wrap .drawer>.fdock{height:auto!important;padding-bottom:40px!important}
+#sheet-wrap::after{content:"";position:absolute;left:50%;bottom:8px;width:144px;height:5px;margin-left:-72px;border-radius:var(--r-full);background:var(--bg-inverse);z-index:20;pointer-events:none}
+body.mobile #sheet-wrap::after{display:none}
+body.mobile #sheet-wrap .drawer>.fdock{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}
+
+/* The blurred header keeps the sheet's rounded top corners (a backdrop blur is not clipped by the sheet's own radius) */
+#sheet-wrap .drawer.sh-t>.dh{border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0}
+
+/* Package details sheets (.pkh header, .ddock footer) follow the same blur rules as every other sheet */
+#sheet-wrap .drawer.sh-t>.pkh{position:absolute;top:0;left:0;right:0;z-index:10;background:transparent!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0;transition:background-color .2s ease,box-shadow .2s ease}
+#sheet-wrap .drawer.sh-t>.ddock{position:absolute;left:0;right:0;bottom:0;z-index:10;background:transparent!important;border-top:0!important;border-radius:0!important;box-shadow:none;padding-bottom:40px!important;transition:background-color .2s ease,box-shadow .2s ease}
+#sheet-wrap .drawer.sh-t.sh-scrolled>.pkh{background:color-mix(in srgb,var(--sh-bg,var(--bg-secondary)) 72%,transparent)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 1px 0 var(--border-dimmed)}
+#sheet-wrap .drawer.sh-t.sh-scrollable>.ddock{background:color-mix(in srgb,var(--sh-bg,var(--bg-secondary)) 72%,transparent)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 -1px 0 var(--border-dimmed)}
+#sheet-wrap .drawer.sh-t>.db .pk-sec.pk-last{padding-bottom:16px!important}
+body.mobile #sheet-wrap .drawer.sh-t>.ddock{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}

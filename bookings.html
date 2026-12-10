@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WBK · Bookings</title>
+<script src="js/lock.js" data-flow="upgrade" data-title="Bookings"></script>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&family=Fira+Code:wght@400&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/ds3.css">
+<link rel="stylesheet" href="css/upgrades.css">
+<link rel="stylesheet" href="css/wallet.css">
+<link rel="stylesheet" href="css/physical.css">
+<link rel="stylesheet" href="css/cashhelp.css">
+<link rel="stylesheet" href="css/sheet.css">
+<link rel="stylesheet" href="css/design-switch.css">
+<link rel="stylesheet" href="existing/css/profile-nav.css">
+<link rel="stylesheet" href="css/upgrades-ds3.css">
+<link rel="stylesheet" href="css/booking-cards.css">
+<link rel="stylesheet" href="css/existing-entry.css">
+<link rel="stylesheet" href="css/cashless-tickets.css">
+<link rel="stylesheet" href="css/tapplay-send.css">
+<link rel="stylesheet" href="css/confirm.css">
+<link rel="stylesheet" href="css/intro-options.css">
+</head>
+<body>
+<div class="shell">
+  <button class="side-toggle" id="sideToggle" aria-label="Toggle sidebar" aria-expanded="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3.5"/><path d="M14.5 4.5v15"/><path d="M17.2 9h.01M17.2 12h.01M17.2 15h.01" stroke-width="2.2"/></svg></button>
+  <div class="side-scrim" id="sideScrim" aria-hidden="true"></div>
+  <header class="topbar" id="topbar">
+    <div class="tb-l"><div class="in-brand"><i class="in-dot"></i><div><h2 class="in-tag">Upcoming features</h2></div></div></div>
+    <div class="tb-r"><a class="demo-link" href="dual.html" target="_blank" rel="noopener">Open two-phone demo ↗</a><div class="reset-row" id="resetRow"><button class="reset" id="reset" aria-label="Reset prototype"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg><span>Reset</span></button><button class="reset shotbtn" id="shot" title="Copy a screenshot of the current screen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><span>Screenshot</span></button><button class="reset" id="hardRefresh" title="Clear cached files and reload the latest version" aria-label="Hard refresh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg><span>Hard refresh</span></button></div></div>
+  </header>
+  <aside class="side" id="side" aria-label="Configuration">
+    <div class="side-head"><p>Set up the event, then tap through. Mock data only.</p></div>
+    <div class="side-body">
+      <div class="in-sw"><span class="in-k">User state</span><div class="seg" id="cardSw" role="group" aria-label="Card"><button data-cs="has" class="on" aria-pressed="true">Has card</button><button data-cs="none" aria-pressed="false">No card</button></div><div class="seg" id="ticketSw" role="group" aria-label="Entry ticket"><button data-ts="has" class="on" aria-pressed="true">Has ticket</button><button data-ts="none" aria-pressed="false">No ticket</button></div></div>
+      <div class="in-sw in-sw-o" hidden><span class="in-k">Package offer</span><div class="seg" id="offerSw" role="group" aria-label="Package offer"><button data-po="on" class="on" aria-pressed="true">With offer</button><button data-po="off" aria-pressed="false">No offer</button></div></div>
+      <section class="cfg-sec" data-sec="config" aria-label="Config">
+        <h2 class="cfg-h">Card setup</h2>
+        <div id="cfgBody"></div>
+      </section>
+      <section class="acc-sec" data-sec="settings">
+        <button class="sh sh-btn" aria-expanded="true" aria-controls="opts"><span>Settings</span><i class="chev"></i></button>
+        <div id="opts"></div>
+      </section>
+      <section class="acc-sec" data-sec="flows" hidden>
+        <button class="sh sh-btn" aria-expanded="true" aria-controls="jump"><span>Flows</span><i class="chev"></i></button>
+        <nav id="jump" aria-label="Jump to flow"></nav>
+      </section>
+    </div>
+  </aside>
+  <aside class="intro" id="intro" aria-label="About this screen">
+    <p class="in-lead">One card for every ride, skill game and activity at the venue. Buy a Play Pass or cash in the app, or scan the QR at the gate. Your 24 hours start at your first scan.</p>
+    <div class="in-now"><span class="in-k">Start here</span><b>iPhone home screen</b><p>Open Camera to scan the venue QR, or open webook to explore the app.</p></div>
+  </aside>
+  <div class="stage" id="stage">
+    <div class="phone" id="phone">
+      <div class="screen" id="screen"></div>
+      <div class="sheet-wrap" id="sheet-wrap" hidden></div>
+    </div>
+  </div>
+</div>
+<script src="js/icons.js"></script>
+<script src="js/wbk-icons.js"></script>
+<script src="js/paylogos.js"></script>
+<script src="js/app.js"></script>
+<script src="js/venue.js"></script>
+<script src="js/events.js"></script>
+<script src="js/family.js"></script>
+<script src="js/receiver.js"></script>
+<script src="js/sarfix.js"></script>
+<script src="js/shot.js"></script>
+<script src="js/lucide.js"></script>
+<script src="js/copy.js"></script>
+<script src="js/upgrades.js"></script>
+<script src="js/wallet.js"></script>
+<script src="js/physical.js"></script>
+<script src="js/cashhelp.js"></script>
+<script src="js/confirm.js"></script>
+<script src="js/intro-options.js"></script>
+<script src="js/sheet.js"></script>
+<script src="js/railpeek.js"></script>
+<script src="js/design-switch.js"></script>
+<script src="js/screen-notes.js"></script>
+</body>
+</html>

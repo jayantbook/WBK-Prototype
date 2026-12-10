@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WBK · Component library</title>
+<base href="../">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&family=Fira+Code:wght@400&display=swap" rel="stylesheet">
+<!-- The real prototype styles, so samples can never drift. Same order as ../index.html -->
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/ds3.css">
+<link rel="stylesheet" href="css/upgrades.css">
+<link rel="stylesheet" href="css/wallet.css">
+<link rel="stylesheet" href="css/physical.css">
+<link rel="stylesheet" href="css/cashhelp.css">
+<link rel="stylesheet" href="css/sheet.css">
+<link rel="stylesheet" href="library/library.css">
+</head>
+<body data-offer="lime">
+<div class="lib-app">
+  <aside class="lib-side" aria-label="Component index">
+    <div class="lib-brand"><b>Component library</b><small>WBK prototypes · live from the code</small></div>
+    <input class="lib-search" id="libQ" type="search" placeholder="Search name, class, token, file  ( / )" aria-label="Search components by name, class, token or source file" autocomplete="off">
+    <div class="lib-top">
+      <button class="lib-chip on" data-fs="all">All</button>
+      <button class="lib-chip" data-fs="core">Core</button>
+      <button class="lib-chip" data-fs="area:cashless">Cashless</button>
+      <button class="lib-chip" data-fs="area:bookings">Bookings</button>
+      <button class="lib-chip" data-fs="area:wallet">Wallet</button>
+      <button class="lib-chip" data-fs="new">New</button>
+    </div>
+    <nav class="lib-pin" id="libPinned" aria-label="Most used components"></nav>
+    <div class="lib-ga"><button class="lib-copy" data-grpall="open">Expand all</button><button class="lib-copy" data-grpall="shut">Collapse all</button></div>
+    <nav class="lib-nav" id="libNav" aria-label="Components by category"></nav>
+    <p class="lib-hint">Keys: <kbd>/</kbd> search · <kbd>[</kbd> <kbd>]</kbd> previous / next · <kbd>Esc</kbd> clear or close</p>
+  </aside>
+  <main class="lib-main" id="top">
+    <div class="lib-quick" id="libQuick" role="navigation" aria-label="Jump to category"></div>
+    <header class="lib-hero">
+      <h1 class="lib-h1">Component library</h1>
+      <p class="lib-sub">Every UI piece of the WBK prototype, drawn by the prototype's own code, so it is never out of date. Showing <b id="libCount">…</b>. Press <kbd>/</kbd> to search.</p>
+      <p class="lib-ai"><b>AI agents:</b> do not read this page. Use <code class="lib-code-i">library/AI-GUIDE.md</code>, then <code class="lib-code-i">library/INDEX.md</code> and <code class="lib-code-i">library/components.json</code>.</p>
+    </header>
+    <section class="lib-atomic" aria-label="How the library is organised">
+      <h2 class="lib-h2">Organised by atomic design</h2>
+      <p class="lib-lead">Following Brad Frost's <a class="lib-ln" href="https://atomicdesign.bradfrost.com/chapter-2/" target="_blank" rel="noopener">Atomic Design</a>: small parts build bigger parts, and real screens prove the system. The levels are a way of thinking, not a build order. Foundations (tokens) come first because every atom is made from them. Inside each level, components are grouped by family. Every card says what it is <b>built from</b> and where it is <b>used in</b>.</p>
+      <div class="lib-lvgrid" id="libAtomic"></div>
+    </section>
+    <div class="lib-stats" id="libStats"></div>
+    <div class="lib-recent" id="libRecent"></div>
+
+    <details class="lib-intake">
+      <summary>How to propose a new component <span>Read first</span></summary>
+      <div class="lib-intake-b">
+        <div>
+          <h3>1. What a child session sends to the librarian</h3>
+          <ol>
+            <li><b>Name</b> and a one-line <b>description</b>.</li>
+            <li><b>Category</b> (Buttons, Selection, Navigation and headers, Sheets, Lists and rows, Cards, Badges and feedback, Media and icons, Foundations).</li>
+            <li><b>Where it lives</b>: file and function or selector (<code class="lib-code-i">wallet.js → walletRow()</code>, <code class="lib-code-i">.w-row</code> in <code class="lib-code-i">wallet.css</code>).</li>
+            <li><b>Variants and states</b> it supports: default, pressed, selected, disabled, loading, error (say which do not apply).</li>
+            <li><b>DS3 tokens</b> it uses (<code class="lib-code-i">--content-*</code>, <code class="lib-code-i">--bg-*</code>, <code class="lib-code-i">--border-*</code>, <code class="lib-code-i">--bg-transparent-*</code>, radius, type).</li>
+            <li><b>Screenshot</b> at 390 px of every variant and state.</li>
+            <li><b>Which existing components it reuses</b>, and why none of them was enough.</li>
+          </ol>
+        </div>
+        <div>
+          <h3>2. Checklist the librarian applies before adding</h3>
+          <ul>
+            <li><b>DS3 tokens only.</b> No hex, rgb() or rgba() literals for text, background, border or shadow colour. The audit line on each card shows what the CSS does today.</li>
+            <li><b>Reuses existing parts.</b> Built from existing sheets, headers, buttons, chips, rows and toasts. A near-duplicate is rejected or merged.</li>
+            <li><b>Naming.</b> Area prefix for area-only parts (<code class="lib-code-i">w-</code> wallet, <code class="lib-code-i">u-</code> bookings), no clash with a global class, lowercase and hyphens.</li>
+            <li><b>State coverage.</b> All states that apply are shown as variants; missing ones are listed in the entry's notes.</li>
+            <li><b>Real source.</b> The sample is generated by a real function or a real screen or sheet, not pasted HTML.</li>
+            <li><b>Mobile first.</b> Works at 390 px, respects safe areas and tap size.</li>
+            <li><b>Missing token?</b> The librarian tells the parent; nobody edits <code class="lib-code-i">:root</code> or <code class="lib-code-i">ds3.css</code> alone.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>3. Status values</h3>
+          <ul>
+            <li><b>core</b>: shared by all areas.</li>
+            <li><b>area:cashless · area:bookings · area:wallet</b>: owned by one area, reusable if the owner agrees.</li>
+            <li><b>new</b>: accepted, not yet used in a shipped screen.</li>
+          </ul>
+          <p style="margin-top:12px;color:var(--content-secondary)">Full protocol: <code class="lib-code-i">library/README.md</code> and <code class="lib-code-i">Docs/COMPONENT_LIBRARY.md</code>.</p>
+        </div>
+        <div class="lib-tpl">
+          <h3>Registry entry template <button class="lib-copy" data-copytpl="1" style="margin-left:8px">Copy template</button></h3>
+          <pre class="lib-code" id="libTpl"></pre>
+        </div>
+      </div>
+    </details>
+
+    <div id="libEntries"></div>
+  </main>
+</div>
+<div class="lib-scrim" id="libScrim" aria-hidden="true"></div>
+<button class="lib-menu" id="libMenu" aria-label="Open component index">Index</button>
+<button class="lib-totop" id="libTop" aria-label="Back to top">&uarr; Top</button>
+<script src="js/icons.js"></script>
+<script src="js/paylogos.js"></script>
+<script src="js/lucide.js"></script>
+<script src="library/registry.js"></script>
+<script src="library/lib.js"></script>
+</body>
+</html>

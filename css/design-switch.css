@@ -1,0 +1,78 @@
+/* Shell only: the Existing / Revamped switch in the sidebar and the frame that holds the existing design.
+   Existing screens: existing/existing.css. Revamped screens: styles.css, ds3.css, upgrades.css and the other files here. */
+.design-pick .seg{display:grid;grid-template-columns:1fr 1fr}
+/* ticket header, style and colours: DS3 Bookings only, inside the Design card */
+#uLook{display:flex;flex-direction:column;gap:var(--sp-4);margin-top:var(--sp-3);min-width:0}
+/* each is a dropdown with its label inside the field, like Flow and Config */
+#side #uLook>.in-sw{display:grid;grid-template-columns:minmax(0,1fr);margin:0;padding:0}
+#side #uLook>.in-sw>.in-k,#side #uLook>.in-sw>.dd{grid-area:1/1;min-width:0}
+#side #uLook>.in-sw>.in-k{align-self:start;justify-self:start;position:relative;z-index:1;margin:8px 0 0 13px!important;padding:0!important;font-size:11px!important;line-height:14px!important;pointer-events:none}
+#side #uLook>.in-sw>.dd{margin:0!important}
+/* the two-button switch keeps its label above, not inside a field */
+#side #uLook>.in-sw:has(>.seg){display:flex;flex-direction:column;align-items:stretch;gap:var(--sp-2)}
+#side #uLook>.in-sw:has(>.seg)>.in-k{margin:0!important}
+#side #uLook .seg{display:grid;grid-template-columns:1fr 1fr;height:auto;gap:2px}
+#side #uLook .seg button{min-height:40px}
+#side #uLook>.in-sw>.dd>.dd-b{position:relative;width:100%;height:56px!important;min-height:56px;padding:24px 44px 8px 12px!important;line-height:20px;text-align:start}
+#side #uLook>.in-sw>.dd>.dd-b>svg{position:absolute;inset-inline-end:12px;top:17px}
+body:not([data-flow="upgrade"]) #uLook,body[data-design="existing"] #uLook{display:none}
+.design-pick .seg button{width:100%}
+.existing-frame{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:inherit;z-index:200;background:var(--bg-primary)}
+.existing-frame.sheet{background:transparent}
+/* the other sidebar settings and the screen notes describe the revamped prototype only */
+body[data-design="existing"] #side .design-pick~*:not(.xcard-pick){display:none!important}
+/* the one setting the Existing design follows (Tap & Play send flow only), in the same card style as Design */
+.xcard-pick .seg{display:grid;grid-template-columns:1fr 1fr}
+.xcard-pick .seg button{width:100%}
+body[data-flow] #side .side-body > .in-sw.xcard-pick.xcard-pick{display:grid!important}
+body[data-flow] #side .side-body > .in-sw.xcard-pick.xcard-pick[hidden]{display:none!important}
+.in-sw.xcard-pick[hidden]{display:none!important}
+/* the right column (Config box and About this screen) stays visible for the Existing design too: its Phase, Stock and Pay result settings drive the Existing flow */
+/* the Ticket Upgrade flow hides other sidebar switches; the Design switch must always show, in the same card style as Flow */
+body[data-flow] #side .side-body > .in-sw.design-pick.design-pick{display:grid!important}
+/* Bookings sub-flow, inside the Flow card */
+.sub-pick{margin-top:var(--sp-3);display:flex;flex-direction:column;gap:var(--sp-2)}
+.sub-pick[hidden]{display:none}
+body[data-flow] #side .side-body > .in-sw.design-pick.design-pick[hidden]{display:none!important}
+/* Revamped Profile has no top background graphic */
+body[data-pdesign="revamped"] #screen .pf-pat{display:none}
+/* the Design switch drives the wallet version, so the separate Version switch is not needed */
+#side .w-ver:not(.w-sc){display:none!important}
+
+/* Config dropdowns carry their label inside the field */
+#uPanel .u-body>.in-sw:has(>.dd){display:grid!important;grid-template-columns:minmax(0,1fr);margin:0!important;padding:0!important}   /* the body gap alone spaces the fields */
+#uPanel .u-body>.in-sw:has(>.dd)>.in-k,#uPanel .u-body>.in-sw:has(>.dd)>.dd{grid-area:1/1;min-width:0}
+#uPanel .u-body>.in-sw:has(>.dd)>.in-k{align-self:start;justify-self:start;position:relative;z-index:1;margin:8px 0 0 13px!important;padding:0!important;font-size:11px!important;line-height:14px!important;pointer-events:none}
+#uPanel .u-body>.in-sw>.dd{margin:0!important}
+#uPanel .u-body>.in-sw>.dd>.dd-b{position:relative;width:100%;height:56px!important;min-height:56px;padding:24px 44px 8px 12px!important;line-height:20px;text-align:start}
+#uPanel .u-body>.in-sw>.dd>.dd-b>svg{position:absolute;inset-inline-end:12px;top:17px}
+
+/* Flow box: a heading, then Flow and Sub flow with their labels inside the field, like the Config dropdowns */
+#side .flow-pick.flow-pick{display:flex;flex-direction:column;gap:var(--sp-4)}
+#side .flow-pick>.flow-h{margin:0;font-size:22px;line-height:28px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--content-primary)}
+#side .flow-pick>.flow-f,#side .flow-pick>.sub-pick:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:0;padding:0}
+#side .flow-pick>div>.in-k,#side .flow-pick>div>.dd{grid-area:1/1;min-width:0}
+#side .flow-pick.flow-pick>div>.in-k{align-self:start;justify-self:start;position:relative;z-index:1;margin:8px 0 0 13px!important;padding:0!important;font-size:11px!important;line-height:14px!important;pointer-events:none}
+#side .flow-pick>div>.dd{margin:0!important}
+#side .flow-pick>div>.dd>.dd-b{position:relative;width:100%;height:56px!important;min-height:56px;padding:24px 44px 8px 12px!important;line-height:20px;text-align:start}
+#side .flow-pick>div>.dd>.dd-b>svg{position:absolute;inset-inline-end:12px;top:17px}
+
+/* Cashless Config box: like the upgrade one, no title, always open, labels inside the dropdowns */
+#cfgBody#cfgBody{display:flex;flex-direction:column;gap:var(--sp-4);padding:0}
+#cfgBody>.cfg-f{display:grid;grid-template-columns:minmax(0,1fr)}
+#cfgBody>.cfg-f>span,#cfgBody>.cfg-f>.dd,#cfgBody>.cfg-f>.sw-sel{grid-area:1/1;min-width:0}
+#cfgBody>.cfg-f>span{align-self:start;justify-self:start;position:relative;z-index:1;margin:8px 0 0 13px;font-size:11px;line-height:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--content-secondary);pointer-events:none}
+#cfgBody>.cfg-f>.sw-sel{height:56px;padding-top:18px}
+#cfgBody>.cfg-f>.dd{margin:0}
+#cfgBody>.cfg-f>.dd>.dd-b{position:relative;width:100%;height:56px!important;min-height:56px;padding:24px 44px 8px 12px!important;line-height:20px;text-align:start}
+#cfgBody>.cfg-f>.dd>.dd-b>svg{position:absolute;inset-inline-end:12px;top:17px}
+#intro>.cfg-sec{flex:none;margin:0;padding:var(--sp-4);border-radius:16px;background:var(--bg-secondary);border:1px solid var(--bg-tertiary)}
+body[data-flow="upgrade"] #intro>.cfg-sec,body[data-flow="wallet"] #intro>.cfg-sec{display:none!important}
+@media(max-width:1179px){#side .side-body>.cfg-sec{padding:16px 20px}}
+.cfg-sec>.cfg-h{margin:0 0 var(--sp-4);font-size:22px;line-height:28px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--content-primary)}   /* same heading as the Flow box */
+/* the DS3 upgrade explainer opens over the Existing booking screens (their frame is z-index 200) */
+body[data-design="existing"] #sheet-wrap{z-index:300}
+/* single-flow pages (js/lock.js): no Flow picker, and the two-phone demo only where it applies */
+html[data-lock] #side .flow-pick>.flow-h,html[data-lock] #side .flow-pick>.flow-f{display:none}
+html[data-lock="wallet"] .demo-link{display:none}
+html[data-lock="cashless"] #side .flow-pick.flow-pick{display:none}

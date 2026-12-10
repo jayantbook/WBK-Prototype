@@ -1,0 +1,43 @@
+/* Shell of the existing-design two-phone demo only. The screens themselves are styled by existing.css.
+   Same setup and receiver animations as the Share card demo (../dual.html). */
+:root{--line:rgba(255,255,255,.1);--txt:#f4f4f5;--mut:#a1a1aa;--pink:#ff2c79}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{display:flex;flex-direction:column;background:#050506;color:var(--txt);font-family:Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.stage{flex:1;min-height:0;display:flex;justify-content:center;padding:26px 16px 22px}
+/* label and phone sit in the middle of the space under the header, both ways */
+.col{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-width:0}
+.lbl{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600}
+.lbl span{padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.08);font-weight:500;color:var(--mut)}
+.slot{position:relative;flex:none;width:calc(410px * var(--k,1));height:calc(864px * var(--k,1))}
+.phone{position:absolute;left:0;top:0;width:410px;height:864px;padding:10px;border-radius:58px;background:#232327;transform:scale(var(--k,1));transform-origin:0 0}
+iframe{display:block;width:390px;height:844px;border:0;border-radius:48px;background:#09090b}
+
+/* the dotted line the message travels along */
+.conn{flex:none;position:relative;width:96px;align-self:stretch}
+.conn .ln{position:absolute;left:8px;right:8px;top:var(--cy,50%);height:3px;margin-top:-1px;opacity:.45;background:repeating-linear-gradient(90deg,rgba(255,255,255,.7) 0 4px,transparent 4px 12px);background-size:12px 3px;animation:cflow 1.2s linear infinite}
+.conn .ln.live{opacity:1;background-image:repeating-linear-gradient(90deg,var(--pink) 0 4px,transparent 4px 12px)}
+@keyframes cflow{to{background-position:12px 0}}
+.conn .cd{position:absolute;top:var(--cy,50%);width:9px;height:9px;margin-top:-5px;border-radius:50%;background:rgba(255,255,255,.55)}.conn .cd.l{left:0}.conn .cd.r{right:0}
+.conn .cic{position:absolute;left:0;top:var(--cy,50%);width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;opacity:0;box-shadow:0 0 0 6px rgba(255,44,121,.22),0 8px 24px rgba(255,44,121,.5)}
+
+/* the receiver only appears once the sender has sent (the phone stays loaded off-screen until then) */
+body.solo #cR{position:absolute;left:-10000px;top:0;visibility:hidden;pointer-events:none}
+body.solo .conn{display:none}
+#cR.reveal{animation:rin .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes rin{from{opacity:0;transform:translateX(64px) scale(.94)}}
+
+/* narrow windows: one phone at a time, with a switcher */
+.sw{display:none;flex:1;max-width:320px;margin:0 auto;padding:3px;border-radius:999px;background:rgba(255,255,255,.07)}
+.sw button{flex:1;position:relative;height:36px;border:0;border-radius:999px;background:none;color:var(--mut);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.sw button.on{background:#fff;color:#111}
+.sw i{position:absolute;right:14px;top:9px;width:9px;height:9px;border-radius:50%;background:var(--pink);display:none}.sw i.show{display:block}
+@media (max-width:1019px){
+  .stage{display:block;position:relative;padding:0}
+  .col{position:absolute;inset:0;display:none}.col.on{display:flex}
+  .lbl,.conn{display:none}
+  .sw{display:flex;order:3;flex-basis:100%}
+  body.solo .sw{display:none}
+  body.solo #cR{display:flex}
+}
+@media (prefers-reduced-motion:reduce){#cR.reveal,.conn .ln{animation:none}}

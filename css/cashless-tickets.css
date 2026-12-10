@@ -1,0 +1,69 @@
+/* Cashless booking: the existing design's white ticket (.tk and .tpc in existing/css/existing.css), sizes copied,
+   colours from DS3 tokens. Used only by the xTicket / xSent / xPick renderers in js/upgrades.js. */
+
+.xtk,.xtk-w{margin:0 var(--sp-5) var(--sp-4)}
+.xtk-w>.xtk{margin:0;border-radius:12px 12px 0 0}
+.us-g .xtk,.us-g .xtk-w{margin-inline:0}
+.us-g .xtk-w>.xtk{margin:0}
+
+/* the stub */
+.xtk{position:relative;display:flex;height:136px;border-radius:12px;background:var(--bg-inverse);color:var(--content-inverse);text-align:center;cursor:pointer}
+.xtk[aria-disabled="true"]{cursor:default}
+.xtk-main{display:flex;flex-direction:column;flex:0 0 70%;min-width:0;padding:6px 16px 0}
+.xtk-side{display:flex;flex-direction:column;flex:1;min-width:0;justify-content:center;align-items:center;border-inline-start:1px dashed var(--content-inverse)}
+.xtk>i{position:absolute;width:17px;height:16px;border-radius:50%;background:var(--bg-primary)}
+.xtk>i.l{inset-inline-start:-9px;top:60px}
+.xtk>i.r{inset-inline-end:-9px;top:60px}
+.xtk>i.t{inset-inline-start:calc(70% - 8px);top:-8px}
+.xtk>i.b{inset-inline-start:calc(70% - 8px);bottom:-8px}
+.xtk-no{height:27px;font-size:12px;line-height:20px;font-weight:600;border-bottom:1px solid color-mix(in srgb,var(--content-inverse) 18%,transparent)}
+.xtk-two{display:flex;justify-content:space-between;gap:var(--sp-2);height:52px;padding-top:7px;text-align:start;border-bottom:1px solid color-mix(in srgb,var(--content-inverse) 18%,transparent)}
+.xtk-two>span{min-width:0}
+.xtk-two>span:last-child{flex:none;text-align:end}
+.xtk-k{display:block;font-size:10px;line-height:14px;font-weight:700;text-transform:uppercase}
+.xtk-tag{display:inline-block;max-width:100%;margin-top:2px;padding:0 4px;border-radius:2px;background:var(--content-warning);color:var(--content-inverse);font-size:14px;line-height:20px;font-weight:700;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
+.xtk-price{display:flex;justify-content:flex-end;margin-top:2px;font-size:14px;line-height:20px;font-weight:700}
+.xtk-price .sar{display:inline-flex;align-items:center;gap:5px;font:inherit;color:inherit}
+.xtk-three{display:grid;grid-template-columns:repeat(3,1fr);padding-top:7px}
+.xtk-three b{display:block;font-size:14px;line-height:20px;font-weight:700}
+.xtk-side .xtk-k{margin-bottom:6px}
+.xtk-side b{font-size:16px;line-height:22px;font-weight:700}
+.xtk-side b.xtk-time{font-size:14px}
+.xtk-flag{position:absolute;inset-inline-end:0;bottom:12px;width:30%;font-size:10px;line-height:14px;font-weight:700;text-transform:uppercase}
+
+/* sent, or checked in and not sendable: greyed with a note on top */
+.xtk.off{background:var(--bg-secondary);color:var(--content-tertiary)}
+.xtk.off>.xtk-main,.xtk.off>.xtk-side{opacity:.45}
+.xtk.off .xtk-no,.xtk.off .xtk-two{border-color:var(--border-tertiary)}
+.xtk.off .xtk-side{border-color:var(--content-tertiary)}
+.xtk.off .xtk-tag{background:color-mix(in srgb,var(--content-warning) 22%,var(--bg-secondary))}
+.xtk-veil{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 var(--sp-4);border-radius:12px;background:color-mix(in srgb,var(--bg-secondary) 35%,transparent);color:var(--content-secondary)}
+.xtk-veil b{margin-top:4px;font-size:12px;line-height:16px;font-weight:700;color:var(--content-primary)}
+.xtk-veil small{font-size:11px;line-height:14px}
+.xtk-veil u{margin-top:var(--sp-2);font-size:14px;line-height:20px;font-weight:600;color:var(--content-primary);text-underline-offset:3px}
+.xtk-clock{stroke:var(--content-warning)}
+
+/* Send picker: tick circle, selected turns pink */
+.xtk-sel{transition:background-color .12s ease}
+.xtk-sel.on{background:color-mix(in srgb,var(--bg-accent) 16%,var(--bg-inverse))}
+.xtk-pick{position:absolute;top:var(--sp-2);inset-inline-end:var(--sp-2);display:grid;place-items:center;width:24px;height:24px;border:2px solid var(--content-inverse);border-radius:50%}
+.xtk-pick svg{opacity:0}
+.xtk-sel.on .xtk-pick{border-color:var(--bg-accent);background:var(--bg-accent);color:var(--bg-inverse)}
+.xtk-sel.on .xtk-pick svg{opacity:1}
+
+/* the Tap & Play card (or wristband) joined under the stub */
+.xtk-lc{display:flex;align-items:center;gap:10px;width:100%;padding:12px 16px;border:1px solid var(--border-tertiary);border-top:0;border-radius:0 0 12px 12px;background:var(--bg-secondary);color:var(--content-primary);font-size:14px;line-height:20px;font-weight:600;text-align:start}
+.xtk-lc[role="button"],.xtk-lc[data-act]{cursor:pointer}
+.xtk-lc:not(:last-child){border-radius:0}
+.xtk-lc+.xtk-lc{border-top:1px solid var(--border-tertiary)}
+.xtk-ic{display:grid;flex:none;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--bg-tertiary)}
+.xtk-lc-tx{flex:1;min-width:0}
+.xtk-lc-tx small{display:block;margin-bottom:2px;font-size:12px;line-height:16px;font-weight:400;color:var(--content-secondary)}
+.xtk-lc>svg{flex:none;color:var(--content-secondary)}
+.xtk-lc em{flex:none;padding:2px 10px;border-radius:100px;background:var(--bg-tertiary);font-style:normal;font-size:12px;line-height:16px;font-weight:700}
+.xtk-sel.on~.xtk-lc{border-color:var(--bg-accent);background:color-mix(in srgb,var(--bg-accent) 18%,var(--bg-secondary))}
+.xtk-sel.on~.xtk-lc .xtk-ic{background:color-mix(in srgb,var(--bg-accent) 25%,transparent)}
+.xtk-w.off>.xtk-lc{opacity:.45}
+
+.xtk:focus-visible,.xtk-lc:focus-visible{outline:2px solid var(--content-primary);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.xtk-sel{transition:none}}

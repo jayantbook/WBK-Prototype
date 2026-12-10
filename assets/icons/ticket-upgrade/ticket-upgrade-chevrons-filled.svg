@@ -1,0 +1,8 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <mask id="ticket-upgrade-chevrons-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+    <rect width="24" height="24" fill="white"/>
+    <path d="M9 11.5l3-3 3 3" stroke="black" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M9 15.5l3-3 3 3" stroke="black" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+  </mask>
+  <path d="M5 4.75h14A2.25 2.25 0 0 1 21.25 7v2.25C20 9.55 19.25 10.7 19.25 12s.75 2.45 2 2.75V17A2.25 2.25 0 0 1 19 19.25H5A2.25 2.25 0 0 1 2.75 17v-2.25C4 14.45 4.75 13.3 4.75 12S4 9.55 2.75 9.25V7A2.25 2.25 0 0 1 5 4.75Z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" mask="url(#ticket-upgrade-chevrons-cut)"/>
+</svg>
