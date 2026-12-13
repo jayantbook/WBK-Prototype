@@ -56,3 +56,4 @@ ol.io-steps{list-style:none;margin:0;padding:0;border-radius:var(--r-xl);backgro
 /* upgrade art: the story is higher and right of centre, and the old ticket sits low, so its own crop and a later fade */
 .io-art.up{-webkit-mask-image:linear-gradient(180deg,black 86%,transparent);mask-image:linear-gradient(180deg,black 86%,transparent)}
 .io-art.up img{top:-27px;transform:translateX(calc(-50% - 10px))}
+.io-cmprow{margin-top:16px}
