@@ -31,7 +31,8 @@
     };
   }
 
-  const compare = () => '<button class="io-cmp" data-act="u_cmpall"><span>Compare tiers</span>' + svg('arrow', 18) + '</button>';
+  // same Compare tiers row as Choose your upgrade (u3CmpFoot in upgrades.js)
+  const compare = () => '<button class="u3-cmprow io-cmprow" data-act="u_cmpall"><span class="u3-cmprow__text"><span class="u3-t-body-bold u3-c1">Compare tiers</span><span class="u3-t-body-s u3-c2">See what each tier includes</span></span>' + wi('chevron-right', 20) + '</button>';
 
   // A: three steps, with an illustration; fits without scrolling
   const steps = c => (c.art ? '<div class="io-art' + (c.artCls || '') + '"><img src="' + c.art + '" alt=""></div>' : '') + '<ol class="io-steps">' + c.steps.map(s => '<li><i>' + svg(s[0]) + '</i><div><b>' + s[1] + '</b><small>' + s[2] + '</small></div></li>').join('') + '</ol>'

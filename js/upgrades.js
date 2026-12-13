@@ -7,8 +7,8 @@ const KEY = 'wbk.tu.v1', ORDER = 'EWC-482913';
 const RANK = ['ga1', 'prem', 'vip'];
 const TIERS = {
   ga1: { rank: 1, price: 500, left: 120, name: ['GA1', 'GA1'], cap: ['Standing, general admission', 'وقوف، دخول عام'], inc: ['entry', 'stand'] },
-  prem: { rank: 2, price: 950, left: 12, name: ['Premium', 'بريميوم'], cap: ['Reserved seats and lounge', 'مقاعد محجوزة وصالة'], inc: ['entry', 'seat', 'fan', 'lounge', 'gift'] },
-  vip: { rank: 3, price: 1650, left: 6, name: ['VIP', 'VIP'], cap: ['Front row, all access', 'الصف الأول، وصول كامل'], inc: ['entry', 'seat', 'fan', 'hall', 'lounge', 'fast', 'meal', 'front', 'gift'] },
+  prem: { rank: 2, price: 950, left: 12, name: ['Premium', 'بريميوم'], cap: ['Reserved seats and lounge', 'مقاعد محجوزة وصالة'], inc: ['entry', 'seat', 'fan', 'lounge', 'gift'], about: 'A reserved seat in the lower bowl. You get access to the Fan Zone and the Premium lounge. A welcome pack is included.' },
+  vip: { rank: 3, price: 1650, left: 6, name: ['VIP', 'VIP'], cap: ['Front row, all access', 'الصف الأول، وصول كامل'], inc: ['entry', 'seat', 'fan', 'hall', 'lounge', 'fast', 'meal', 'front', 'gift'], about: 'Front-row seats and every perk at this event. Enter faster through the fast-track lane. Relax in the Premium lounge and the Esports Hall. Your meal combo and welcome pack are included.' },
 };
 const TUI = {
   ga1: { area: 'General admission', loc: 'CS2 Arena · Row J', art: 'GA1', seat: 'Upper tier', entry: 'Gate B', note: '' },
@@ -47,7 +47,7 @@ const XCATS = [['all', 'All', 'الكل'], ['zones', 'Zones', 'المناطق'],
 const xById = id => EXTRAS.find(x => x.id === id);
 
 const fresh0 = () => ({
-  lang: 'en', tstyle: 'light', tstV2: 1, tstV3: 1, tcol: 'tier', tcolV2: 1, tcolV3: 1, rvm: 'trash', phase: 'pre', stock: 'ok', pay: 'ok', msgM: 'open', cfgv: 'v2', confv: 'card', introv: 'steps', introV2: 1, sendIntro: 'once', upIntro: 'once', introOnce: 1, cardSend: 'optional',
+  lang: 'en', tstyle: 'neutral', tstV2: 1, tstV3: 1, tstV4: 1, tcol: 'tier', tcolV2: 1, tcolV3: 1, rvm: 'trash', phase: 'pre', stock: 'ok', pay: 'ok', msgM: 'open', cfgv: 'v2', tdet: 'para', confv: 'card', introv: 'steps', introV2: 1, sendIntro: 'once', upIntro: 'once', introOnce: 1, cardSend: 'optional',
   himg: 'strip', himgV2: 1, himgV3: 1, himgV4: 1, bundle: 'tickets', banner: 'full', mtTab: 'tickets', tab: 'up', cat: 'all', so: {}, pd: {}, sold: {}, midDisc: false,
   tickets: [
     { id: 't1', num: 'WBK-26-04127-01', tier: 'ga1', kind: 'primary', seat: { blk: 'GA1', row: 12, seat: 14 }, paid: 500, qr: 41271, extras: [] },
@@ -63,7 +63,7 @@ let U = load();
 const INTRO_SEEN = { up: false, send: false };
 let INTRO_NEXT = null;   // where the upgrade explainer's button carries on to (home banner, one ticket)   // explainer sheets: shown once per session (page load), not saved with the rest of the prototype state
 if (!['square', 'banner', 'simple', 'strip'].includes(U.himg)) U.himg = 'strip';   // default header is Strip; unknown saved values fall back to it
-function load() { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.tickets) return Object.assign(fresh0(), j, { lang: 'en', paying: false }, (j.himgV4 ? {} : { himg: 'strip', himgV2: 1, himgV3: 1, himgV4: 1 }), j.tstV3 ? {} : { tstyle: 'light', tstV2: 1, tstV3: 1 }, j.tcolV3 ? {} : { tcol: 'tier', tcolV2: 1, tcolV3: 1 }, j.introV2 ? {} : { introv: 'steps', introV2: 1 }, j.introOnce ? {} : { sendIntro: 'once', introOnce: 1 }); if (j && j.cardSend) return Object.assign(fresh0(), { cardSend: j.cardSend }); } catch (e) {} return fresh0(); }   // a demo top bar may have saved only the card setting
+function load() { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.tickets) return Object.assign(fresh0(), j, { lang: 'en', paying: false }, (j.himgV4 ? {} : { himg: 'strip', himgV2: 1, himgV3: 1, himgV4: 1 }), j.tstV4 ? {} : { tstyle: 'neutral', tstV2: 1, tstV3: 1, tstV4: 1 }, j.tcolV3 ? {} : { tcol: 'tier', tcolV2: 1, tcolV3: 1 }, j.introV2 ? {} : { introv: 'steps', introV2: 1 }, j.introOnce ? {} : { sendIntro: 'once', introOnce: 1 }); if (j && j.cardSend) return Object.assign(fresh0(), { cardSend: j.cardSend }); } catch (e) {} return fresh0(); }   // a demo top bar may have saved only the card setting
 function save() { try { const c = Object.assign({}, U); delete c.paying; delete c._bv; delete c.evx; if (c.banner === 'collapsed') c.banner = 'full'; localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {} }
 const AR = () => U.lang === 'ar';
 const T = (en, ar) => (AR() ? ar : en);
@@ -517,9 +517,15 @@ const u3Steps = () => { const names = { upick: 'Choose tickets', ucfg: 'Choose y
 const u3Hdr = o => { const h = hdr(o), p = h.lastIndexOf('</div>'); return h.slice(0, p) + u3Steps() + h.slice(p); };
 const HOLD_MS = 5 * 60 * 1000;   // how long the seats are held on Review and pay (prototype value)
 const u3TimerHtml = () => '<span class="u3-timer" role="timer" aria-label="Time left to pay"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="u3-timer__bg" cx="22" cy="22" r="20"/><circle class="u3-timer__fg" cx="22" cy="22" r="20" pathLength="100"/></svg><b class="u3-t-caption-1">5:00</b></span>';
-const u3FlowTop = (help, ttl, sub, timer) => u3Hdr({ lead: ttl ? '' : 'back', title: ttl || '', two: !!ttl, sub: sub || '', center: false, left: true, trailHtml: (timer ? u3TimerHtml() : '') + (help ? '<button class="bi" data-act="u_u3help" aria-label="How upgrades work">' + wi('circle-questionmark', 20) + '</button>' : (ttl ? '' : '<span class="sp"></span>')) + (ttl ? bi('close', 'u_exit') : '') });
+const u3FlowTop = (help, ttl, sub, timer) => u3Hdr({ lead: ttl ? '' : 'back', title: ttl || '', two: !!ttl, sub: sub || '', center: false, left: true, trailHtml: (timer ? u3TimerHtml() : '') + (help ? '<button class="bi" data-act="u_intro_open" aria-label="How upgrades work">' + wi('circle-questionmark', 20) + '</button>' : (ttl ? '' : '<span class="sp"></span>')) + (ttl ? bi('close', 'u_exit') : '') });
 const u3PageTitle = (title, tag) => '<div class="u3 u3-pagetitle"><h1 class="u3-t-title-screen u3-c1">' + title + (tag ? '<span class="u3-optag u3-t-caption-1">' + tag + '</span>' : '') + '</h1></div>';
 // (5) Choose upgrade: the selection as a plain one-line row under the title, with Change
+// Choose your upgrade, under the tier cards (both layouts): Compare tiers as a navigation row (DS3 List item - Navigation, trailing chevron),
+// then the price note as one info line with an icon, start-aligned
+function u3CmpFoot(n) {
+  return (n > 1 ? '<div class="u3 u3-compare"><button class="u3-cmprow" data-act="u_u3cmp"><span class="u3-cmprow__text"><span class="u3-t-body-bold u3-c1">Compare tiers</span><span class="u3-t-body-s u3-c2">See what each tier includes</span></span>' + wi('chevron-right', 20) + '</button></div>' : '')
+    + '<div class="u3 u3-note u3-t-body-s u3-c2">' + wi('circle-info', 16) + '<p>Prices include VAT. Your total also includes an upgrade fee of ' + RP(U3_FEE, 11) + ' per ticket.</p></div>';
+}
 function u3InfoRow(sel) {
   const g = RANK.map(f => [f, sel.filter(x => x.tier === f).length]).filter(x => x[1]);
   const one = sel[0], sub = g.length > 1 ? g.map(x => x[1] + ' ' + tname(x[0])).join(', ') : one ? tname(one.tier) + (nsOf(one) ? ' · Gate ' + nsOf(one).gate : ' · ' + TUI[one.tier].loc.replace(' · ', ', ')) : 'Choose at least 1 ticket';
@@ -561,7 +567,7 @@ function u3TierCard(to) {
     : '<button class="u3-add is-added" data-act="u_toff" aria-pressed="true" aria-label="' + tname(to) + ' added. Remove it">' + wi('checkmark-1', 16) + '<span>Added</span></button>';
   return '<article class="u3-tier' + (n ? ' is-on' : '') + (sold ? ' is-soldout' : '') + '" data-tier="' + to + '">' + (notes ? '<div class="u3-tier__notes">' + notes + '</div>' : '')
     + '<div class="u3-tier__top"><span class="u3-tier__art" data-tier="' + to + '" aria-hidden="true">' + u3Badge(to) + '</span><div class="u3-tier__titles"><button class="u3-tier__name u3-t-body-l-bold" data-act="u_tdet" data-f="' + el[0].tier + '" data-t="' + to + '" aria-label="' + tname(to) + ' details">' + tname(to) + wi('circle-info', 16) + '</button><p class="u3-tier__desc u3-t-body-s u3-c2">' + TIERS[to].cap[0] + '</p>' + price + '</div></div>'
-    + '<ul class="u3-perks">' + u3Strip(el[0].tier, to).sort((a, b) => b.startsWith('Everything in ') - a.startsWith('Everything in ')).map(g => '<li class="u3-t-body-s u3-c1' + (g.startsWith('Everything in ') ? ' is-all' : '') + '">' + wi('checkmark-1', 16) + '<span>' + g + '</span></li>').join('') + '</ul>'
+    + (u3Para(to) ? u3Para(to) : '<ul class="u3-perks">' + u3Strip(el[0].tier, to).sort((a, b) => b.startsWith('Everything in ') - a.startsWith('Everything in ')).map(g => '<li class="u3-t-body-s u3-c1' + (g.startsWith('Everything in ') ? ' is-all' : '') + '">' + wi('checkmark-1', 16) + '<span>' + g + '</span></li>').join('') + '</ul>')
     + (alloc ? '<div class="u3-tier__note">' + wi('ticket', 16) + '<p class="u3-tier__alloc u3-t-body-s u3-c1">' + alloc.trim() + '</p></div>' : '')
     + (sold && !n ? '' : '<div class="u3-tier__act"><div class="u3-slot">' + ctl + '</div>' + sum + '</div>') + '</article>';
 }
@@ -582,6 +588,8 @@ const u3Line = (mark, title, sub, amt, info) => '<div class="u3-row"><span class
 const xThumb = (x, cls) => { const f = xById(x.id) || x; return '<span class="u-xth' + (cls ? ' ' + cls : '') + '" aria-hidden="true">' + (f.img ? '<img src="assets/' + f.img + '" alt="">' : XI[f.cat]) + '</span>'; };
 const u3XSub = l => RP(l.x.price, 11) + (l.x.scope === 'pt' ? ' per ticket' : l.x.cat === 'parking' ? ' per car' : ' per item');
 // (6) Review and pay: Order summary card in a Stacked container, Pay with (List item Select), Price lines
+// "Tier details" switch: the organiser's paragraph about the tier, or '' to show the perks list (also when a tier has no paragraph)
+const u3Para = t => U.tdet !== 'list' && TIERS[t].about ? '<p class="v2-about u3-t-body-s u3-c1">' + TIERS[t].about + '</p>' : '';
 function u3Review() {
   const t = totals(), L = t.L, g = u3Moves(L.up);
   const full = g.reduce((s, x) => s + x.full, 0), off = L.up.reduce((s, l) => s + (l.full - l.price), 0), exs = L.ex.reduce((s, l) => s + l.price, 0);
@@ -602,6 +610,8 @@ function u3Review() {
     + '<section class="u3-sec"><div class="u3-sectitle"><h2 class="u3-t-title-body u3-c1">Price details</h2></div><div class="u3-pricecard">'
     + (full ? pl('Upgrades', RP(full, 13, { num: 1 })) : '') + (exs ? pl('Add-ons', RP(exs, 13, { num: 1 })) : '') + (off ? pl((ciOn() ? 'Event-day ' : 'Upgrade discount ') + DISC + '% off', RP(off, 13, { num: 1, minus: 1 }), 'is-off') : '') + (t.nUp && t.sf ? pl('Upgrade fee', RP(t.sf, 13, { num: 1 })) : '')
     + '<hr class="u3-pline__rule"><div class="u3-ptotal"><span class="u3-t-body-l-bold u3-c1">Total Incl. VAT</span><span class="u3-ptotal__fig"><span class="u3-t-title-body u3-c1">' + RP(t.total, 17, { num: 1 }) + '</span><span class="u3-t-caption-1 u3-c2 u3-vat">VAT ' + rial(11) + NF2(vat) + '</span></span></div></div>'
+    // checked in already (usability review 13 Dec, P0): warn before paying, right above the terms and the Pay button
+    + (ciOn() && t.nUp ? '<div class="msg warn u-msg u3-cinote">' + lu('triangle-alert', 18) + '<p>' + ciMsg(alList().map(a => a.to), t.nUp) + ' ' + T('Your current QR stops working as soon as you pay. This upgrade can’t be refunded.', 'يتوقف رمز QR الحالي فور الدفع. لا يمكن استرداد هذه الترقية.') + '</p></div>' : '')
     + '<p class="u3-terms u3-t-body u3-c2">By paying, you agree to the <button class="u3-inlinelink" data-act="u_terms">upgrade terms</button>.</p></section></div>';
 }
 const u3PayDock = () => { const t = totals(), ap = U.pm === 'apple';
@@ -753,10 +763,8 @@ function pickOne(id) {
   const i = U.sel.indexOf(id);
   if (i >= 0) { U.sel.splice(i, 1); trimAlloc(); return; }
   const was = pickedTier();
-  if (was && was !== t.tier) {   // another tier: start a new selection rather than mixing, with Undo
-    const before = JSON.stringify({ sel: U.sel, asg: U.asg });
+  if (was && was !== t.tier) {   // another tier: start a new selection rather than mixing (no toast, by the owner's call)
     U.sel = [id]; U.asg = {};
-    u3Toast('Now choosing ' + tname(t.tier) + ' tickets', () => { Object.assign(U, JSON.parse(before)); save(); draw(); });
     return;
   }
   U.sel.push(id);
@@ -777,14 +785,6 @@ SCREENS.upick = function () {
     + '<button class="u3-btn u3-btn--primary u3-btn--l u3-btn--full" data-act="u_pknext"' + (n ? '' : ' disabled') + '>' + (n ? 'Continue' : 'Select tickets to continue') + '</button></div></div>';
 };
 
-SHEETS.u3help = function () {
-  const row = (ic0, t, s) => '<li>' + wi(ic0, 24) + '<div><p class="u3-t-body u3-c1">' + t + '</p><p class="u3-t-body-s u3-c2">' + s + '</p></div></li>';
-  return u3Sheet('How upgrades work', 'Move your tickets to a better tier before the event.', '<ul class="u3-feat">'
-    + row('money-hand', 'You pay the extra per ticket', 'Prices show the extra for each ticket, never the full price. An upgrade fee of ' + RP(U3_FEE, 11) + ' per ticket is added at checkout.')
-    + row('people', 'Your group moves together', 'One tap upgrades every eligible ticket. You can still choose fewer.')
-    + row('ticket', 'New seats and QR codes right away', 'They appear in My Tickets as soon as you pay. The old codes stop working.') + '</ul>',
-    '<button class="u3-btn u3-btn--primary u3-btn--l u3-btn--full" data-act="sheetx">Got it</button>');
-};
 // Toast (DS3): drops in over the header, says what happened, optional Undo. Kept in state so a redraw does not wipe it,
 // and dropped when the screen changes (an Undo never reaches into another screen's state).
 let U3T = null;
@@ -1336,8 +1336,7 @@ SCREENS.ucfg = function () {
     + u3InfoRow(sel)
     + (!sel.length ? '<div class="u3 u3-empty"><p class="u3-t-title-section u3-c1">Choose at least 1 ticket</p><p class="u3-t-body u3-c2">Pick the tickets you want to upgrade.</p><button class="u3-btn u3-btn--primary u3-btn--m" data-act="u_editsel">Choose tickets</button></div>'
       : tg.length ? '<div class="u3 u3-pagetitle u3-pagetitle--sec"><h1 class="u3-t-title-screen u3-c1">Choose your upgrade</h1></div><div class="u3 u3-tiers">' + tg.slice().reverse().map(u3TierCard).join('') + '</div>'
-        + (tg.length > 1 ? '<div class="u3 u3-compare"><button class="u3-btn u3-btn--link" data-act="u_u3cmp"><span class="u3-t-body-bold">Compare tiers</span></button></div>' : '')
-        + '<p class="u3 u3-note u3-t-body-s u3-c2">Prices are the extra per ticket and include VAT. An upgrade fee of ' + RP(U3_FEE, 11) + ' per ticket is added at checkout.</p>'
+        + u3CmpFoot(tg.length)
       : '<div class="u3 u3-empty"><p class="u3-t-title-section u3-c1">Your tickets are upgraded</p><p class="u3-t-body u3-c2">They are already in the top tier.</p></div>')
     + '</div>' + dock(t);
   return flowHdr('Choose your upgrade', false, nf)
@@ -1721,6 +1720,18 @@ SHEETS.ureprice = function () {
   const r = U.rp; if (!r) return '';
   const empty = !totals().nUp && !totals().nEx;
   const trend = r.total !== r.old ? '<span class="u-trend ' + (r.total < r.old ? 'dn' : 'up') + '" aria-hidden="true">' + ic('arrow', 22) + '</span>' : '';
+  // a tier sold out while paying (usability review 13 Dec, P0): say it plainly, no green "price decreased", lead back to the other tiers.
+  // Paying for what is left (add-ons, or another upgrade in the same cart) stays possible as the second choice.
+  const gone = r.removed.filter(a => !a.trimmed);
+  if (gone.length) {
+    const nm = [...new Set(gone.map(a => tname(a.to)))].join(' and '), tt = totals();
+    const rest = !tt.nUp && !tt.nEx ? '' : !tt.nUp ? T('Buy add-ons only', 'شراء الإضافات فقط') + ', ' + money(r.total, 16) : T('Pay for the rest', 'ادفع للباقي') + ', ' + money(r.total, 16);
+    return '<div class="drawer u-sheet u3-rp u3-rp--sold">' + sheetHd(nm + T(' sold out', ' نفدت')) + '<div class="db u-sdb" style="padding:0 24px 24px">'
+      + '<div class="msg warn u-msg" style="margin:0 0 12px">' + lu('triangle-alert', 18) + '<p>' + T('The last ' + nm + ' seats sold while you were paying. You haven’t been charged.', 'نفدت مقاعد ' + nm + ' أثناء الدفع. لم يتم خصم أي مبلغ.') + '</p></div>'
+      + '<p class="u-p">' + T('Your tickets haven’t changed. You can pick another tier.', 'تذاكرك لم تتغير. يمكنك اختيار فئة أخرى.') + '</p></div>'
+      + '<div class="u-foot u-foot--stack"><button class="btn cta" data-act="u_rpback">' + T('Choose another upgrade', 'اختر ترقية أخرى') + '</button>'
+      + (rest ? '<button class="btn sec" data-act="u_rpgo">' + rest + '</button>' : '') + '</div></div>';
+  }
   return '<div class="drawer u-sheet u3-rp">' + sheetHd(r.removed.some(a => !a.trimmed) ? C('upg.removed.title') : r.removed.length ? 'Your upgrade changed' : C('upg.reprice.title')).replace('<div class="h22">', trend + '<div class="h22">') + '<div class="db u-sdb" style="padding:0 24px 24px">'
     + r.removed.map(a => '<div class="msg warn u-msg" style="margin:0 0 12px">' + lu('triangle-alert', 18) + '<p>' + (a.trimmed ? 'Only ' + left(a.to) + ' ' + tname(a.to) + (left(a.to) === 1 ? ' seat is' : ' seats are') + ' left, so your ' + tname(a.to) + ' upgrade was reduced.' : C('upg.removed.body', { name: tname(a.to) + ' upgrade', amount: '' }).replace(/\s*The new total is\s*\.?/, '')) + '</p></div>').join('')
     + (r.total !== r.old ? '<div class="u-reprice"><span>' + T('Was', 'كان') + ' <s>' + money(r.old, 14) + '</s></span><b>' + money(r.total, 22) + '</b><span class="u-delta ' + (r.total < r.old ? 'dn' : 'up') + '">' + (r.total < r.old ? T('Price decreased by', 'انخفض السعر بمقدار') : T('Price increased by', 'ارتفع السعر بمقدار')) + ' ' + money(Math.abs(r.old - r.total), 14) + '</span></div><p class="u-p">' + (r.why === 'disc' ? T('A discount just started, so your total is lower. You haven\u2019t been charged.', 'بدأ خصم من المنظّم أثناء الدفع.') : r.why === 'up' ? T('Prices changed while you were checking out. You haven\u2019t been charged. Confirm the new total to continue.', 'تغيّرت الأسعار أثناء إتمام الدفع.') : '') + ' Confirm to continue.</p>' : '') + '</div>'
@@ -2040,7 +2051,7 @@ window.uSubflow = which => {
 // Existing design hands its picked tickets to this flow (existing/upgrade.js): a fresh upgrade, straight to "Choose your upgrade"
 window.uStartUpgrade = ids => {
   window.uNoReveal = true;   // opened from the existing design: no trash-can animation after paying, straight to the confirmation
-  const keep = { tstyle: U.tstyle, tcol: U.tcol, lang: U.lang, sendIntro: U.sendIntro, upIntro: U.upIntro, cardSend: U.cardSend, phase: U.phase, stock: U.stock, pay: U.pay, cfgv: U.cfgv, confv: U.confv, introv: U.introv };   // the Config panel (phase, stock, pay result, layout) carries into the flow
+  const keep = { tstyle: U.tstyle, tcol: U.tcol, lang: U.lang, sendIntro: U.sendIntro, upIntro: U.upIntro, cardSend: U.cardSend, phase: U.phase, stock: U.stock, pay: U.pay, cfgv: U.cfgv, tdet: U.tdet, confv: U.confv, introv: U.introv };   // the Config panel (phase, stock, pay result, layout) carries into the flow
   U = Object.assign(fresh0(), keep); applyBook();
   S.sheet = null; const got = ids.map(id => U.tickets.find(t => t.id === id)).filter(Boolean); U.from = 'ehome'; if (!got.length) { startFlow(false); return; } U.sel = got.filter(t => t.tier === got[0].tier).map(t => t.id); nav(got.some(t => t.tier !== got[0].tier) ? 'upick' : 'ucfg');
 };
@@ -2514,7 +2525,8 @@ function v2Page(html) {
   cards.forEach((c, i) => {
     const t = ids[i], sold = left(t) <= 0, on = chosen === t;
     const act = c.querySelector('.u3-tier__act'); if (act) act.remove();
-    c.querySelector('.u3-perks').outerHTML = '<ul class="u3-perks v2-perks">' + perks.map(k => { const has = TIERS[t].inc.includes(k);
+    const pe = c.querySelector('.u3-perks, .v2-about');
+    if (pe) pe.outerHTML = u3Para(t) || '<ul class="u3-perks v2-perks">' + perks.map(k => { const has = TIERS[t].inc.includes(k);
       return '<li class="u3-t-body-s' + (has ? ' u3-c1' : ' is-no') + '">' + wi(has ? 'checkmark-1' : 'minus-medium', 16) + '<span>' + pname(k) + (has ? '' : u3Sr(' not included')) + '</span></li>'; }).join('') + '</ul>';
     c.insertAdjacentHTML('afterbegin', '<button class="v2-radio u3-radio' + (on ? ' is-on' : '') + '" role="radio" aria-checked="' + on + '" tabindex="' + (on ? 0 : -1) + '" aria-label="' + tname(t) + (sold ? ', sold out' : ', ' + NF(Math.min(...eligFor(t).map(x => diff(x.tier, t).price))) + ' riyals extra per ticket') + '" data-act="u_v2pick" data-t="' + t + '"' + (sold ? ' disabled' : '') + '>' + (on ? wi('checkmark-1', 14) : '') + '</button>');
     if (!sold) { c.dataset.act = 'u_v2pick'; c.dataset.t = t; }   // the whole card picks it
@@ -2522,7 +2534,6 @@ function v2Page(html) {
   });
   tiers.className = 'u3 v2-car'; tiers.setAttribute('role', 'radiogroup'); tiers.setAttribute('aria-label', 'Upgrade options, swipe to compare');
   const dotHost = tmp.querySelector('.u3-pagetitle--sec'); if (cards.length > 1) (dotHost || tiers).insertAdjacentHTML(dotHost ? 'beforeend' : 'afterend', '<div class="u3 v2-dots">' + ids.map(t => '<button class="v2-dot' + (t === U.v2t ? ' on' : '') + '" aria-label="Show ' + tname(t) + '" aria-current="' + (t === U.v2t) + '" data-act="u_v2go" data-t="' + t + '"></button>').join('') + '</div>');
-  tmp.querySelectorAll('.u3-compare, #ubody > .u3-note').forEach(x => x.remove());   // no Compare link and no price footnote: the cards say it, and Review shows the fee
   v2Total(tmp);
   bodyEl.classList.add('v2-body');
   return tmp.innerHTML;
@@ -2602,7 +2613,7 @@ function pageFromSheet(name, trailHtml) {
 }
 SCREENS.usel = () => pageFromSheet('usel', '<button class="bi" data-act="u_intro_open" aria-label="How upgrades work">' + luP('help', 22) + '</button>');
 SCREENS.ssel = () => pageFromSheet('ssel', '<button class="bi" data-act="u_sintro_open" aria-label="How sending works">' + luP('help', 22) + '</button>');
-const USHEET = ['u3exit', 'u3sum', 'u3tier', 'u3cmp', 'u3sel', 'u3help', 'ucmpall', 'utdet', 'uintro', 'sintro', 'uxs', 'ucur', 'uleave', 'utinfo', 'uaq', 'usel', 'utier', 'usum', 'uxdet', 'ureprice', 'ubusy', 'uqr', 'uwb', 'ssel', 'swhy', 'scontacts', 'sstat', 'srev', 'srdone', 'upast', 'upinv'];
+const USHEET = ['u3exit', 'u3sum', 'u3tier', 'u3cmp', 'u3sel','ucmpall', 'utdet', 'uintro', 'sintro', 'uxs', 'ucur', 'uleave', 'utinfo', 'uaq', 'usel', 'utier', 'usum', 'uxdet', 'ureprice', 'ubusy', 'uqr', 'uwb', 'ssel', 'swhy', 'scontacts', 'sstat', 'srev', 'srdone', 'upast', 'upinv'];
 // select / deselect on the ticket sheet: toggle the cards in place so CSS transitions run, refresh footer and group headers now, redraw after the motion
 // sheets whose content does not run under the footer (nothing to scroll) get a footer with no background
 function sheetFootCheck() {
@@ -2988,11 +2999,10 @@ window.venueIntercept = function (a, el) {
     case 'u_v2pick': { if (v2Want(d.t) <= 0) return true; U.v2auto = false; if (Object.values(asgOf())[0] === d.t && cntTo(d.t) === v2Want(d.t)) return true; const car = document.querySelector('#screen .v2-car'); V2_FROM = car ? car.scrollLeft : null; v2Assign(d.t); U.v2t = d.t; U.u3hint = null; track('tier_upgrade_add', 'pick>' + d.t); save(); draw(); const r = document.querySelector('#screen .v2-radio[data-t="' + d.t + '"]'); if (r) r.focus({ preventScroll: true }); return true; }
     case 'u_v2go': { const car = document.querySelector('#screen .v2-car'), c = car && v2Card(car, d.t); if (c) { car.scrollTo({ left: v2Left(car, c), behavior: 'smooth' }); v2Show(d.t); save(); } return true; }
     case 'u_pk': pickOne(d.id); save(); draw(); return true;
-    case 'u_pkall': { const ts = eligNow().filter(x => x.tier === d.t).map(x => x.id), all = ts.every(x => U.sel.includes(x)), was = pickedTier(), before = JSON.stringify({ sel: U.sel, asg: U.asg }); U.sel = all ? [] : ts; U.asg = {}; if (!all && was && was !== d.t) u3Toast('Now choosing ' + tname(d.t) + ' tickets', () => { Object.assign(U, JSON.parse(before)); save(); draw(); }); save(); draw(); return true; }
+    case 'u_pkall': { const ts = eligNow().filter(x => x.tier === d.t).map(x => x.id), all = ts.every(x => U.sel.includes(x)); U.sel = all ? [] : ts; U.asg = {}; save(); draw(); return true; }
     case 'u_pknext': trimAlloc(); save(); nav('ucfg'); return true;
     case 'u_editsel': if (NEWF()) { U.pickFrom = 'ucfg'; nav('upick'); return true; } if (NEWF()) { U.selPrev = U.sel.slice(); S.sheet = 'u3sel'; draw(); return true; } U.selFrom = S.screen; nav('usel'); return true;
     case 'u_u3tog': { const i = U.sel.indexOf(d.id); if (i >= 0) U.sel.splice(i, 1); else U.sel.push(d.id); trimAlloc(); save(); draw(); return true; }
-    case 'u_u3help': S.sheet = 'u3help'; track('upgrade_intro_open'); draw(); return true;
     case 'u_u3cmp': S.sheet = 'u3cmp'; track('tier_compare_open'); draw(); return true;
     case 'u_u3edit': nav('ucfg'); return true;
     case 'u_u3over': { const to = d.t; U.u3hint = { to, txt: left(to) ? u3Seats(left(to), to) : tname(to) + ' is sold out', at: Date.now() }; draw(); const c = document.querySelector('#screen .u3-tier[data-tier="' + to + '"]'); if (c) c.scrollIntoView({ block: 'center', behavior: 'smooth' }); return true; }
@@ -3206,7 +3216,7 @@ currentFlowItem = function () {
 function uStart(fn, scr) {
   return () => {
     // Closed never carries into the next step: only the Window closed step sets it, so later steps do not open a flow while upgrades are closed
-    const keep = { lang: U.lang, phase: U.phase === 'closed' ? 'pre' : U.phase, stock: U.stock, pay: U.pay, msgM: U.msgM, cfgv: U.cfgv, confv: U.confv, introv: U.introv, sendIntro: U.sendIntro, upIntro: U.upIntro, cardSend: U.cardSend };
+    const keep = { lang: U.lang, phase: U.phase === 'closed' ? 'pre' : U.phase, stock: U.stock, pay: U.pay, msgM: U.msgM, cfgv: U.cfgv, tdet: U.tdet, confv: U.confv, introv: U.introv, sendIntro: U.sendIntro, upIntro: U.upIntro, cardSend: U.cardSend };
     U = Object.assign(fresh0(), keep); U.phase = keep.phase; U3T = null; applyBook(); fn && fn();
     S = fresh(); S.draft = blank(); S.v = vNew(); S.e = eNew(); setDays(0); S.screen = scr || 'umt'; S.sheet = null; save(); draw();
   };
@@ -3219,7 +3229,7 @@ function msgBase() { U.phase = 'pre'; if (U.msgM !== 'low') U.stock = 'ok'; }
 // Picking a Message moment shows it on the lock screen, with the state that moment needs (Seats low: low stock; Paid: a paid order).
 // The look settings stay as chosen.
 function showMoment(m) {
-  const look = { himg: U.himg, tstyle: U.tstyle, tcol: U.tcol, cfgv: U.cfgv, sendIntro: U.sendIntro, upIntro: U.upIntro, cardSend: U.cardSend };
+  const look = { himg: U.himg, tstyle: U.tstyle, tcol: U.tcol, cfgv: U.cfgv, tdet: U.tdet, sendIntro: U.sendIntro, upIntro: U.upIntro, cardSend: U.cardSend };
   uStart(() => { Object.assign(U, look, { msgM: m, phase: 'pre', stock: m === 'low' ? 'low' : 'ok', sold: {} }); if (m === 'paid') done(); }, 'ulock')();
 }
 // Entry demo steps start from the default state (before the event, normal stock), so an earlier step's discount or low stock does not leak in
@@ -3307,7 +3317,7 @@ function buildPanel() {
   const stock = '<div class="in-sw"><span class="in-k">Stock</span><select id="uStock" aria-label="Stock">' + [['ok', 'Normal'], ['low', 'Low'], ['out', 'VIP sold out'], ['none', 'No stock']].map(o => '<option value="' + o[0] + '">' + o[1] + '</option>').join('') + '</select></div>';
   // grouped by what you are testing: the event moment, the tickets, the payment, then tools
   // same two groups as the Cashless sidebar: Event setup (the scenario) and Settings (design and tools, closed by default)
-  el.innerHTML = acc('ustate', seg('cfgv', 'Upgrade page layout', [['v2', 'Horizontal'], ['v1', 'Vertical']]) + phase + stock + pay + msgSel)
+  el.innerHTML = acc('ustate', seg('cfgv', 'Upgrade page layout', [['v2', 'Horizontal'], ['v1', 'Vertical']]) + seg('tdet', 'Tier details', [['list', 'List'], ['para', 'Paragraph']]) + phase + stock + pay + msgSel)
     + acc('utools', seg('cardSend', 'Send Tap & Play card', [['optional', 'Optional'], ['included', 'Included']]) + seg('sendIntro', 'Send intro sheet', [['once', 'Once'], ['show', 'Always'], ['hide', 'Hide']]) + seg('upIntro', 'Upgrade intro sheet', [['once', 'Once'], ['show', 'Always'], ['hide', 'Hide']]));
   // how the tickets look: design-switch.js moves this block into the Design card
   const look = document.createElement('div'); look.id = 'uLook';

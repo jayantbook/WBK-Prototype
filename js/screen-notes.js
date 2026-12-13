@@ -31,7 +31,6 @@ const NOTES = {
   'sheet:uqr@upgrade': ['Your ticket', 'A ticket with its QR code and entry details. Replaced tickets show no QR.', 'Tap Order and invoice to see the order.'],
   'sheet:uwb@upgrade': ['Your wristband', 'The QR to show at the venue counter to collect your wristband.', ''],
   'sheet:sintro@upgrade': ['Send your tickets', 'How sending works: choose tickets, choose how to send, they accept.', 'Tap Select tickets to continue.'],
-  'sheet:u3help': ['How upgrades work', 'Three short points on paying, moving your group and new QR codes.', 'Tap Got it.'],
   'sheet:u3tier': ['Ticket details', 'One tier up close: stage view, benefits, extra price and terms.', 'Tap Continue, or the total to see how it adds up.'],
   'sheet:u3cmp': ['Compare tiers', 'Higher tiers side by side, with what each one includes.', ''],
   'sheet:ucmpall': ['Compare tiers', 'Your tier next to a higher one, with benefits and the extra price.', 'Change either tier from its list, then tap Close.'],
