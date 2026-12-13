@@ -523,7 +523,7 @@ const u3PageTitle = (title, tag) => '<div class="u3 u3-pagetitle"><h1 class="u3-
 // Choose your upgrade, under the tier cards (both layouts): Compare tiers as a navigation row (DS3 List item - Navigation, trailing chevron),
 // then the price note as one info line with an icon, start-aligned
 function u3CmpFoot(n) {
-  return (n > 1 ? '<div class="u3 u3-compare"><button class="u3-cmprow" data-act="u_u3cmp"><span class="u3-cmprow__text"><span class="u3-t-body-bold u3-c1">Compare tiers</span><span class="u3-t-body-s u3-c2">See what each tier includes</span></span>' + wi('chevron-right', 20) + '</button></div>' : '')
+  return (n > 1 ? '<div class="u3 u3-compare"><button class="u3-cmprow" data-act="u_cmpall"><span class="u3-cmprow__text"><span class="u3-t-body-bold u3-c1">Compare tiers</span><span class="u3-t-body-s u3-c2">See what each tier includes</span></span>' + wi('chevron-right', 20) + '</button></div>' : '')
     + '<div class="u3 u3-note u3-t-body-s u3-c2">' + wi('circle-info', 16) + '<p>Prices include VAT. Your total also includes an upgrade fee of ' + RP(U3_FEE, 11) + ' per ticket.</p></div>';
 }
 function u3InfoRow(sel) {
