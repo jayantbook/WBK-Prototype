@@ -716,22 +716,6 @@ SHEETS.u3tier = function () {
       + '<button class="u3-btn u3-btn--primary u3-btn--l u3-btn--full" data-act="u_tdgo" data-t="' + to + '">Continue</button>';
   return u3Sheet('Ticket details', '', body, foot, 'u3-sheet--tier');
 };
-SHEETS.u3cmp = function () {
-  const tg = targets().filter(to => eligFor(to).length), sel = selT(), f = sel.length ? sel.reduce((m, t) => (TIERS[t.tier].rank < TIERS[m].rank ? t.tier : m), sel[0].tier) : 'ga1';
-  const keys0 = [...new Set(tg.flatMap(to => u3GainK(f, to)))], allHave = k => tg.every(to => TIERS[to].inc.includes(k)) ? 1 : 0;
-  const keys = keys0.sort((a, b) => (allHave(b) - allHave(a)) || (U3_PERK_ORDER.indexOf(a) - U3_PERK_ORDER.indexOf(b)));   // shared perks first, then what only the higher tier has
-  const cols = tg.map(to => { const ps = eligFor(to).map(t => diff(t.tier, to)), mn = Math.min(...ps.map(p => p.price)); return { to, mn, vary: ps.some(p => p.price !== mn) }; });
-  // read down: each tier with its extra price at the top, then what both give, then what only the higher tier adds
-  const cell = (to, k) => '<span class="u3-cmp__c">' + (TIERS[to].inc.includes(k) ? '<span class="u3-cpos">' + wi('checkmark-1', 20) + '</span>' + u3Sr(tname(to) + ': included') : '<span class="u3-cmp__no" aria-hidden="true"></span>' + u3Sr(tname(to) + ': not included')) + '</span>';
-  const row = k => '<div class="u3-cmp__row"><span class="u3-t-body u3-c1">' + pname(k) + '</span>' + cols.map(c => cell(c.to, k)).join('') + '</div>';
-  const group = (title, list) => (list.length ? (title ? '<h3 class="u3-cmp__group u3-t-body-s-bold u3-c2">' + title + '</h3>' : '') + '<div class="u3-cmp__table">' + list.map(row).join('') + '</div>' : '');
-  const both = keys.filter(k => allHave(k)), more = keys.filter(k => !allHave(k)), top = cols.length ? cols[cols.length - 1].to : '';
-  const split = cols.length > 1 && both.length && more.length, onlyTop = more.every(k => cols.filter(c => TIERS[c.to].inc.includes(k)).length === 1 && TIERS[top].inc.includes(k));
-  const head = '<div class="u3-cmp__head"><span class="u3-cmp__lead"><span class="u3-t-body-s u3-c2">What you get</span><span class="u3-t-body-s u3-c2">Extra per ticket</span></span>'
-    + cols.map(c => '<span class="u3-cmp__c u3-cmp__col">' + u3Badge(c.to) + '<span class="u3-t-body-bold u3-c1">' + tname(c.to) + '</span><span class="u3-cmp__price u3-c1">' + (c.vary ? '<span class="u3-t-body-s u3-c2">From</span>' : '') + '<span class="u3-t-body-bold">' + RP(c.mn, 13) + '</span></span></span>').join('') + '</div>';
-  const body = '<div class="u3-cmp">' + head + (split ? group(cols.length === 2 ? 'In both' : 'In every tier', both) + group(onlyTop ? tname(top) + ' adds' : 'Not in every tier', more) : group('', keys)) + '</div>';
-  return u3Sheet('Compare tiers', 'For the tickets you are upgrading', body, '');
-};
 SHEETS.u3sel = function () {
   const can = U.tickets.filter(t => upgradable(t) && canUp(t) && !t.upg), cant = U.tickets.filter(t => !can.includes(t));
   const cell = t => (nsOf(t) ? 'Gate ' + nsOf(t).gate : bookId() === 'cs' || bookId() === 'mine' ? TUI[t.tier].loc.replace(' · ', ', ') : seatTxt0(t.seat));
@@ -2613,7 +2597,7 @@ function pageFromSheet(name, trailHtml) {
 }
 SCREENS.usel = () => pageFromSheet('usel', '<button class="bi" data-act="u_intro_open" aria-label="How upgrades work">' + luP('help', 22) + '</button>');
 SCREENS.ssel = () => pageFromSheet('ssel', '<button class="bi" data-act="u_sintro_open" aria-label="How sending works">' + luP('help', 22) + '</button>');
-const USHEET = ['u3exit', 'u3sum', 'u3tier', 'u3cmp', 'u3sel','ucmpall', 'utdet', 'uintro', 'sintro', 'uxs', 'ucur', 'uleave', 'utinfo', 'uaq', 'usel', 'utier', 'usum', 'uxdet', 'ureprice', 'ubusy', 'uqr', 'uwb', 'ssel', 'swhy', 'scontacts', 'sstat', 'srev', 'srdone', 'upast', 'upinv'];
+const USHEET = ['u3exit', 'u3sum', 'u3tier', 'u3sel','ucmpall', 'utdet', 'uintro', 'sintro', 'uxs', 'ucur', 'uleave', 'utinfo', 'uaq', 'usel', 'utier', 'usum', 'uxdet', 'ureprice', 'ubusy', 'uqr', 'uwb', 'ssel', 'swhy', 'scontacts', 'sstat', 'srev', 'srdone', 'upast', 'upinv'];
 // select / deselect on the ticket sheet: toggle the cards in place so CSS transitions run, refresh footer and group headers now, redraw after the motion
 // sheets whose content does not run under the footer (nothing to scroll) get a footer with no background
 function sheetFootCheck() {
@@ -3003,7 +2987,6 @@ window.venueIntercept = function (a, el) {
     case 'u_pknext': trimAlloc(); save(); nav('ucfg'); return true;
     case 'u_editsel': if (NEWF()) { U.pickFrom = 'ucfg'; nav('upick'); return true; } if (NEWF()) { U.selPrev = U.sel.slice(); S.sheet = 'u3sel'; draw(); return true; } U.selFrom = S.screen; nav('usel'); return true;
     case 'u_u3tog': { const i = U.sel.indexOf(d.id); if (i >= 0) U.sel.splice(i, 1); else U.sel.push(d.id); trimAlloc(); save(); draw(); return true; }
-    case 'u_u3cmp': S.sheet = 'u3cmp'; track('tier_compare_open'); draw(); return true;
     case 'u_u3edit': nav('ucfg'); return true;
     case 'u_u3over': { const to = d.t; U.u3hint = { to, txt: left(to) ? u3Seats(left(to), to) : tname(to) + ' is sold out', at: Date.now() }; draw(); const c = document.querySelector('#screen .u3-tier[data-tier="' + to + '"]'); if (c) c.scrollIntoView({ block: 'center', behavior: 'smooth' }); return true; }
     case 'u_privacy': u3Toast('The privacy policy opens here'); return true;

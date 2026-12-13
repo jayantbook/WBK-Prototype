@@ -415,23 +415,6 @@
 .u3-pab{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:52px;padding:0 16px;border-radius:9999px;background:var(--u3-bg-brand);color:var(--u3-content-light-fixed);font-size:17px;line-height:24px;font-weight:600;transition:transform .2s var(--u3-ease-out)}
 .u3-pab:active{transform:scale(.97)}
 .u3-soldbar{display:flex;align-items:center;justify-content:center;width:100%;height:52px;border-radius:9999px;background:var(--u3-bg-t5);color:var(--u3-content-tertiary);font-size:17px;line-height:24px;font-weight:600}
-/* compare tiers: a column per tier headed by its price, then the perks grouped (both, then what the higher tier adds) */
-.u3-cmp__head{display:flex;align-items:stretch;gap:4px;padding:0 8px 4px}
-.u3-cmp__lead,.u3-cmp__row > span:first-child{flex:1;min-width:0}
-.u3-cmp__lead{display:flex;flex-direction:column;justify-content:space-between;padding-block:30px 2px}
-.u3-cmp__c{flex:none;width:80px;display:flex;align-items:center;justify-content:center;text-align:center}
-.u3-cmp__col{flex-direction:column;gap:4px}
-.u3-cmp__price{display:flex;align-items:baseline;justify-content:center;gap:4px;white-space:nowrap}
-.u3-cmp__price .u3-price{justify-content:center}
-.u3-cmp h3.u3-cmp__group{margin:20px 0 8px;padding:0 8px}
-.u3-cmp{container-type:inline-size}
-@container (max-width:310px){.u3-cmp__c{width:68px}.u3-cmp__lead>span{font-size:12px;line-height:16px}}
-.u3-cmp__head + .u3-cmp__table{margin-top:12px}
-.u3-cmp__table{border-radius:16px;box-shadow:inset 0 0 0 .5px var(--u3-border-tertiary);overflow:hidden}
-.u3-cmp__row{display:flex;align-items:center;gap:4px;min-height:48px;padding:12px 8px;border-top:.5px solid var(--u3-border-dimmed)}
-.u3-cmp__row .u3-cpos .wi{display:block;width:20px;height:20px}
-.u3-cmp__no{width:12px;height:2px;border-radius:2px;background:color-mix(in srgb,var(--u3-content-primary) 24%,transparent)}
-.u3-cmp__row:first-child{border-top:0}
 .u3-selrow{display:flex;align-items:center;gap:16px;width:100%;padding:12px 0;text-align:start;color:var(--u3-content-primary)}
 .u3-check{flex:none;width:24px;height:24px;border-radius:4px;display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--u3-border-secondary)}
 .u3-check.is-on{background:var(--u3-bg-accent);box-shadow:none;color:var(--u3-content-light-fixed)}   /* pink (DS3 Bg-Accent) */
