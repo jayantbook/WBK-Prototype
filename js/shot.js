@@ -73,10 +73,11 @@
   function fixSrgb(doc) {
     const win = doc.defaultView, re = /color\(srgb\s+([\d.e-]+)\s+([\d.e-]+)\s+([\d.e-]+)(?:\s*\/\s*([\d.e-]+%?))?\)/g;
     const rep = v => v.replace(re, (m, r, g, b, a) => 'rgba(' + Math.round(r * 255) + ',' + Math.round(g * 255) + ',' + Math.round(b * 255) + ',' + (a === undefined ? 1 : /%$/.test(a) ? parseFloat(a) / 100 : +a) + ')');
-    const P = ['color', 'backgroundColor', 'borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor', 'outlineColor', 'textDecorationColor', 'boxShadow', 'backgroundImage', 'textShadow', 'fill', 'stroke'];
-    doc.querySelectorAll('*').forEach(e => { const cs = win.getComputedStyle(e); P.forEach(p => { const v = cs[p]; if (v && v.indexOf('color(') > -1) e.style.setProperty(p.replace(/[A-Z]/g, m => '-' + m.toLowerCase()), rep(v), 'important'); }); });
+    const P = ['color', 'backgroundColor', 'borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor', 'outlineColor', 'textDecorationColor', 'boxShadow', 'backgroundImage', 'textShadow', 'fill', 'stroke', 'webkitTextStrokeColor', 'webkitTextFillColor', 'caretColor', 'columnRuleColor', 'textEmphasisColor'];
+    const dash = p => p.replace(/[A-Z]/g, m => '-' + m.toLowerCase()).replace(/^webkit-/, '-webkit-');
+    doc.querySelectorAll('*').forEach(e => { const cs = win.getComputedStyle(e); P.forEach(p => { const v = cs[p]; if (v && v.indexOf('color(') > -1) e.style.setProperty(dash(p), rep(v), 'important'); }); });
     // pseudo-elements (e.g. the sheet's drag handle) carry color() too: override them through a rule
-    const css = []; let n = 0; const dash = p => p.replace(/[A-Z]/g, m => '-' + m.toLowerCase());
+    const css = []; let n = 0;
     doc.querySelectorAll('*').forEach(e => ['::before', '::after'].forEach(ps => { const cs = win.getComputedStyle(e, ps); if (cs.content === 'none' || cs.content === 'normal') return;
       const fix = P.filter(p => cs[p] && cs[p].indexOf('color(') > -1).map(p => dash(p) + ':' + rep(cs[p]) + '!important'); if (!fix.length) return;
       const id = e.getAttribute('data-srgb') || String(n++); e.setAttribute('data-srgb', id); css.push('[data-srgb="' + id + '"]' + ps + '{' + fix.join(';') + '}'); }));
