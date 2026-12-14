@@ -47,6 +47,20 @@ const EEV = {
 };
 // Counter-Strike 2 (Bookings flow): one match day, three seat types, no packages. e.zone = 'cs'. Names and prices match TIERS in upgrades.js.
 EEV.cs = { name: 'Counter-Strike 2 · EWC 26', get range() { return dayAt(2).join(', ') + ' · 4:00 PM'; }, venue: 'Esports World Cup Arena, Riyadh', img: 'cs2.webp', thumb: 'cs2.webp', time: '4:00 PM', about: 'The world’s best Counter-Strike 2 teams play at the Esports World Cup in Riyadh. Watch the match live in the arena and pick the ticket that suits you.' };
+// Chris Brown & Usher Tribute Night (home carousel): general sale is over, so the page offers a resale alert instead of Book. e.zone = 'tn'.
+// same day as the Tribute Night booking in Bookings: 4 days from today (BOOKS.same.off in upgrades.js; keep the two in step)
+EEV.tn = { name: 'Chris Brown & Usher Tribute Night', get range() { const d = new Date(TODAY0.getTime()); d.setDate(d.getDate() + 4); return d.toLocaleDateString('en-GB', { weekday: 'short' }) + ', ' + d.getDate() + ' ' + d.toLocaleDateString('en-GB', { month: 'short' }) + ' · 9:00 PM'; }, venue: 'The Warehouse, JAX District, Riyadh', img: 'event-2-dec.png', thumb: 'event-2-dec.png', time: '9:00 PM', soldOut: true, about: 'A night of Chris Brown and Usher’s biggest hits, played live by a tribute band with dancers. Sing along at The Warehouse in JAX District.' };
+// Tribute Night resale, buyer side (sidebar Resale: Enabled, Resell tickets sub flow): tickets other fans have listed. Buy takes a whole listing.
+// Tiers and prices follow BOOKS.same in upgrades.js (GA1 200, Premium 450, VIP 900); fans ask the same price or a bit more.
+const TNR = { tr1: { tier: 'ga1', t: 'GA1', sub: 'Standing floor', n: 2, price: 200 }, tr2: { tier: 'ga1', t: 'GA1', sub: 'Standing floor', n: 1, price: 240 }, tr3: { tier: 'prem', t: 'Premium', sub: 'Raised seating and lounge', n: 2, price: 500 }, tr4: { tier: 'vip', t: 'VIP', sub: 'Front tables, full service', n: 1, price: 950 } };
+const TNRK = Object.keys(TNR);
+const eTn = e => eZone(e) === 'tn';
+const tnResOn = () => !!(window.__uCtx && window.__uCtx().U.resale === 'on');
+const tnN = e => TNRK.reduce((n, k) => n + (e.q[k] ? TNR[k].n : 0), 0);
+const tnTot = e => TNRK.reduce((n, k) => n + (e.q[k] ? TNR[k].n * TNR[k].price : 0), 0);
+const tnRow = (k, e) => { const r = TNR[k], on = !!e.q[k];
+  return '<div class="tix"><div class="th">' + eTile(false, r.tier) + '</div><div class="ct"><div class="sub"><span class="fx ev-rt">' + r.t + '</span><div class="vd">' + r.sub + '</div><div class="vd"><i class="ev-dot"></i>' + (r.n === 1 ? '1 ticket' : r.n + ' tickets, sold together') + '</div></div>'
+    + '<div class="qp"><button class="ev-buy ' + (on ? 'on' : '') + '" data-act="eresell" data-k="' + k + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Remove ' : 'Buy ') + r.n + ' ' + r.t + (r.n === 1 ? ' ticket' : ' tickets') + ' at ' + r.price + ' riyals each">' + (on ? 'Added' : 'Buy' + EI.chev) + '</button><div class="price"><div class="n">' + ic('sar', 16) + r.price + '</div><div class="d"><span>Per ticket</span></div></div></div></div></div>'; };
 const CST = {
   ga1: { name: 'GA1', price: 500, sub: 'Standing, general admission', inc: ['entry', 'stand'] },
   prem: { name: 'Premium', price: 950, sub: 'Reserved seat, Fan Zone and lounge', inc: ['entry', 'seat', 'fan', 'lounge', 'gift'] },
@@ -67,9 +81,9 @@ const eOffer = () => OPT.pkgoffer !== 'off' && !eZone();
 const eNew = () => ({ pm: 'apple', agree: true, day: 0, q: { ga1: 0, prem: 0, vip: 0, u2: 0, u1: 0, p10: 0, p5: 0, sg: 0, en: 0, r1: 0, r2: 0 }, sumOpen: false, det: 'u2' });
 const ee = () => S.e || (S.e = eNew());
 const ePk = e => EKEYS.reduce((n, k) => n + e.q[k], 0);
-const eTix = e => csN(e) + ePk(e) + e.q.en + e.q.r1 * 1 + e.q.r2 * 2;
-const eTotal = e => CSK.reduce((n, k) => n + (e.q[k] || 0) * CST[k].price, 0) + EKEYS.reduce((n, k) => n + e.q[k] * EP[k].price, 0) + e.q.en * eEntry() + e.q.r1 * ERESELL.r1.price + e.q.r2 * ERESELL.r2.price;
-const eDay = e => (eCs(e) ? dayAt(2) : DAYS[e.day]);
+const eTix = e => csN(e) + ePk(e) + e.q.en + e.q.r1 * 1 + e.q.r2 * 2 + tnN(e);
+const eTotal = e => CSK.reduce((n, k) => n + (e.q[k] || 0) * CST[k].price, 0) + EKEYS.reduce((n, k) => n + e.q[k] * EP[k].price, 0) + e.q.en * eEntry() + e.q.r1 * ERESELL.r1.price + e.q.r2 * ERESELL.r2.price + tnTot(e);
+const eDay = e => (eCs(e) ? dayAt(2) : eTn(e) ? dayAt(4) : DAYS[e.day]);
 const eDayLbl = e => eDay(e)[0] + ', ' + eDay(e)[1];
 
 const eSvg = (d, s = 24, w = 2) => '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
@@ -102,7 +116,8 @@ const eSummary = e => {
   const sar = n => '<span class="sar">' + ic('sar', 14) + n.toLocaleString('en') + '</span>', o = eOffer();
   const rows = CSK.filter(k => e.q[k]).map(k => '<div class="vs-r"><span>' + e.q[k] + ' × ' + CST[k].name + '</span>' + sar(e.q[k] * CST[k].price) + '</div>').concat(EKEYS.filter(k => e.q[k]).map(k => '<div class="vs-r"><span>' + e.q[k] + ' × ' + EP[k].t(o) + '</span>' + sar(e.q[k] * EP[k].price) + '</div>')
     .concat(e.q.en ? ['<div class="vs-r"><span>' + e.q.en + ' × ' + eEntryName(1) + '</span>' + sar(e.q.en * eEntry()) + '</div>'] : [])
-    .concat(['r1', 'r2'].filter(k => e.q[k]).map(k => '<div class="vs-r"><span>Resale entry · ' + ERESELL[k].n + (ERESELL[k].n === 1 ? ' ticket' : ' tickets') + '</span>' + sar(ERESELL[k].price) + '</div>'))).join('');
+    .concat(['r1', 'r2'].filter(k => e.q[k]).map(k => '<div class="vs-r"><span>Resale entry · ' + ERESELL[k].n + (ERESELL[k].n === 1 ? ' ticket' : ' tickets') + '</span>' + sar(ERESELL[k].price) + '</div>'))
+    .concat(TNRK.filter(k => e.q[k]).map(k => '<div class="vs-r"><span>' + TNR[k].n + ' × ' + TNR[k].t + ' · Resale</span>' + sar(TNR[k].n * TNR[k].price) + '</div>'))).join('');
   const perks = o ? EKEYS.filter(k => e.q[k] && EP[k].gift).map(k => e.q[k] + ' × ' + EP[k].gift).join(' · ') : '';
   return '<div class="vsum' + (e.sumAnim ? ' enter' : '') + '"><div class="vs-h" role="button" tabindex="0" data-act="esum" aria-expanded="true" aria-label="Close order summary"><b>Order summary</b>' + ic('close', 20) + '</div><div class="vs-d">' + ic('cal', 16) + eDayLbl(e) + '</div>' + rows
     + (perks ? '<div class="vs-o"><span class="vs-k">Unlocked offer</span><span class="gift">' + ic('gift', 16) + perks + '</span></div>' : '')
@@ -111,6 +126,7 @@ const eSummary = e => {
 function eBasket(e) {
   const pk = ePk(e), extra = e.q.en + e.q.r1 + e.q.r2 * 2, parts = [];
   if (eCs(e)) return csN(e) + (csN(e) === 1 ? ' ticket' : ' tickets');
+  if (eTn(e)) return tnN(e) + (tnN(e) === 1 ? ' resale ticket' : ' resale tickets');
   if (pk) parts.push(pk + (pk === 1 ? ' package' : ' packages'));
   if (extra) parts.push(extra + (extra === 1 ? ' entry ticket' : ' entry tickets'));
   return parts.join(' + ');
@@ -121,7 +137,8 @@ SCREENS.etk = function () {
   const chips = ['1 ticket', 'Recommended', 'Type', 'Price'], cs = eCs(e);
   return '<div class="vq ev">' + hdr({ lead: 'back', two: 1, title: eEv(e).name, sub: eEv(e).range + ' · ' + eEv(e).venue })
     + '<div class="body pb" id="vbody">'
-    + (cs ? '<div class="vsec vsec-d">Choose your ticket</div><div class="vlist ev-solo">' + CSK.map(k => csRow(k, e)).join('') + '</div>' : (o && !cashOnly() ? '<div class="vtagwrap"><div class="vtagbox">' + ic('percent', 20) + '<span class="tick"><span class="tick-track"><span>Special prices + Free rides only in-app</span><span>Book &amp; save more with webook special prices</span><span>Package prices are ~20% cheaper than paying per ride</span><span>Special prices + Free rides only in-app</span></span></span></div></div>' : '')
+    + (eTn(e) ? '<div class="vsec vsec-d">Resale tickets</div><p class="ev-rsn">Fans are reselling these tickets. Each one is verified and added to your account after you pay.</p><div class="vlist ev-solo">' + TNRK.map(k => tnRow(k, e)).join('') + '</div>'
+      : cs ? '<div class="vsec vsec-d">Choose your ticket</div><div class="vlist ev-solo">' + CSK.map(k => csRow(k, e)).join('') + '</div>' : (o && !cashOnly() ? '<div class="vtagwrap"><div class="vtagbox">' + ic('percent', 20) + '<span class="tick"><span class="tick-track"><span>Special prices + Free rides only in-app</span><span>Book &amp; save more with webook special prices</span><span>Package prices are ~20% cheaper than paying per ride</span><span>Special prices + Free rides only in-app</span></span></span></div></div>' : '')
     + '<div class="vsec vsec-d">When are you planning to go?</div>' + daySel(e.day, 'eday', 'edaytoggle')
     + '<div class="ev-chips">' + chips.map((c, i) => '<button class="ev-chip' + (i === 0 ? ' on' : '') + '" data-act="toast" data-m="' + c + '">' + (i === 1 ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4m0 0-3 3m3-3 3 3"/></svg>' : '') + c + '</button>').join('') + '</div>'
     + (cashOnly() ? '' : '<div class="vsec">Choose your package</div>'
@@ -139,6 +156,7 @@ const EDP = {
   0: { place: 'Boulevard World', city: 'Riyadh, Saudi Arabia', tag: 'Things to do', times: [['door', 'Gates open', '6:00 PM'], ['clock', 'Last entry', '11:00 PM'], ['show', 'Closes', '12:00 AM']] },
   6: { place: 'Boulevard City', city: 'Riyadh, Saudi Arabia', tag: 'Things to do', times: [['door', 'Gates open', '4:00 PM'], ['clock', 'Last entry', '11:00 PM'], ['show', 'Closes', '12:00 AM']] },
   cs: { place: 'Esports World Cup Arena', city: 'Riyadh, Saudi Arabia', tag: 'Esports', times: [['door', 'Gates open', '2:30 PM'], ['clock', 'Last entry', '6:00 PM'], ['show', 'Showtime', '4:00 PM']] },
+  tn: { place: 'The Warehouse', city: 'JAX District, Riyadh', tag: 'Concerts', times: [['door', 'Gates open', '8:00 PM'], ['show', 'Showtime', '9:00 PM'], ['clock', 'Ends', '12:00 AM']] },
 };
 const EDI = {
   door: eSvg('<path d="M5 4h14v16H5zM14 4v16"/>'), clock: eSvg('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M4 4 2 6M20 4l2 2"/>'), show: eSvg('<path d="M3 6h18v12H3zM3 10h3v4H3M21 10h-3v4h3M12 6v12"/>'),
@@ -146,25 +164,35 @@ const EDI = {
   park: '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M9 17V7h4a3.200 3.200 0 0 1 0 6.400H9" fill="none" style="stroke:var(--bg-secondary)" stroke-width="2.500"/></svg>',
 };
 SCREENS.eedp = function () {
-  const e = ee(), cs = eCs(), d = EDP[eZone()], o = eOffer();
+  const e = ee(), cs = eCs(), d = EDP[eZone()], o = eOffer(), over = !!eEv().soldOut;
   const row = (t, sub) => '<div class="ev-know"><div><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div></div>';
   const perk = (icon, t, sub, msg) => '<' + (msg ? 'button' : 'div') + ' class="ev-perk"' + (msg ? ' data-act="' + msg + '"' : '') + '>' + icon + '<span class="tx"><b>' + t + '</b><small>' + sub + '</small></span>' + (msg ? EI.chev : '') + '</' + (msg ? 'button' : 'div') + '>';
   const place = (icon, t, sub, msg) => '<button class="ev-place" data-act="toast" data-m="' + msg + '"><span class="ic">' + icon + '</span><span class="tx"><b>' + t + '</b><small>' + sub + '</small></span>' + EI.chev + '</button>';
   const tk = (tile, t, sub, price) => '<button class="ev-tk" data-act="ebook">' + tile + '<span class="tx"><b>' + t + '</b><small>' + sub + '</small></span><span class="sar">' + ic('sar', 14) + price.toLocaleString('en') + '</span></button>';
-  const tickets = cs ? CSK.map(k => tk(window.uTierTile ? uTierTile(k) : ordIc(false), CST[k].name, CST[k].sub, CST[k].price))
+  // general sale over: the ticket types stay listed, marked sold out and not tappable
+  const gone = (tier, t, sub) => '<div class="ev-tk is-out">' + eTile(false, tier) + '<span class="tx"><b>' + t + '</b><small>' + sub + '</small></span><span class="ev-out">Sold out</span></div>';
+  // resale open: each tier shows its lowest resale price and how many fans' tickets are left
+  const rs = over && eTn() && tnResOn();
+  const tnTier = (tier, t) => { const ks = TNRK.filter(k => TNR[k].tier === tier), n = ks.reduce((a, k) => a + TNR[k].n, 0); return tk(eTile(false, tier), t, 'Resale · ' + n + (n === 1 ? ' ticket left' : ' tickets left'), Math.min(...ks.map(k => TNR[k].price))); };
+  const tickets = rs ? ['<p class="ev-p ev-rsnote">General sale is sold out. These tickets are listed by other fans.</p>', tnTier('ga1', 'GA1'), tnTier('prem', 'Premium'), tnTier('vip', 'VIP')] : over ? [gone('ga1', 'General admission', 'Standing'), gone('vip', 'VIP', 'Reserved table near the stage')] : cs ? CSK.map(k => tk(window.uTierTile ? uTierTile(k) : ordIc(false), CST[k].name, CST[k].sub, CST[k].price))
     : [tk(eTile(false), eEntryName(), 'Check-in only', eEntry())].concat(EKEYS.filter(k => eZone() || k !== 'sg').filter(() => !cashOnly()).map(k => tk(eTile(true), EP[k].t(o), '1 entry ticket · ' + EP[k].sub, EP[k].price)));
   return '<div class="ev-edp"><div class="ev-bar"><button class="ev-rb" data-act="eback" aria-label="Back">' + EI.back + '</button><span class="sp"></span><button class="ev-rb" data-act="toast" data-m="Saved to favourites" aria-label="Save">' + EI.heart + '</button><button class="ev-rb" data-act="toast" data-m="Share" aria-label="Share">' + EI.share + '</button></div>'
     + '<div class="body" style="padding:0 0 110px"><div class="ev-top"><img class="ev-amb" src="assets/' + eEv().img + '" alt="" aria-hidden="true"><div class="ev-media"><img src="assets/' + eEv().img + '" alt="' + eEv().name + '" draggable="false"><span class="ev-play">' + EI.play + '</span></div></div>'
     + '<div class="ev-pad"><div class="ev-tags"><span class="c">Event</span><span class="s">' + d.tag + '</span></div><h1 class="ev-h1">' + eEv().name + '</h1><p class="ev-sub">' + (cs ? eDayLbl(e) : eEv().range) + '</p>'
-    + '<div class="ev-perks">' + perk('<span class="crown otag"><img src="assets/offers-tag.webp" alt="" width="56" height="56" draggable="false"></span>', 'Save with eligible cards', 'See which cards qualify', 'ecards')
-    + perk('<span class="crown"><img src="assets/wbk-plus.png" alt="" width="56" height="56" draggable="false"></span>', 'Available on WBK+', 'Skip queues, early access and more') + '</div>'
+    + (over ? '' : '<div class="ev-perks">' + perk('<span class="crown otag"><img src="assets/offers-tag.webp" alt="" width="56" height="56" draggable="false"></span>', 'Save with eligible cards', 'See which cards qualify', 'ecards')
+    + perk('<span class="crown"><img src="assets/wbk-plus.png" alt="" width="56" height="56" draggable="false"></span>', 'Available on WBK+', 'Skip queues, early access and more') + '</div>')
     + '<h3 class="ev-h3">The venue</h3>' + place(EDI.pin, d.place, d.city, 'Map opens here') + place(EDI.park, 'Free Parking', 'Based on capacity', 'Parking details open here')
     + '<h3 class="ev-h3">The essentials</h3><div class="ev-esrow">' + d.times.map(t => '<div class="ev-ess"><span>' + EDI[t[0]] + '</span><b>' + t[1] + '</b><small>' + t[2] + '</small></div>').join('') + '</div>'
     + '<h3 class="ev-h3">Tickets</h3>' + tickets.join('')
     + '<h3 class="ev-h3">About the event</h3><p class="ev-p">' + eEv().about + '</p>'
     + '<h3 class="ev-h3">Things you need to know</h3>' + (eZone() ? '' : row('Age Restriction 18+ Years', 'Identification will be required at the gate.')) + row('Photography allowed conditionally', 'No professional cameras and video recorders') + row('Bringing food &amp; drinks not allowed', '') + row('Animals not allowed', '')
     + '</div></div>'
-    + '<div class="ev-book"><div class="ev-from"><small>From</small><b>' + ic('sar', 20) + (cs ? CST.ga1.price : eZone() ? 15 : 30) + '</b></div><button class="ev-bookbtn" data-act="ebook">Book</button></div></div>';
+    + (rs ? '<div class="ev-book"><div class="ev-from ev-from2"><small>Resale from</small><b>' + ic('sar', 20) + Math.min(...TNRK.map(k => TNR[k].price)) + '</b></div><button class="ev-bookbtn" data-act="ebook">Buy resale</button></div></div>'
+      : over
+      // general sale over: say so, and offer an alert for resale tickets (tap again to turn it off)
+      ? '<div class="ev-book ev-book--over"><div class="ev-over"><b>Sold out</b><small>' + (e.notify ? 'Your resale alert is on' : 'Get an alert if resale opens') + '</small></div>'
+        + '<button class="ev-bookbtn ev-notify' + (e.notify ? ' is-on' : '') + '" data-act="enotify" aria-pressed="' + !!e.notify + '">' + (e.notify ? ic('checkSm', 16) + 'Alert on' : '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.27 21a2 2 0 0 0 3.46 0"/><path d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"/></svg>Notify me') + '</button></div></div>'
+      : '<div class="ev-book"><div class="ev-from"><small>From</small><b>' + ic('sar', 20) + (cs ? CST.ga1.price : eZone() ? 15 : 30) + '</b></div><button class="ev-bookbtn" data-act="ebook">Book</button></div></div>');
 };
 // "Save with eligible cards": the bank and card offers (sample offers and terms, from the user's design)
 const ECARDS = [['ANB', 'offer-anb.png', '25% OFF, up to', 300], ['Mastercard', 'offer-mastercard.png', '15% OFF, up to', 75]];
@@ -230,6 +258,7 @@ const eLines = e => {
   CSK.filter(k => e.q[k]).forEach(k => L.push({ k, n: e.q[k], t: CST[k].name, sub: CST[k].sub, price: e.q[k] * CST[k].price, tier: k }));
   EKEYS.filter(k => e.q[k]).forEach(k => L.push({ k, n: e.q[k], t: EP[k].t(o), sub: '1 entry ticket · ' + EP[k].sub, gift: o ? EP[k].gift : '', price: e.q[k] * EP[k].price, pk: 1 }));
   if (e.q.en) L.push({ k: 'en', n: e.q.en, t: eEntryName(1), sub: 'Check-in only · Rides not included', price: e.q.en * eEntry() });
+  TNRK.filter(k => e.q[k]).forEach(k => L.push({ k, n: TNR[k].n, t: TNR[k].t + ' · Resale', sub: 'Sold by a fan · ' + TNR[k].sub, price: TNR[k].n * TNR[k].price, tier: TNR[k].tier }));
   ['r1', 'r2'].filter(k => e.q[k]).forEach(k => L.push({ k, n: 1, t: 'Resale entry · ' + ERESELL[k].n + (ERESELL[k].n === 1 ? ' ticket' : ' tickets'), sub: 'Check-in only · Rides not included', price: ERESELL[k].price }));
   return L;
 };
@@ -237,7 +266,7 @@ const eBand = e => EKEYS.filter(k => EP[k].kind === 'band' && e.q[k]);
 const eCard = e => EKEYS.filter(k => EP[k].kind === 'card' && e.q[k]);
 const eSave = e => eOffer() ? EKEYS.reduce((n, k) => n + e.q[k] * (EP[k].worth - EP[k].price), 0) : 0;
 const eOrderHd = (e, label, cls) => '<div class="order ' + cls + '"><div class="tile"><img src="assets/' + eEv(e).img + '" alt="" draggable="false" style="display:block;width:100%;height:100%;border-radius:12px;object-fit:cover"></div><div class="meta"><div class="t12 sec">' + label + '</div><div class="h22">' + eEv(e).name + '</div><div class="t12 sec">' + eDayLbl(e) + ' · ' + eEv(e).time + '</div><div class="t12 sec">' + eEv(e).venue + '</div></div></div>';
-const eLabel = e => (eCs(e) ? 'Match tickets' : 'Entry tickets');
+const eLabel = e => (eCs(e) ? 'Match tickets' : eTn(e) ? 'Resale tickets' : 'Entry tickets');
 const eReceipt = e => '<div class="receipt" style="margin-top:12px"><div class="in"><div class="rsec"><div class="h22">Invoice Summary</div><div class="t15 sec" style="margin-top:4px">Invoice Date: ' + String(TODAY0.getDate()).padStart(2, '0') + '/' + String(TODAY0.getMonth() + 1).padStart(2, '0') + '/' + TODAY0.getFullYear() + '</div>'
   + '<div style="margin-top:16px">' + eLines(e).map(l => '<div class="rrow"><span>' + (l.n > 1 ? l.n + ' × ' : '') + l.t + '</span>' + sarn(l.price.toLocaleString('en'), 12) + '</div>').join('') + '</div>'
   + '<div class="hr"></div><div class="rrow" style="font-size:17px;line-height:24px"><span>Total</span>' + sarn(eTotal(e).toLocaleString('en'), 12) + '</div></div>'
@@ -256,7 +285,7 @@ SCREENS.etpay = function () {
     + '<button class="vpm-b ' + (e.pm === 'card' ? 'on' : '') + '" role="radio" aria-checked="' + (e.pm === 'card') + '" data-act="epm" data-k="card"><span class="vpm-ic">' + ic('card24', 24) + '</span><span class="vpm-l">Debit or credit card</span><span class="vpm-r">' + (e.pm === 'card' ? ic('check', 14) : '') + '</span></button></div>'
     + '<div class="vpm-sec">' + ic('check', 14) + 'Safe 100% secured payment</div><div class="paylogos">' + PAYLOGOS.map(x => '<span class="pl">' + x + '</span>').join('') + '</div></div>'
     + zig() + '<div class="h22" style="padding:12px 24px 0">Important to know</div>'
-    + '<button style="display:flex;gap:12px;padding:16px 24px;width:100%" data-act="eagree"><span class="chk" style="' + (e.agree ? '' : 'background:var(--bg-transparent-5);border:1px solid var(--border-secondary)') + '">' + (e.agree ? ic('check', 16) : '') + '</span><span><span style="display:block;font-size:17px;line-height:24px">Terms and Conditions</span><span class="t13 sec" style="display:block;margin-top:2px">By checking this box, I confirm that I agree to the <u class="vlink">Terms and Conditions</u>, including that ' + (eCs(e) ? 'tickets are valid only for this event and date' : pkgAt(eZone(e)) || eZone(e) ? 'entry tickets and ride packages are valid only on the selected day and are non-transferable' : 'entry tickets are valid only on the selected day, and each Play Pass is valid for 24 hours from its first scan, and are non-transferable') + '.</span></span></button></div>'
+    + '<button style="display:flex;gap:12px;padding:16px 24px;width:100%" data-act="eagree"><span class="chk" style="' + (e.agree ? '' : 'background:var(--bg-transparent-5);border:1px solid var(--border-secondary)') + '">' + (e.agree ? ic('check', 16) : '') + '</span><span><span style="display:block;font-size:17px;line-height:24px">Terms and Conditions</span><span class="t13 sec" style="display:block;margin-top:2px">By checking this box, I confirm that I agree to the <u class="vlink">Terms and Conditions</u>, including that ' + (eTn(e) ? 'resale tickets are valid only for this event and date, and become yours once webook moves them to your account' : eCs(e) ? 'tickets are valid only for this event and date' : pkgAt(eZone(e)) || eZone(e) ? 'entry tickets and ride packages are valid only on the selected day and are non-transferable' : 'entry tickets are valid only on the selected day, and each Play Pass is valid for 24 hours from its first scan, and are non-transferable') + '.</span></span></button></div>'
     + '<div class="dock solid"><button class="apbtn" data-act="epayNow" ' + (!e.agree ? 'disabled style="opacity:.4"' : '') + '>' + (e.pm === 'apple' ? '<span class="apin"><span class="apw">Pay with</span><img class="apimg" src="assets/apple-pay-black.png" alt="Apple Pay" width="55" height="22" draggable="false"></span>' : 'Pay ' + sarn(tot.toLocaleString('en'), 16)) + '</button></div>';
 };
 
@@ -277,7 +306,7 @@ SCREENS.etdone = function () {
   const title = band || card ? 'Payment successful' : 'Your tickets are ready';
   const text = band ? 'Your order is paid for. Your entry ' + (tix === 1 ? 'ticket is' : 'tickets are') + ' ready. Pick up your wristband at the venue.'
     : card ? 'Your order is paid for. Your entry ' + (tix === 1 ? 'ticket and digital card are' : 'tickets and digital card are') + ' ready. Show the card QR at the ride entrance.'
-    : eCs(e) ? 'Show your ticket QR at the gate to check in.'
+    : eCs(e) || eTn(e) ? 'Show your ticket QR at the gate to check in.'
     : 'Show your ticket QR at the gate to check in. Rides and other paid activities are not included.';
   const pill = l => l.pk ? (EP[l.k].kind === 'card' ? ePill('Card issued') : ePill('Collect at venue')) : ePill('Ticket ready');
   const cta = dockBtn('View tickets', 'etickets');
@@ -305,7 +334,7 @@ function ePay() {
   }, 1600);
 }
 function eApply(e) {
-  if (eCs(e)) { e.newCards = []; return; }   // seat tickets only: nothing to load on a card or collect
+  if (eCs(e) || eTn(e)) { e.newCards = []; return; }   // seat tickets only: nothing to load on a card or collect
   const band = eBand(e), card = eCard(e);
   // every card package issues its own card (1 package = 1 ticket + 1 card); their numbers are kept on the order for the Bookings tab
   e.newCards = [];
@@ -323,7 +352,7 @@ function eApply(e) {
 const eHome = () => S.efrom === 'discover' || S.efrom === 'uhome' ? S.efrom : 'ehome';
 const _vi = window.venueIntercept;
 window.venueIntercept = function (a, el) {
-  if (a === 'eedp' && !ESCREENS.includes(S.screen)) { S.efrom = S.screen === 'uhome' ? 'uhome' : 'discover'; const z = el && el.dataset.z === 'cs' ? 'cs' : +(el && el.dataset.z) || 0; if (!S.e || eZone(S.e) !== z) { S.e = eNew(); S.e.zone = z; } S.screen = 'eedp'; S.sheet = null; draw(); return true; }
+  if (a === 'eedp' && !ESCREENS.includes(S.screen)) { S.efrom = S.screen === 'uhome' ? 'uhome' : 'discover'; const dz = el && el.dataset.z, z = dz === 'cs' || dz === 'tn' ? dz : +dz || 0; if (!S.e || eZone(S.e) !== z) { S.e = eNew(); S.e.zone = z; } S.screen = 'eedp'; S.sheet = null; draw(); return true; }
   if (a === 'eedp') S.efrom = S.screen === 'ehome' ? 'ehome' : S.efrom;
   if (a === 'vcalpick' && S.calFor === 'e') {
     const [y, m, d] = el.dataset.d.split('-').map(Number), off = Math.round((new Date(y, m - 1, d) - TODAY0) / 864e5);
@@ -334,6 +363,7 @@ window.venueIntercept = function (a, el) {
   switch (a) {
     case 'eedp': if (S.screen === 'ehome' && eZone(e)) S.e = eNew(); S.screen = 'eedp'; draw(); return true;
     case 'ecards': S.sheet = 'ecards'; draw(); return true;
+    case 'enotify': e.notify = !e.notify; draw(); toast(e.notify ? 'Resale alert is on' : 'Resale alert is off', e.notify ? 'We’ll tell you if resale tickets appear.' : ''); return true;
     case 'ebook': S.screen = 'etk'; draw(); return true;
     case 'eback': S.screen = eHome(); draw(); return true;
     case 'back': case 'close':

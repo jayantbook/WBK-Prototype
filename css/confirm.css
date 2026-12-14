@@ -85,6 +85,7 @@
 .cfm-rec small:first-of-type{margin-top:8px}
 .cfm-rec b{font-size:15px;line-height:20px;font-weight:700;color:var(--content-primary)}
 .cfm-rec em{margin-top:2px;font-style:normal;font-size:13px;line-height:20px;font-weight:600;color:var(--content-primary)}
+.cfm-rec em.cfm-out{color:var(--content-secondary)}   /* sold out: no price, quieter than a price */
 .cfm-follow{margin-top:40px;text-align:center}
 .cfm-follow h2{margin:0;opacity:1;transform:none}
 .cfm-follow p{margin:4px 0 16px;font-size:13px;line-height:20px;color:var(--content-secondary)}

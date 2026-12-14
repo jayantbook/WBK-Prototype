@@ -12,7 +12,7 @@
   flow.after(pick);
   const look = document.getElementById('uLook'); if (look) pick.appendChild(look);   // ticket header, style and colours sit in the Design card
   // Bookings sub-flows, in the same card as Flow
-  const SUBS = [['upgrade', 'Ticket Upgrades'], ['send', 'Send tickets'], ['sendtp', 'Send tickets with Tap & Play card']], SKEY = 'wbk.bk.sub';
+  const SUBS = [['upgrade', 'Ticket Upgrades'], ['send', 'Send tickets'], ['sendtp', 'Send tickets with Tap & Play card'], ['resell', 'Resell tickets']], SKEY = 'wbk.bk.sub';
   const subBox = document.createElement('div'); subBox.className = 'sub-pick';
   subBox.innerHTML = '<span class="in-k">Sub flow</span><select id="subSel" aria-label="Sub flow">' + SUBS.map(([v, l]) => '<option value="' + v + '">' + l.replace('&', '&amp;') + '</option>').join('') + '</select>';
   flow.appendChild(subBox);
@@ -56,8 +56,8 @@
   const showSub = () => { fillSubs(); subBox.hidden = !isBk() && !isWl(); };
   // take the revamped phone to the start of the chosen sub-flow
   const goRevamped = () => { if (design === 'revamped' && isBk() && window.uSubflow) window.uSubflow(sub); };
-  // Cashless has no existing version: it is always revamped and the Design switch is hidden
-  const revampedOnly = () => !!flowSel && flowSel.value === 'cashless';
+  // Cashless and Resell tickets have no existing version: they are always revamped and the Design switch is hidden
+  const revampedOnly = () => !!flowSel && (flowSel.value === 'cashless' || (isBk() && sub === 'resell'));
   let wanted = 'revamped';
   function apply(v) {
     introAfter = null;

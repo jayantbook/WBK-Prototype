@@ -60,14 +60,14 @@
 
   const RECS = [
     ['event-4.png', '6 Jul - 23 Aug', 'EWC Weekly All Access', 'Riyadh', 250],
-    ['event-2.png', '5 Nov', 'Chris Brown & Usher Tribute Night', 'The Warehouse, Riyadh', 150],
+    ['event-2-dec.png', '18 Dec', 'Chris Brown & Usher Tribute Night', 'The Warehouse, Riyadh', null, 'tn'],   // null price = sold out (matches its event page)
     ['ev-event.png', '15 Nov - 15 Dec', 'Boulevard World', 'Riyadh', 30, 0],
     ['event-wonder.webp', '1 Oct - 15 Mar', 'Wonder Garden', 'Boulevard City, Riyadh', 55, 6],
     ['cs2.webp', 'EWC 26', 'Counter-Strike 2', 'Esports World Cup Arena, Riyadh', 500, 'cs'],
   ];
   const rec = (r, i) => '<div class="cfm-rec" style="--i:' + i + '"><div class="cfm-rimg"><button data-act="' + (r[5] === undefined ? 'tabtoast" data-m="' + r[2].replace('&', '&amp;') : 'cfmrec" data-z="' + r[5]) + '" aria-label="Open ' + r[2] + '"><img src="assets/' + r[0] + '" alt="" draggable="false"></button>'
     + '<button class="cfm-heart' + (fav.has(i) ? ' on' : '') + '" data-fav="' + i + '" aria-pressed="' + fav.has(i) + '" aria-label="Save ' + r[2] + '">' + I.heart + '</button></div>'
-    + '<small>' + r[1] + '</small><b>' + r[2] + '</b><small>' + r[3] + '</small><em>From ' + sarn(r[4], 10) + '</em></div>';
+    + '<small>' + r[1] + '</small><b>' + r[2] + '</b><small>' + r[3] + '</small>' + (r[4] === null ? (window.__uCtx && window.__uCtx().U.resale === 'on' ? '<em>Resale from ' + sarn(200, 10) + '</em>' : '<em class="cfm-out">Sold out</em>') : '<em>From ' + sarn(r[4], 10) + '</em>') + '</div>';
 
   const action = (icon, label, act) => '<button class="cfm-act" ' + act + '><i>' + icon + '</i><span>' + label + '</span></button>';
 
@@ -113,7 +113,7 @@
   window.venueIntercept = function (a, el) {
     if (a === 'cfmorder') { S.sheet = a; draw(); return true; }
     // a suggested event opens its own page with a fresh basket
-    if (a === 'cfmrec') { S.e = eNew(); S.e.zone = el.dataset.z === 'cs' ? 'cs' : +el.dataset.z; S.screen = 'eedp'; S.sheet = null; draw(); return true; }
+    if (a === 'cfmrec') { S.e = eNew(); S.e.zone = el.dataset.z === 'cs' || el.dataset.z === 'tn' ? el.dataset.z : +el.dataset.z; S.screen = 'eedp'; S.sheet = null; draw(); return true; }
     if (a === 'cfmopen') { S.sheet = null; draw(); return window.venueIntercept('etickets', el); }
     return prev ? prev(a, el) : false;
   };
