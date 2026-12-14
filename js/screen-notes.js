@@ -27,6 +27,8 @@ const NOTES = {
   'uorig': ['Original order', 'Your original booking order. As a confirmation it can offer an upgrade.', 'Tap View my tickets.'],
   'ulock': ['Lock screen', 'Lock screen alerts from webook, Mail and WhatsApp for one message.', 'Tap the webook, Mail or WhatsApp alert to open it.'],
   'umail': ['Email message', 'The email for the message picked under Message moment in Config.', 'Tap the main button to open that step, or Inbox to go back.'],
+  'rslock': ['Resale lock screen', 'The push and email alerts for the resale message picked under Messages in Config. Notify me confirmations are email only.', 'Tap the webook alert to open the app, or Mail to read the email.'],
+  'rsmail': ['Resale email', 'The email for the resale message picked in Config. Tapping Notify me also sends one, shown as a Mail banner in the app.', 'Tap the main button to open that place in the app, or Inbox to go back.'],
   'uwa': ['WhatsApp message', 'The WhatsApp version of the message picked in Config.', 'Tap a button under the message, or the back arrow.'],
   'sheet:uqr@upgrade': ['Your ticket', 'A ticket with its QR code and entry details. Replaced tickets show no QR.', 'Tap Order and invoice to see the order.'],
   'sheet:uwb@upgrade': ['Your wristband', 'The QR to show at the venue counter to collect your wristband.', ''],
@@ -41,6 +43,26 @@ const NOTES = {
   'sheet:ureprice': ['Total changed', 'Price or seats changed at checkout. Check this before you pay.', 'Tap Confirm and pay, or Edit to change your choice.'],
   'sheet:ubusy': ['High demand', 'Payment could not run due to high demand. You have not been charged.', 'Tap Try again.'],
   'sheet:u3exit': ['Leave upgrade', 'Asks you to confirm before leaving and clearing your choices.', 'Tap Leave to exit. Keep going or Continue to pay keeps you here.'],
+  // Resell tickets: the Tribute Night booking, where the organiser hasn't opened resale yet
+  'discover@resell': ['WBK Home', 'Home page. The big Tribute Night poster opens its sold-out event page.', 'Tap the Tribute Night poster to see the buyer side, or Bookings in the bottom bar.'],
+  'uhome@resell': ['WBK Home', 'Home page. The Tribute Night poster in the carousel opens its sold-out event page.', 'Tap Bookings in the bottom bar.'],
+  'ubook@resell': ['Bookings', 'Your Tribute Night booking with 3 GA tickets.', 'Tap the booking to open its tickets.'],
+  'umt@resell': ['My tickets', 'Your Tribute Night tickets, with Resell tickets and Send tickets at the bottom. Listed tickets show a Listed tag.', 'Tap Resell tickets. Switch Resale in Config to see it closed or open.'],
+  'umt:addons@resell': ['Add-ons tab', 'Extras for this booking; empty when none were bought.', 'Tap Tickets to go back.'],
+  'sheet:uresell': ['Resale isn’t open yet', 'The organiser hasn’t opened resale for this event, so you can ask for an alert instead. Gifts, resale and refunds aren’t mentioned: nothing can be resold yet.', 'Tap Notify me. The sheet stays open and shows the alert is on.'],
+  'sheet:uresell:blocked': ['Can’t be resold', 'Resale is open, but this ticket is blocked. One fixed list of reasons, since the app doesn’t get the exact one. Sample tickets show a Gift and a Resale tag.', 'Tap Back. Set This ticket to Can be resold in Config to list instead.'],
+  'eedp@resell': ['Sold-out event page', 'The buyer side: tickets are sold out and resale hasn’t opened.', 'Tap Notify me in the footer, then tap Alert on to turn it off.'],
+  'eedp:open@resell': ['Event page, resale open', 'The buyer side: general sale is sold out, and fans’ resale tickets are on sale from each tier’s lowest price.', 'Tap Buy resale, or a ticket type.'],
+  'etk@resell': ['Resale tickets', 'Listings from other fans. Buy takes a whole listing at its price per ticket.', 'Tap Buy on a listing, then Next.'],
+  'etpay@resell': ['Confirm and pay', 'The resale tickets you picked, the total and how you pay.', 'Pick a payment method, then pay.'],
+  'etdone@resell': ['Tickets ready', 'Payment went through. The resale tickets are in your Tribute Night booking.', 'Tap View tickets to see them with a Resale tag.'],
+  'rsel': ['Choose tickets to resell', 'Pick the tickets to list. Tickets already listed or checked in aren’t shown.', 'Select tickets, then Continue.'],
+  'rprice': ['Set your price', 'Pick a price per ticket, from what you paid up to 50% more.', 'Choose a price, then Continue.'],
+  'rrev': ['Review your listing', 'The tickets, their prices and what you get when they sell.', 'Drag Slide to List to the end.'],
+  'rproc': ['Listing your tickets', 'The listing is being created; the next screen opens by itself.', 'Wait, or tap Cancel to go back.'],
+  'rdone': ['Listed for sale', 'Your tickets are on sale. The steps show Listed, then Sold, then Paid out.', 'Tap Back to booking to see the Listed tag.'],
+  'sheet:rmanage': ['Listed for sale', 'Shows the listing price, with the option to take the tickets off sale.', 'Tap Remove listing or Keep listing.'],
+  'sheet:sintro@resell': ['Send your tickets', 'How sending works: choose tickets, choose how to send, they accept.', 'Tap Select tickets to continue.'],
   'discover@send': ['WBK Home', 'Home page with stories, search and banners; there is no booking card here.', 'Tap Bookings in the bottom bar.'],
   'discover@sendtp': ['WBK Home', 'Home page with stories, search and banners; there is no booking card here.', 'Tap Bookings in the bottom bar.'],
   'uhome@send': ['WBK Home', 'Home page with no booking card; only the way to Bookings is active here.', 'Tap Bookings in the bottom bar.'],
@@ -162,6 +184,7 @@ function noteKey() {
   const sub = inv ? (tpInfo(inv) ? 'sendtp' : 'send') : document.body.dataset.sub || 'upgrade';
   const first = list => list.find(k => NOTES[k]) || null;
   const both = base => [base + '@' + sub, base];
+  if (sh === 'uresell' && U.resale === 'on') return 'sheet:uresell:blocked';   // resale open, this ticket can't be resold
   if (sh) {
     const from = sh === 'uqr' && x.qrFrom ? ['sheet:uqr:received'] : [];
     return first(from.concat(both('sheet:' + sh)));
@@ -178,6 +201,7 @@ function noteKey() {
       : U.phase === 'closed' ? 'closed' : U.mtTab === 'addons' ? 'addons' : U.orders.length ? 'upgraded' : x.hidden ? 'collapsed' : x.ci ? 'ci' : '';
     return first(v ? both('umt:' + v).concat('umt:' + v + '@upgrade') : both('umt'));
   }
+  if (sc === 'eedp' && U.resale === 'on') return first(both('eedp:open'));   // Resell tickets sub flow: resale open on the event page
   if (sc === 'udone' && U.last && U.last.refunded) return first(both('udone:refund'));
   if ((sc === 'ucfg' || sc === 'urev') && x.addOnly) return sc + ':addons';
   return first(both(sc));

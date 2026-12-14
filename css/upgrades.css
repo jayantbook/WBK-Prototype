@@ -1,6 +1,10 @@
 /* WBK Ticket Upgrades: styles for upgrades.js. Namespaced .u-*; uses the existing tokens. Logical properties so RTL mirrors. */
 :root{--u-gold:var(--bg-brand-6);--u-gold2:var(--bg-brand-6);--u-gold-bg:linear-gradient(135deg,var(--bg-brand-6) 0%,var(--bg-brand-6) 55%,var(--bg-brand-6) 100%);--u-pink:var(--bg-accent)}
 .u-app .u-body{padding-bottom:40px}
+/* Resale messages: a Mail banner that slides down over the app when an email arrives (js/upgrades.js rsMailBanner) */
+#phone .rs-ban{position:absolute;top:54px;inset-inline:8px;z-index:60;margin:0;padding:0;display:block;transform:translateY(-140%);opacity:0;transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .2s}
+#phone .rs-ban.in{transform:none;opacity:1}
+#phone .rs-ban .u3-nt{width:100%;background:var(--bg-tertiary);color:var(--content-primary);box-shadow:var(--shadow-l, 0 8px 24px var(--bg-transparent-10))}
 .u-app, .u-app *{letter-spacing:normal}
 .u-app[dir=rtl]{font-family:"Figtree","Segoe UI",Tahoma,system-ui,sans-serif}
 .u-app[dir=rtl] .hdr .bi svg{transform:scaleX(-1)}
@@ -365,6 +369,8 @@ body[data-flow="cashless"] #jump>[data-flow="upgrade"],body[data-flow="upgrade"]
 .u-send{gap:var(--sp-2)}
 #screen .dock.u-sendbar .btn.u-send{background:var(--bg-secondary);font-weight:600;letter-spacing:0}   /* one label weight, as on the other docks */
 #screen #ubody.u-footpad{padding-bottom:112px}
+#screen .dock.u-sendbar--two{display:flex;gap:var(--sp-3)}   /* Resell + Send side by side (Tribute Night) */
+#screen .dock.u-sendbar--two .btn.u-send{flex:1;min-width:0;padding:0 var(--sp-3);white-space:nowrap}
 /* ===== Upgrade banner redesign: dark card, EWC gold accents, DS3 buttons ===== */
 .u-ban,.u-ban.added{background:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,var(--content-warning) 28%,transparent) 0%,color-mix(in srgb,var(--content-warning) 6%,transparent) 38%,transparent 62%),linear-gradient(160deg,var(--bg-primary) 0%,var(--bg-primary) 55%,var(--bg-primary) 100%);color:var(--content-primary);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--content-warning) 38%,transparent);border-radius:var(--r-xl)}
 .u-ban::before{content:"";position:absolute;top:14px;inset-inline-end:14px;width:44px;height:44px;border-radius:var(--r-m);background:var(--u-gold-bg) center/cover;box-shadow:0 6px 18px color-mix(in srgb,var(--content-warning) 25%,transparent)}
@@ -3862,6 +3868,8 @@ body[data-pdesign="existing"] #screen.u-tdark .u-hz.u-hz2 .ub-ev .ub-cut i{backg
 /* sidebar: show a setup only where it changes something */
 #uPanel .in-sw[hidden]{display:none!important}
 body[data-design="existing"]:not([data-sub="upgrade"]) #uPanel{display:none!important}   /* upgrade scenario controls: the Existing Ticket Upgrades flow follows them, the send flows do not */
+body[data-flow="upgrade"][data-sub="resell"] #uPanel [data-sec]:not([data-sec="uresale"]){display:none!important}   /* Resell tickets: phase, stock and pay result don't apply; only the Resale switch shows */
+body:not([data-sub="resell"]) #uPanel [data-sec="uresale"]{display:none!important}
 /* Send tickets: Phase, Stock and Upgrade flow change its tickets page (checked-in tickets cannot be sent); the home entry, payment and messages are upgrade only */
 body[data-sub="send"] #uPanel :is(.u-hzrow,.u-payrow,.u-msgrow),body[data-sub="sendtp"] #uPanel :is(.u-hzrow,.u-payrow,.u-msgrow){display:none!important}
 
@@ -3964,3 +3972,34 @@ body:not([data-sub="upgrade"]) #uPanel :has(> .seg[data-k="upIntro"]),body[data-
 /* upgrade flow header (event name on the left): no empty slot before the title, so it lines up with the page; round buttons */
 #phone>#screen.u-app .hdr .nav .c:has(.ttl2)>.lead:has(>.sp:only-child){display:none!important}
 #phone>#screen.u-app .hdr .nav .c:has(.ttl2)>.act>.bi{width:40px!important;height:40px!important;min-height:40px!important;flex:none}
+
+/* ---------- Resell tickets, resale open (js/upgrades.js SCREENS.rprice / rrev / rdone, SHEETS.rmanage) ---------- */
+.rs-pg{padding-left:var(--sp-5);padding-right:var(--sp-5)}
+.rs-h{margin:var(--sp-2) 0 var(--sp-2);font-size:24px;line-height:32px;font-weight:var(--fw-bold);color:var(--content-primary)}
+.rs-p{margin:0 0 var(--sp-5);font-size:14px;line-height:20px;color:var(--content-secondary)}
+.rs-p .sar{color:var(--content-primary)}
+.rs-opts{display:flex;flex-direction:column;gap:var(--sp-3)}
+.rs-opts .cf-row.rs-opt{min-height:76px;gap:var(--sp-3);align-items:center}
+.rs-opt .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rs-opt .tx b{font-size:16px;line-height:22px;font-weight:var(--fw-bold);color:var(--content-primary)}
+.rs-opt .tx small{font-size:13px;line-height:18px;color:var(--content-secondary);white-space:nowrap}
+.rs-pr{flex:none;font-size:16px;line-height:22px;font-weight:var(--fw-bold);color:var(--content-primary)}
+.rs-p .sar{vertical-align:-1px}
+.body.rs-pg>.sx-card{margin-inline:0}
+.rs-get{margin-top:var(--sp-4)}
+.rs-getr{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3)}
+.rs-getr span{font-size:16px;line-height:22px;color:var(--content-primary)}
+.rs-getr b{font-size:18px;line-height:24px;font-weight:var(--fw-bold);color:var(--content-primary)}
+.rs-get p{margin:var(--sp-2) 0 0;font-size:13px;line-height:18px;color:var(--content-secondary)}
+.rs-note{margin-top:var(--sp-4);padding-bottom:120px}
+.rs-steps{list-style:none;display:flex;justify-content:space-between;gap:var(--sp-2);margin:0 0 var(--sp-6);padding:0;position:relative}
+.rs-steps::before{content:"";position:absolute;left:12%;right:12%;top:11px;height:2px;background:var(--border-tertiary)}
+.rs-steps li{flex:1;display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);position:relative;font-size:13px;line-height:18px;color:var(--content-secondary)}
+.rs-steps i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--bg-secondary);box-shadow:inset 0 0 0 2px var(--border-tertiary);color:var(--content-inverse)}
+.rs-steps li.on{color:var(--content-primary);font-weight:var(--fw-semibold)}
+.rs-steps li.on i{background:var(--content-positive);box-shadow:none}
+.rs-lc-ic{color:var(--content-brand-5)}
+.tp-grp>.tp-lc.rs-lc .tp-lc-tx::before{content:none}   /* a resale listing is not something the ticket includes */
+/* Can't be resold sheet: the list of possible reasons */
+.rs-why{margin:var(--sp-2) 0 var(--sp-3);padding-inline-start:var(--sp-5);list-style:disc}
+.rs-why li{margin:2px 0}
