@@ -970,16 +970,12 @@ SCREENS.umt = function () {
     if (U.phase === 'closed') body += NEWF() ? '<div class="u3 u3-closed" role="note"><span class="u3-closed__icon" aria-hidden="true">' + wi('lock', 24) + '</span><div><h3 class="u3-t-body-l-bold u3-c1">' + T('Upgrades are closed', C('upg.closed')) + '</h3><p class="u3-t-body-s u3-c2">' + T('Your tickets for this event stay as they are.', '') + '</p></div></div>' : '<div class="u-closed">' + lu('info', 20) + '<span>' + C('upg.closed') + '</span></div>';
     const b = NEWF() ? u3MtBanner() : banner(); if (b) { topBanner = b; if (!U._bv) { U._bv = 1; track('upgrade_banner_view'); } }
     if (ciOn() && !NEWF()) body += '<div class="u-cin" role="status"><span class="u-cin-ic" aria-hidden="true">' + lu('check', 18) + '</span><div><b>' + T('You’re checked in', 'تم تسجيل دخولك') + '</b><small>' + T('You can still upgrade.', 'ما زال بإمكانك الترقية.') + '</small></div></div>';   // DS3 rebuild: one banner on event day, never banner plus card
-    // after an upgrade: every upgraded ticket flips in place, old face to new face, one after another
-    const rv = U.reveal, el = rv && rv.at ? Date.now() - rv.at : 1e9, rmo = matchMedia('(prefers-reduced-motion: reduce)').matches, trashMode = !!(rv && rv.map && true && !rmo), trashOld = trashMode && rv.stage === 'old', enterOn = trashMode && rv.stage === 'new' && el < 2600, flipOn = !!(rv && rv.map && false && el < 3300 && !rmo);
-    let fi = 0;
-    const flip = t => '<div class="tp-flip" style="--i:' + (fi++) + ';--el:' + el + 'ms"><div class="tp-flip-in"><div class="ff" aria-hidden="true">' + tcard(rv.map[t.id]) + '</div><div class="fb">' + tcard(t) + '</div></div></div>';
-    const one = t => flipOn && rv.map[t.id] ? flip(t) : enterOn && rv.map[t.id] ? '<div class="tp-in" style="--i:' + (fi++) + ';--el:' + el + 'ms">' + tcard(t) + '</div>' : tcard(t);
+    const one = t => tcard(t);
     const grp = list => RANK.filter(f => list.some(t => t.tier === f)).slice().reverse().map(f => { const ts = list.filter(t => t.tier === f); return '<div class="tp-gh"><b>' + tname(f) + '</b><span>' + tixW(ts.length) + '</span></div>' + ts.map(one).join(''); }).join('');
     // checked-in tickets sit in their own group below the others, higher tier first
     const cigrp = list => list.length ? '<div class="tp-gh tp-gh-ci"><b>' + T('Checked in', 'تم تسجيل الدخول') + '</b><span>' + tixW(list.length) + '</span></div>' + RANK.slice().reverse().flatMap(f => list.filter(t => t.tier === f)).map(one).join('') : '';
-    const shown = trashOld ? U.tickets.map(t => rv.map[t.id] || t) : U.tickets;
-    body += '<div class="mt-list">' + (flipOn ? '<div class="mt-chip-w"><div class="mt-chip" style="--el:' + el + 'ms"><span class="mt-spin"></span>' + (rv.n === 1 ? 'Upgrading your ticket' : 'Upgrading your tickets') + '</div></div>' : '') + grp(shown.filter(t => !isCI(t) || t.upg)) + cigrp(shown.filter(t => isCI(t) && !t.upg))
+    const shown = U.tickets;
+    body += '<div class="mt-list">' + grp(shown.filter(t => !isCI(t) || t.upg)) + cigrp(shown.filter(t => isCI(t) && !t.upg))
       + sentSection('my', 0) + '</div>' + (NEWF() ? u3MtLine() : '');
     if (U.retired.length) body += '<div class="u-grp"><b>' + T('Replaced tickets', 'التذاكر المستبدلة') + '</b><span>' + N(U.retired.length) + '</span></div>'
       + '<p class="u-oldn">These tickets were replaced by your upgrades.</p>'
@@ -2034,7 +2030,6 @@ window.uSubflow = which => {
 };
 // Existing design hands its picked tickets to this flow (existing/upgrade.js): a fresh upgrade, straight to "Choose your upgrade"
 window.uStartUpgrade = ids => {
-  window.uNoReveal = true;   // opened from the existing design: no trash-can animation after paying, straight to the confirmation
   const keep = { tstyle: U.tstyle, tcol: U.tcol, lang: U.lang, sendIntro: U.sendIntro, upIntro: U.upIntro, cardSend: U.cardSend, phase: U.phase, stock: U.stock, pay: U.pay, cfgv: U.cfgv, tdet: U.tdet, confv: U.confv, introv: U.introv };   // the Config panel (phase, stock, pay result, layout) carries into the flow
   U = Object.assign(fresh0(), keep); applyBook();
   S.sheet = null; const got = ids.map(id => U.tickets.find(t => t.id === id)).filter(Boolean); U.from = 'ehome'; if (!got.length) { startFlow(false); return; } U.sel = got.filter(t => t.tier === got[0].tier).map(t => t.id); nav(got.some(t => t.tier !== got[0].tier) ? 'upick' : 'ucfg');
@@ -2635,68 +2630,10 @@ function pickAnim(ids) {
   const ng = t.querySelectorAll('.ts-gh'), og = w.querySelectorAll('.ts-gh'); ng.forEach((g, i) => { if (og[i]) og[i].innerHTML = g.innerHTML; });
   requestAnimationFrame(sheetFootCheck);
 }
-// plays the upgrade reveal on My Tickets (flip or trash can); 'after' runs when it is done (e.g. go on to the confirmation)
+// after paying: no reveal animation (the trash can was removed on 13 Dec); go straight on ('after', e.g. the confirmation) or to My Tickets
 function playReveal(rv, after) {
   U.mtTab = 'tickets'; rv.played = true;
-  if (window.uNoReveal || matchMedia('(prefers-reduced-motion: reduce)').matches) { if (after) after(); else nav('umt'); return; }
-  if (true) { rv.stage = 'old'; rv.at = 0; nav('umt'); mtFocus(true); setTimeout(() => trashReveal(rv, after), 60); return; }
-  rv.stage = 'new'; rv.at = Date.now(); nav('umt'); mtFocus(true); mtCenter([...document.querySelectorAll('.tp-flip')], 0);
-  const at = rv.at, n = ((U.last && U.last.lines) || []).filter(l => !l.failed).length || rv.n;
-  setTimeout(() => {
-    if (after) { after(); return; }
-    mtFocus(false);
-    setTimeout(() => { if (S.screen === 'umt' && U.reveal && U.reveal.at === at) toastU(n + (n === 1 ? ' ticket upgraded' : ' tickets upgraded'), 'Your new seats and QR codes are ready.'); }, 650);
-  }, 1150 + 950 + (rv.n - 1) * 200 + 150);
-}
-// old tickets drop into a trash can (same motion as removing a card in Tap & Play), then the new tickets move in
-// hide the page content while the reveal plays, fade it in when done
-const mtFocus = on => { const sc = document.getElementById('screen'); if (!sc) return; if (on) { sc.classList.remove('mt-unfocus'); sc.classList.add('mt-focus', 'mt-pad'); } else if (sc.classList.contains('mt-focus')) { sc.classList.add('mt-unfocus'); sc.classList.remove('mt-focus'); const bd = document.getElementById('ubody'); if (bd) bd.scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => sc.classList.remove('mt-unfocus', 'mt-pad'), 900); } };
-// scroll so the animating tickets sit in the middle of the visible page (reserve room at the bottom for the trash can)
-const mtCenter = (els, reserve) => { const bd = document.getElementById('ubody'); if (!bd || !els.length) return; const yOf = e => { let y = 0, n = e; while (n && n !== bd) { y += n.offsetTop; n = n.offsetParent; } return y; }; /* layout position, so a transformed (animating) card is measured where it will end up */ const top = Math.min(...els.map(yOf)), bot = Math.max(...els.map(e => yOf(e) + e.offsetHeight)); bd.scrollTop = Math.max(0, (top + bot) / 2 - (bd.clientHeight - (reserve || 0)) / 2); };
-function trashReveal(rv, after) {
-  const ph = document.getElementById('phone'), done = () => { rv.stage = 'new'; rv.at = Date.now(); const at = rv.at; draw();
-    mtCenter([...document.querySelectorAll('.tp-in')], 0);
-    const n = ((U.last && U.last.lines) || []).filter(l => !l.failed).length || rv.n; const dur = 900 + (rv.n - 1) * 160 + 150; if (after) { setTimeout(after, dur + 250); return; } setTimeout(() => { mtFocus(false); }, dur); setTimeout(() => { if (S.screen === 'umt' && U.reveal && U.reveal.at === at) toastU(n + (n === 1 ? ' ticket upgraded' : ' tickets upgraded'), 'Your new seats and QR codes are ready.'); }, dur + 650); };
-  if (!ph || S.screen !== 'umt') { done(); return; }
-  const ids = new Set(Object.values(rv.map).map(o => o.id)), cards = [...document.querySelectorAll('#ubody .tp-card')].filter(c => ids.has(c.dataset.id));
-  if (!cards.length) { done(); return; }
-  // bring the first old ticket into view, then run
-  const bodyEl = document.getElementById('ubody'), sc0 = phoneScale();
-  mtCenter(cards, 190);
-  run();
-  function run() {
-  const sc = phoneScale(), p = ph.getBoundingClientRect(), W = p.width / sc, H = p.height / sc;
-  const shade = document.createElement('div'); shade.className = 'rm-shade';
-  const tr = document.createElement('div'); tr.className = 'rm-trash'; tr.setAttribute('aria-hidden', 'true');
-  tr.innerHTML = '<svg viewBox="0 0 96 96" width="190" height="190" fill="none" stroke-linecap="round" stroke-linejoin="round"><g class="lid"><rect x="18" y="20" width="60" height="8" rx="4"/><rect x="38" y="11" width="20" height="9" rx="4"/></g><path class="bd" d="M22 34h52l-4 46a7 7 0 0 1-7 6.4H33a7 7 0 0 1-7-6.4z"/><path class="rb" d="M38 46v28M48 46v28M58 46v28"/></svg>';
-  ph.append(shade, tr);
-  const lid = tr.querySelector('.lid'); lid.style.transformOrigin = '18px 24px';
-  shade.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: 'forwards' });
-  tr.animate([{ transform: 'translate(-50%, 150%)', opacity: 0 }, { transform: 'translate(-50%, 0)', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
-  lid.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-180deg)' }], { duration: 420, delay: 300, easing: 'cubic-bezier(.3,1.3,.5,1)', fill: 'forwards' });
-  const clones = []; let last = 0;
-  cards.forEach((c, i) => {
-    const r = c.getBoundingClientRect(), g = c.cloneNode(true);
-    Object.assign(g.style, { position: 'absolute', left: (r.left - p.left) / sc + 'px', top: (r.top - p.top) / sc + 'px', width: r.width / sc + 'px', height: r.height / sc + 'px', margin: 0, zIndex: 30 + i, pointerEvents: 'none', transformOrigin: '50% 50%' });
-    c.style.visibility = 'hidden'; g.style.opacity = '0'; { const wr = document.createElement('div'); wr.style.display = 'contents'; if (U.tstyle !== 'light') wr.className = U.tstyle === 'neutral' ? 'u-tdark u-tneutral' : 'u-tdark'; wr.append(g); ph.append(wr); } clones.push(g); g.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, fill: 'forwards' });
-    const dx = W / 2 - (r.left - p.left + r.width / 2) / sc, dy = (H - 36 - 118) - (r.top - p.top + r.height / 2) / sc, delay = 450 + i * 420;
-    g.animate([
-      { transform: 'translate(0,0) scale(1) rotate(0deg)', opacity: 1, offset: 0 },
-      { transform: 'translate(' + (dx * .15) + 'px,' + (dy * .1 - 14) + 'px) scale(.96) rotate(-2deg)', opacity: 1, offset: .22 },
-      { transform: 'translate(' + (dx * .8) + 'px,' + (dy * .7) + 'px) scale(.42) rotate(-7deg)', opacity: 1, offset: .7 },
-      { transform: 'translate(' + dx + 'px,' + (dy + 34) + 'px) scale(.16) rotate(4deg)', opacity: 0, offset: 1 }
-    ], { duration: 850, delay, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' });
-    last = delay + 850;
-  });
-  setTimeout(() => {
-    tr.querySelector('svg').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.1, .92)' }, { transform: 'scale(1)' }], { duration: 300, easing: 'ease-out' });
-    lid.animate([{ transform: 'rotate(-180deg)' }, { transform: 'rotate(0)' }], { duration: 420, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' });
-    setTimeout(() => {
-      tr.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }); shade.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' });
-      setTimeout(() => { clones.forEach(g => g.remove()); shade.remove(); tr.remove(); done(); }, 230);
-    }, 420);
-  }, last);
-  }
+  if (after) after(); else nav('umt');
 }
 // screen order of the upgrade flow: deeper = forward, shallower = back (drives the slide direction)
 const DEPTH = { uhome: 0, ubook: 1, uev: 2, umt: 2, upick: 2.5, ucfg: 3, uadd: 3.5, urev: 4, uproc: 5, ufail: 5, udone: 6, uorig: 6 };
@@ -2716,7 +2653,7 @@ function stkOpen(from) {
 }
 const nav = (s, sh) => {
   S.sumView = false; const prev = S.screen;
-  { const sc0 = document.getElementById('screen'); if (sc0) sc0.classList.remove('mt-focus', 'mt-unfocus', 'mt-pad', 'u-go-fwd', 'u-go-back', 'u-go-fade'); }
+  { const sc0 = document.getElementById('screen'); if (sc0) sc0.classList.remove('u-go-fwd', 'u-go-back', 'u-go-fade'); }
   S.screen = s; S.sheet = sh || null; save(); draw();
   const sc = document.getElementById('screen');
   if (window.__stkFrom && prev === 'ubook' && (s === 'umt' || s === 'uev') && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const f = window.__stkFrom; window.__stkFrom = null; if (stkOpen(f)) return; }
