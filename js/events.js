@@ -137,7 +137,7 @@ SCREENS.etk = function () {
   const chips = ['1 ticket', 'Recommended', 'Type', 'Price'], cs = eCs(e);
   return '<div class="vq ev">' + hdr({ lead: 'back', two: 1, title: eEv(e).name, sub: eEv(e).range + ' · ' + eEv(e).venue })
     + '<div class="body pb" id="vbody">'
-    + (eTn(e) ? '<div class="vsec vsec-d">Resale tickets</div><p class="ev-rsn">Fans are reselling these tickets. Each one is verified and added to your account after you pay.</p><div class="vlist ev-solo">' + TNRK.map(k => tnRow(k, e)).join('') + '</div>'
+    + (eTn(e) ? '<div class="vsec vsec-d">Resale tickets</div><p class="ev-rsn">Fans are reselling these tickets. Each one is verified and added to your account after you pay. You can buy 1 listing per order.</p><div class="vlist ev-solo">' + TNRK.map(k => tnRow(k, e)).join('') + '</div>'
       : cs ? '<div class="vsec vsec-d">Choose your ticket</div><div class="vlist ev-solo">' + CSK.map(k => csRow(k, e)).join('') + '</div>' : (o && !cashOnly() ? '<div class="vtagwrap"><div class="vtagbox">' + ic('percent', 20) + '<span class="tick"><span class="tick-track"><span>Special prices + Free rides only in-app</span><span>Book &amp; save more with webook special prices</span><span>Package prices are ~20% cheaper than paying per ride</span><span>Special prices + Free rides only in-app</span></span></span></div></div>' : '')
     + '<div class="vsec vsec-d">When are you planning to go?</div>' + daySel(e.day, 'eday', 'edaytoggle')
     + '<div class="ev-chips">' + chips.map((c, i) => '<button class="ev-chip' + (i === 0 ? ' on' : '') + '" data-act="toast" data-m="' + c + '">' + (i === 1 ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4m0 0-3 3m3-3 3 3"/></svg>' : '') + c + '</button>').join('') + '</div>'
@@ -375,7 +375,8 @@ window.venueIntercept = function (a, el) {
     case 'edaytoggle': S.calFor = 'e'; S.sheet = 'vcal'; draw(); return true;
     case 'einc': e.q[el.dataset.k] = Math.min(EMAX, e.q[el.dataset.k] + 1); vAnchored('einc', el.dataset.k); return true;
     case 'edec': e.q[el.dataset.k] = Math.max(0, e.q[el.dataset.k] - 1); vAnchored('edec', el.dataset.k); return true;
-    case 'eresell': e.q[el.dataset.k] = e.q[el.dataset.k] ? 0 : 1; vAnchored('eresell', el.dataset.k); return true;
+    case 'eresell': { const k = el.dataset.k, on = !e.q[k];   // one resale listing per order: picking another swaps it
+      (TNR[k] ? TNRK : Object.keys(ERESELL)).forEach(x => { e.q[x] = 0; }); e.q[k] = on ? 1 : 0; vAnchored('eresell', k); return true; }
     case 'einfo': e.det = el.dataset.k; e.dq = Math.max(1, e.q[e.det] || 0); S.sheet = 'edetails'; draw(); return true;
     case 'edinc': e.dq = Math.min(EMAX, e.dq + 1); draw(); return true;
     case 'eddec': e.dq = Math.max(1, e.dq - 1); draw(); return true;
