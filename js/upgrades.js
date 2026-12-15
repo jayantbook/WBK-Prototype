@@ -110,7 +110,17 @@ const BOOKS = {
 const BOOK_IDS = ['cs', 'mix', 'same'];
 BOOKS.mine = Object.assign({}, BOOKS.cs, { order: 'EWC-500117' });   // Counter-Strike tickets bought in this prototype (empty until then)
 const TIERS_BASE = JSON.parse(JSON.stringify(TIERS)), TUI_BASE = JSON.parse(JSON.stringify(TUI)), XALL = EXTRAS.slice();
-const bookId = () => (typeof U !== 'undefined' && U && BOOKS[U.book] ? U.book : 'cs');
+// every resale purchase is a booking of its own (tnr1, tnr2 …), even for the same event: its own card on Bookings and its own order
+const tnReg = id => { const m = /^tnr(\d+)$/.exec(id || ''); if (!m) return null; if (!BOOKS[id]) { BOOKS[id] = Object.assign({}, BOOKS.same, { order: 'WH-' + (771300 + +m[1]) }); BOOK_TICKETS[id] = () => []; } return BOOKS[id]; };
+const tnIds = () => Array.from({ length: (typeof U !== 'undefined' && U && U.tnBuys) || 0 }, (_, i) => 'tnr' + (i + 1)).filter(tnReg);
+// the same for Counter-Strike tickets bought here: the first order is "mine", the next ones mine2, mine3 …
+const mineReg = id => { const m = /^mine(\d+)$/.exec(id || ''); if (!m) return null; if (!BOOKS[id]) { BOOKS[id] = Object.assign({}, BOOKS.cs, { order: 'EWC-' + (500116 + +m[1]) }); BOOK_TICKETS[id] = () => []; } return BOOKS[id]; };
+const isMine = id => /^mine\d*$/.test(id);
+const csBuys = () => (typeof U !== 'undefined' && U && U.csBuys) || (bookTickets('mine').length ? 1 : 0);   // older saves have one order and no count
+const mineIds = () => Array.from({ length: csBuys() }, (_, i) => (i ? 'mine' + (i + 1) : 'mine')).filter(id => id === 'mine' || mineReg(id));
+const csLast = () => mineIds().slice(-1)[0] || 'mine';
+const dynReg = id => tnReg(id) || mineReg(id);
+const bookId = () => (typeof U !== 'undefined' && U && (BOOKS[U.book] || dynReg(U.book)) ? U.book : 'cs');
 // the open booking's identity: name, art, date, venue
 function EV() {
   const b = BOOKS[bookId()], d = dAt(b.off), dl = dLong(d, b.off);
@@ -120,7 +130,7 @@ function EV() {
 function applyBook() {
   const b = BOOKS[bookId()];
   Object.keys(TIERS).forEach(k => Object.assign(TIERS[k], TIERS_BASE[k], (b.tiers || {})[k]));
-  Object.keys(TUI).forEach(k => Object.assign(TUI[k], TUI_BASE[k], bookId() === 'cs' || bookId() === 'mine' ? null : { loc: k === 'ga1' ? b.area : k === 'prem' ? 'Reserved · Row C' : 'Front · Row A' }));
+  Object.keys(TUI).forEach(k => Object.assign(TUI[k], TUI_BASE[k], bookId() === 'cs' || isMine(bookId()) ? null : { loc: k === 'ga1' ? b.area : k === 'prem' ? 'Reserved · Row C' : 'Front · Row A' }));
   EXTRAS.splice(0, EXTRAS.length, ...XALL.filter(x => !(b.noX || []).includes(x.id)));
 }
 const BOOK_STATE = ['tickets', 'retired', 'addons', 'owned', 'orders', 'seatNo', 'sel', 'asg', 'al', 'sold', 'so', 'pd', 'xs', 'xo', 'banner', 'mtTab', 'u3n', 'u3stop', 'u3d', 'last', 'reveal', 'key', 'rev', 'rp', 'mode', 'cm', 'ts', 'midDisc', 'failWhy', 'qrSel', 'holdEnd', 'holdSeen', 'pickFrom', 'v2auto', 'rlist'];   // rlist: this booking's resale listings
@@ -137,7 +147,7 @@ function freshBook(id) {
   return out;
 }
 function switchBook(id) {
-  const cur = bookId(); if (!BOOKS[id]) return;
+  const cur = bookId(); if (!BOOKS[id] && !dynReg(id)) return;
   if (id !== cur) {
     U.books = U.books || {};
     const keep = {}; BOOK_STATE.forEach(k => { keep[k] = U[k]; });
@@ -718,7 +728,7 @@ SHEETS.u3tier = function () {
 };
 SHEETS.u3sel = function () {
   const can = U.tickets.filter(t => upgradable(t) && canUp(t) && !t.upg), cant = U.tickets.filter(t => !can.includes(t));
-  const cell = t => (nsOf(t) ? 'Gate ' + nsOf(t).gate : bookId() === 'cs' || bookId() === 'mine' ? TUI[t.tier].loc.replace(' · ', ', ') : seatTxt0(t.seat));
+  const cell = t => (nsOf(t) ? 'Gate ' + nsOf(t).gate : bookId() === 'cs' || isMine(bookId()) ? TUI[t.tier].loc.replace(' · ', ', ') : seatTxt0(t.seat));
   const row = t => { const on = U.sel.includes(t.id); return '<button class="u3-selrow" role="checkbox" aria-checked="' + on + '" data-act="u_u3tog" data-id="' + t.id + '"><span class="u3-row__mark">' + u3Badge(t.tier) + '</span><span class="u3-row__text"><span class="u3-t-body u3-c1">' + tname(t.tier) + ' · ' + cell(t) + '</span><span class="u3-t-body-s u3-c2">No. ' + t.num.slice(-6) + '</span></span><span class="u3-check' + (on ? ' is-on' : '') + '" aria-hidden="true">' + (on ? wi('checkmark-1-filled', 14) : '') + '</span></button>'; };
   const why0 = t => (t.kind === 'resale' ? 'Resale tickets can’t be upgraded' : t.upg ? 'Upgraded already' : TIERS[t.tier].rank >= 3 ? 'Already the top tier' : !canUp(t) ? 'Higher tiers are sold out' : 'Can’t be upgraded');
   const body = '<p class="u3-t-body-bold u3-c1 u3-sheet__h">Can be upgraded</p>' + can.map(row).join('<hr class="u3-row__rule">')
@@ -1027,7 +1037,7 @@ const bkFlow = () => new URLSearchParams(location.search).get('flow') === 'ticke
 // Send tickets with Tap & Play card = the BLVD booking whose tickets come with cards
 const curSub = () => document.body.dataset.sub || 'upgrade';
 // Resell tickets = only the Tribute Night booking, whose organiser hasn't opened resale yet
-const bkBooks = () => (bkFlow() !== 'upgrade' || curSub() === 'sendtp' ? [] : curSub() === 'resell' ? ['same'] : (bookTickets('mine').length ? ['mine'] : []).concat(curSub() === 'send' ? ['cs'] : BOOK_IDS));
+const bkBooks = () => (bkFlow() !== 'upgrade' || curSub() === 'sendtp' ? [] : curSub() === 'resell' ? tnIds().reverse().concat(['same']) : mineIds().filter(id => bookTickets(id).length).reverse().concat(curSub() === 'send' ? ['cs'] : tnIds().reverse().concat(BOOK_IDS)));   // newest resale purchase first
 // the receiver phone of the two-phone Send tickets demo holds only what was sent to it: no sample booking of its own
 const rcvTix = () => new URLSearchParams(location.search).get('role') === 'receiver' && new URLSearchParams(location.search).get('flow') === 'tickets';
 const bkShow = (o, i) => o.isNew || !rcvTix() && (bkFlow() === 'upgrade' ? (curSub() === 'send' ? i === 0 : curSub() === 'sendtp' && isTpBooking(o)) : !!o.cashlessSample && OPT.ticket !== 'no');
@@ -1078,17 +1088,19 @@ if (typeof eApply === 'function') {
   eApply = function (e) {
     const r = _eApply.apply(this, arguments);
     if (S.screen === 'etproc' && eCs(e)) {
-      // tickets bought here become the "mine" booking, so they can be upgraded like any other
-      withBook('mine', () => {
-        const from = U.tickets.length, seats = { ga1: ['GA1', 12, 40], prem: ['P', 7, 11], vip: ['V', 2, 9] };
-        U.tickets = U.tickets.concat(CSK.flatMap(k => Array.from({ length: e.q[k] }, () => k)).map((k, j) => ({ id: 'n' + (from + j + 1), num: 'WBK-26-09120-' + String(from + j + 1).padStart(2, '0'), tier: k, kind: 'primary', seat: { blk: seats[k][0], row: seats[k][1], seat: seats[k][2] + from + j }, paid: CST[k].price, qr: 55100 + from + j, extras: [] })));
+      // tickets bought here become a new booking of their own (mine, mine2 …), so they can be upgraded like any other
+      const n = csBuys() + 1, id = n === 1 ? 'mine' : 'mine' + n, from = (n - 1) * 20; U.csBuys = n; mineReg(id);
+      withBook(id, () => {
+        const seats = { ga1: ['GA1', 12, 40], prem: ['P', 7, 11], vip: ['V', 2, 9] };
+        U.tickets = CSK.flatMap(k => Array.from({ length: e.q[k] }, () => k)).map((k, j) => ({ id: 'n' + (j + 1), num: 'WBK-26-' + (9120 + n - 1) + '-' + String(j + 1).padStart(2, '0'), tier: k, kind: 'primary', seat: { blk: seats[k][0], row: seats[k][1], seat: seats[k][2] + from + j }, paid: CST[k].price, qr: 55100 + from + j, extras: [] }));
       });
       save();
     } else if (S.screen === 'etproc' && typeof eTn === 'function' && eTn(e)) {
-      // resale tickets bought on the Tribute Night page join the Tribute Night booking, marked Resale
-      withBook('same', () => {
-        const from = U.tickets.length, rows = { ga1: ['GA1', 2, 40], prem: ['P', 4, 10], vip: ['V', 1, 3] };
-        TNRK.filter(k => e.q[k]).forEach(k => { const r = TNR[k]; for (let j = 0; j < r.n; j++) { const i = U.tickets.length - from; U.tickets.push({ id: 'b' + (from + i + 1), num: 'WBK-26-R77' + String(20 + from + i), tier: r.tier, kind: 'resale', seat: { blk: rows[r.tier][0], row: rows[r.tier][1], seat: rows[r.tier][2] + i }, paid: r.price, qr: 57100 + from + i, extras: [] }); } });
+      // resale tickets bought on the Tribute Night page are a new booking of their own, marked Resale
+      const n = (U.tnBuys || 0) + 1, id = 'tnr' + n, base = n * 20; U.tnBuys = n; U.tnLast = id; tnReg(id);
+      withBook(id, () => {
+        const rows = { ga1: ['GA1', 2, 40], prem: ['P', 4, 10], vip: ['V', 1, 3] };
+        TNRK.filter(k => e.q[k]).forEach(k => { const r = TNR[k]; for (let j = 0; j < r.n; j++) { const i = U.tickets.length; U.tickets.push({ id: 'b' + (i + 1), num: 'WBK-26-R77' + String(base + i), tier: r.tier, kind: 'resale', seat: { blk: rows[r.tier][0], row: rows[r.tier][1], seat: rows[r.tier][2] + i }, paid: r.price, qr: 57100 + base + i, extras: [] }); } });
       });
       save();
     } else if (S.screen === 'etproc') {
@@ -1231,8 +1243,8 @@ function upTab() {
 const XCOL = ['var(--bg-accent)', 'var(--bg-info-strong)', 'var(--tier-prem-ink)', 'color-mix(in srgb, var(--content-positive) 52%, var(--surface-base))', 'color-mix(in srgb, var(--bg-brand-6) 78%, var(--surface-base))', 'color-mix(in srgb, var(--content-negative) 70%, var(--surface-base))'];   // rich, dark tiles so the white icon always reads
 const xcol = id => 'style="--tb:' + XCOL[[...String(id)].reduce((n, ch) => n * 31 + ch.charCodeAt(0), 7) % XCOL.length] + ';--tbf:var(--bg-inverse)"';   // stable colour per add-on
 // offer on the Counter-Strike purchase confirmation: upgrade the tickets just bought
-window.csUpOffer = () => withBook('mine', () => showBanner() && eligNow().length
-  ? '<button class="bc-upg cs-upo" data-book="mine" data-act="u_start"><span class="bc-spark" aria-hidden="true"><i></i><i></i><i></i></span><span class="bc-upg-ic" aria-hidden="true"><img src="assets/ticket-upgrade-gold-sharp.png" alt="" width="52" height="52"></span><span class="cs-upo-tx"><span class="bc-upg-t">Ticket upgrades available for you</span><small>Pay only the price difference</small></span>' + lu('chevron-right', 18) + '</button>'
+window.csUpOffer = () => withBook(csLast(), () => showBanner() && eligNow().length   // the order just paid for
+  ? '<button class="bc-upg cs-upo" data-book="' + csLast() + '" data-act="u_start"><span class="bc-spark" aria-hidden="true"><i></i><i></i><i></i></span><span class="bc-upg-ic" aria-hidden="true"><img src="assets/ticket-upgrade-gold-sharp.png" alt="" width="52" height="52"></span><span class="cs-upo-tx"><span class="bc-upg-t">Ticket upgrades available for you</span><small>Pay only the price difference</small></span>' + lu('chevron-right', 18) + '</button>'
   : '');
 window.uTierTile = to => tierTile(to);   // used by the event buy flow so its order lines match the upgrade confirmation
 // small tier tile: the ticket badge on its tier's tint; a ticket with its own category name (Gold Circle) gets a plain ticket
@@ -3077,8 +3089,8 @@ const _vi3 = window.venueIntercept;
 window.venueIntercept = function (a, el) {
   if (a === 'vcollectp') { bkCollect = (S.screen === 'ubook' || S.screen === 'uev') ? S.screen : false; if (!window.VORDER) { S.v = vNew(); S.v.q.u1 = 1; VORDER = Object.assign(JSON.parse(JSON.stringify(S.v)), { dayLbl: vdayLbl(S.v) }); } }
   // after buying tickets in the Boulevard World flow, View tickets opens the tickets page of the new booking
-  if (a === 'etickets' && typeof eTn === 'function' && eTn()) { U.from = S.efrom === 'discover' ? 'discover' : 'uhome'; switchBook('same'); U.mtTab = 'tickets'; S.sheet = null; nav('umt'); return true; }
-  if (a === 'etickets' && eCs()) { U.from = S.efrom === 'discover' ? 'discover' : 'uhome'; switchBook('mine'); S.sheet = null; nav('umt'); return true; }
+  if (a === 'etickets' && typeof eTn === 'function' && eTn()) { U.from = S.efrom === 'discover' ? 'discover' : 'uhome'; switchBook(tnReg(U.tnLast) ? U.tnLast : 'same'); U.mtTab = 'tickets'; S.sheet = null; nav('umt'); return true; }
+  if (a === 'etickets' && eCs()) { U.from = S.efrom === 'discover' ? 'discover' : 'uhome'; switchBook(csLast()); S.sheet = null; nav('umt'); return true; }
   if (a === 'etickets') { let i = -1; OEV.forEach((o, k) => { if (o.isNew) i = k; }); if (i >= 0) { U.ev = i; U.from = S.efrom === 'uhome' || S.efrom === 'discover' ? S.efrom : 'ehome'; S.sheet = null; nav('uev'); return true; } }
   if (a === 'vexit' && bkCollect) { const back = bkCollect; bkCollect = false; VFROMPROFILE = false; S.sheet = null; nav(back); return true; }
   return _vi3 ? _vi3(a, el) : false;
@@ -3093,7 +3105,7 @@ const RS_FROM = [['ga1', 200, 3], ['prem', 500, 2], ['vip', 950, 1]];   // lowes
 // the seller's listing: the real one when there is one, otherwise a sample of 2 GA1 tickets at 1.25x
 const rsMsgListing = () => { const l = withBook('same', () => (U.rlist || [])[0] ? { ts: U.tickets.filter(t => U.rlist[0].ids.includes(t.id)), p: U.rlist[0].p } : null);
   return l && l.ts.length ? l.ts.map(t => ({ tier: t.tier, each: rsEach(t, l.p) })) : [{ tier: 'ga1', each: 250 }, { tier: 'ga1', each: 250 }]; };
-const rsMsgBought = () => { const b = bookTickets('same').filter(t => t.kind === 'resale').map(t => ({ tier: t.tier, each: t.paid })); return b.length ? b : [{ tier: 'ga1', each: 200 }, { tier: 'ga1', each: 200 }]; };   // a sample of 2 GA1 until some are bought
+const rsMsgBought = () => { const b = (tnReg(U.tnLast) ? bookTickets(U.tnLast) : []).filter(t => t.kind === 'resale').map(t => ({ tier: t.tier, each: t.paid })); return b.length ? b : [{ tier: 'ga1', each: 200 }, { tier: 'ga1', each: 200 }]; };   // a sample of 2 GA1 until some are bought
 const rsGroup = L => RANK.map(r => { const g = L.filter(x => x.tier === r); return g.length ? { tier: r, n: g.length, sum: g.reduce((a, x) => a + x.each, 0), each: g[0].each } : null; }).filter(Boolean);
 const rsTierTxt = G => G.map(g => g.n + ' ' + tname(g.tier)).join(' and ') + (G.reduce((a, g) => a + g.n, 0) === 1 ? ' ticket' : ' tickets');
 const nwp = price => '<span style="white-space:nowrap">' + price + '.</span>';   // a price and its full stop stay on one line
@@ -3166,7 +3178,7 @@ window.venueIntercept = function (a, el) {
     case 'r_msgopen':   // a message opens the exact place in the app
       RS_BACK = null; S.sheet = null;
       if (d.k === 'evt') { S.e = eNew(); S.e.zone = 'tn'; S.efrom = 'uhome'; S.screen = 'eedp'; draw(); return true; }
-      U.from = 'uhome'; switchBook('same'); U.mtTab = 'tickets';
+      U.from = 'uhome'; switchBook(U.rsM === 'b_paid' && tnReg(U.tnLast) ? U.tnLast : 'same'); U.mtTab = 'tickets';   // the bought email opens the new booking
       if (d.k === 'rsel') { U.resale = 'on'; SND = { src: 'my', ev: U.ev, ids: [], via: '', email: '', name: '', clear: false, agree: false, off: {} }; RS = { ids: [], p: 'same' }; save(); nav('rsel'); return true; }
       save(); nav('umt'); return true;
   }
@@ -3470,6 +3482,7 @@ function syncPanel() {
   const ms = el.querySelector('#uMsg'); if (ms && ms.value !== msgM()) ms.value = msgM();
   if (U.rsBlock !== 'yes') U.rsBlock = 'no';
   if ('rsWhy' in U) delete U.rsWhy;   // the old 4-reason picker
+  if (bookTickets('same').some(t => /^b\d/.test(t.id))) { withBook('same', () => { U.tickets = U.tickets.filter(t => !/^b\d/.test(t.id)); }); save(); }   // resale buys used to join this booking; now each is its own
   { const r = el.querySelector('.seg[data-k="rsBlock"]'), row = r && r.closest('.in-sw'); if (row) row.style.display = U.resale === 'on' ? '' : 'none'; }   // only while resale is Enabled
   { const sig = rsBlocked() ? 'b' : 'o'; if (syncPanel._rb !== sig) { const first = syncPanel._rb === undefined; syncPanel._rb = sig; rsBlockApply(); save(); if (!first) requestAnimationFrame(() => draw()); } }   // the Gift and Resale sample tags follow the switch
   const rm = el.querySelector('#rsMsg'), rv = ['rslock', 'rsmail'].includes(S.screen) ? rsM() : ''; if (rm && rm.value !== rv) rm.value = rv;
