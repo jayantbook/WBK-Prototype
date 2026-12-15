@@ -46,7 +46,7 @@ const NOTES = {
   // Resell tickets: the Tribute Night booking, where the organiser hasn't opened resale yet
   'discover@resell': ['WBK Home', 'Home page. The big Tribute Night poster opens its sold-out event page.', 'Tap the Tribute Night poster to see the buyer side, or Bookings in the bottom bar.'],
   'uhome@resell': ['WBK Home', 'Home page. The Tribute Night poster in the carousel opens its sold-out event page.', 'Tap Bookings in the bottom bar.'],
-  'ubook@resell': ['Bookings', 'Your Tribute Night booking with 3 GA tickets.', 'Tap the booking to open its tickets.'],
+  'ubook@resell': ['Bookings', 'Your Tribute Night booking with 3 GA tickets. Each resale purchase shows as its own booking above it, even for the same event.', 'Tap a booking to open its tickets.'],
   'umt@resell': ['My tickets', 'Your Tribute Night tickets, with Resell tickets and Send tickets at the bottom. Listed tickets show a Listed tag.', 'Tap Resell tickets. Switch Resale in Config to see it closed or open.'],
   'umt:addons@resell': ['Add-ons tab', 'Extras for this booking; empty when none were bought.', 'Tap Tickets to go back.'],
   'sheet:uresell': ['Resale isn’t open yet', 'The organiser hasn’t opened resale for this event, so you can ask for an alert instead. Gifts, resale and refunds aren’t mentioned: nothing can be resold yet.', 'Tap Notify me. The sheet stays open and shows the alert is on.'],
