@@ -53,7 +53,7 @@ const NOTES = {
   'sheet:uresell:blocked': ['Can’t be resold', 'Resale is open, but this ticket is blocked. One fixed list of reasons, since the app doesn’t get the exact one. Sample tickets show a Gift and a Resale tag.', 'Tap Back. Set This ticket to Can be resold in Config to list instead.'],
   'eedp@resell': ['Sold-out event page', 'The buyer side: tickets are sold out and resale hasn’t opened.', 'Tap Notify me in the footer, then tap Alert on to turn it off.'],
   'eedp:open@resell': ['Event page, resale open', 'The buyer side: general sale is sold out, and fans’ resale tickets are on sale from each tier’s lowest price.', 'Tap Buy resale, or a ticket type.'],
-  'etk@resell': ['Resale tickets', 'Listings from other fans. Buy takes a whole listing at its price per ticket.', 'Tap Buy on a listing, then Next.'],
+  'etk@resell': ['Resale tickets', 'Listings from other fans. Buy takes a whole listing at its price per ticket. Only 1 listing per order: Buy on another swaps it.', 'Tap Buy on a listing, then Buy on another, then Next.'],
   'etpay@resell': ['Confirm and pay', 'The resale tickets you picked, the total and how you pay.', 'Pick a payment method, then pay.'],
   'etdone@resell': ['Tickets ready', 'Payment went through. The resale tickets are in your Tribute Night booking.', 'Tap View tickets to see them with a Resale tag.'],
   'rsel': ['Choose tickets to resell', 'Pick the tickets to list. Tickets already listed or checked in aren’t shown.', 'Select tickets, then Continue.'],

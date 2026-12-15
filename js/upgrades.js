@@ -898,12 +898,76 @@ function tcard(t) {
     + '<div class="tp-cut" aria-hidden="true"><i></i><i></i></div>'
     + '<div class="tp-ft"><span class="tp-price">' + money(t.paid, 18) + '</span><span class="btn sm sec tp-qr">' + (t.rep ? 'Replaced' : ci && !t.upg ? lu('ticket', 20) + ' View ticket' : lu('qr-code', 20) + ' Show QR') + '</span></div>'
     + '</div>';
-  // a linked card or wristband sits outside the ticket, under it, joined by a link icon
+  return tLinks(t, main);
+}
+// a linked card or wristband sits outside the ticket, under it, joined by a link icon (shared by the V1 card and the V2 QR card)
+function tLinks(t, main) {
   const rl = rsOf(t.id);   // listed for resale: a row under the ticket with its asking price; tap to manage
   if (rl) return '<div class="tp-grp" data-tier="' + t.tier + '">' + main + '<div class="tp-lc tp-lc-first rs-lc" role="button" tabindex="0" data-act="u_rmanage" data-id="' + t.id + '" aria-label="Listed for sale at ' + rsEach(t, rl.p) + ' riyals. Manage listing"><span class="sm-tile uc-art tp-lc-ic rs-lc-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + HM_ITEMS[1][2] + '</svg></span><span class="tp-lc-tx"><b>Listed for sale</b><small>' + money(rsEach(t, rl.p), 12) + ' · Waiting for a buyer</small></span>' + lu('chevron-right', 16) + '</div></div>';
   const lc = (cardOf(t) ? '<div class="tp-lc tp-lc-first tps-lc" role="button" tabindex="0" data-act="u_mycard" data-last4="' + cardOf(t) + '" aria-label="Tap and Play card ending ' + cardOf(t) + tpPkSay(cardOf(t)) + ', linked to this ticket. View card">' + tpThumb('', cardOf(t)) + tpText(cardOf(t), 1) + lu('chevron-right', 16) + '</div>' : '') + (bandOf(t) ? '<div class="tp-lc' + (cardOf(t) ? '' : ' tp-lc-first') + '" role="button" tabindex="0" data-act="u_wband" data-id="' + t.id + '" aria-label="Wristband, linked to this ticket. View wristband pass"><span class="sm-tile uc-art prem tp-lc-ic" aria-hidden="true">' + wbIc(24) + '</span><span class="tp-lc-tx"><b>Wristband</b><small>Collect at the venue</small></span>' + lu('chevron-right', 16) + '</div>' : '');
   return lc ? '<div class="tp-grp" data-tier="' + t.tier + '">' + main + lc + '</div>' : main;
 }
+// ---------- My tickets V2: the QR up front, one ticket per swipe (Config > Tickets page) ----------
+// Same parts as the V1 card (band, seat grid, perforation, QR, buttons); the price moves into the band, the number under the QR,
+// and Resell / Send sit on each ticket instead of the footer. Ticket details opens the full QR sheet (includes, notes, invoice).
+const mtV2 = () => U.mtv === 'v2';   // Cashless too: V2 uses the DS3 card in place of the existing white stub
+// Cashless has no Design card, so its switch sits under User state (left panel)
+function mtvCashless() {
+  if (document.body.dataset.flow !== 'cashless' || document.getElementById('mtvCs')) return;
+  const host = document.getElementById('ticketSw'), sw = host && host.closest('.in-sw'); if (!sw) return;
+  const row = document.createElement('div'); row.className = 'in-sw';
+  row.innerHTML = '<span class="in-k">Tickets page</span><div class="seg" id="mtvCs" role="group" aria-label="Tickets page">' + [['v1', 'V1'], ['v2', 'V2 · QR first']].map(o => '<button data-v="' + o[0] + '">' + o[1] + '</button>').join('') + '</div>';
+  sw.after(row);
+  const sync = () => row.querySelectorAll('button').forEach(b => { const on = (U.mtv === 'v2' ? 'v2' : 'v1') === b.dataset.v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  row.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; U.mtv = b.dataset.v; save(); sync(); draw(); });
+  sync();
+}
+function tcardQr(t) {
+  const ci = isCI(t);
+  const tags = (!t.rep && ci && !t.upg ? pill('Checked in', 'ci') : '') + (t.upg ? pill(C('upg.tickets.upgraded'), 'new') : '') + (t.kind === 'resale' ? pill('Resale', 'mute') : '') + (t.gift ? pill('Gift', 'mute') : '') + (rsListed(t.id) ? pill('Listed', 'ci') : '');
+  const cell = (k, v) => '<div><b>' + ltr(v) + '</b><small>' + k + '</small></div>';
+  const rs = document.body.dataset.flow === 'cashless' || curSub() === 'resell';   // Resell: the Bookings resale sub flow and Cashless
+  const main = '<div class="tp-card mt2-card" data-tier="' + t.tier + '" aria-label="' + (t.tn || tname(t.tier)) + ' ticket, ' + tLabel(t) + '">'
+    + '<div class="tp-band"><b>' + tpName(t, t.tn || tname(t.tier)) + '</b>' + (tags ? '<span class="tp-tags">' + tags + '</span>' : '') + '<span class="tp-price mt2-pr">' + money(t.paid, 16) + '</span></div>'
+    + '<div class="tp-grid' + (nsOf(t) && !nsOf(t).fcfs ? ' two' : '') + '">' + (nsOf(t) ? (nsOf(t).fcfs ? cell('Entry gate', nsOf(t).gate) + cell('Inner gate', nsOf(t).inner) + cell('Block', t.seat.blk) : cell('Entry gate', nsOf(t).gate) + cell('Admits', '1')) : cell('Block', t.seat.blk) + cell('Row', t.seat.row) + cell('Seat', t.seat.seat)) + '</div>'
+    + '<div class="tp-cut" aria-hidden="true"><i></i><i></i></div>'
+    + '<div class="mt2-qr"><div class="u-qrbig mt2-qrbox" role="img" aria-label="QR code for ticket ' + t.num + '">' + qrSvg(t.qr) + '</div><span class="mt2-no">No. ' + ltr(t.num) + '</span></div>'
+    + '<div class="mt2-act' + (rs ? '' : ' one') + '">' + (rs ? '<button class="btn sec" data-act="u_resell" data-id="' + t.id + '">Resell</button>' : '') + '<button class="btn cta" data-act="u_send" data-id="' + t.id + '">Send</button></div>'   // the tapped ticket starts picked
+    + '<button class="mt2-det" data-act="u_qr" data-id="' + t.id + '">' + lu('info', 20) + '<span>Ticket details</span>' + lu('chevron-right', 18) + '</button>'
+    + '</div>';
+  return '<div class="mt2-slide" data-id="' + t.id + '">' + tLinks(t, main) + '</div>';
+}
+// Resell picker: one listing holds one ticket type, so picking another tier swaps the selection to it (returns the ids it let go)
+function rsOneTier(t) {
+  if (S.screen !== 'rsel' || !t) return [];
+  const gone = SND.ids.filter(i => { const x = tk(i); return x && x.tier !== t.tier; });
+  if (!gone.length) return [];
+  SND.ids = SND.ids.filter(i => !gone.includes(i)); gone.forEach(i => { delete SND.off[i]; });
+  setTimeout(() => toast('One ticket type per listing', ''), 80); return gone;   // after the picker redraws, or the redraw clears it
+}
+// the picker opens with the tapped ticket picked; bring it into view (it may sit below the fold, behind the footer)
+const pickedIntoView = () => setTimeout(() => { const b = document.querySelector('#screen [aria-pressed="true"][data-id], #screen [aria-checked="true"]'), card = b && (b.closest('.tp-card, .tp-grp, .ss-row, li') || b); const sc = document.getElementById('screen').getBoundingClientRect(); if (card && card.getBoundingClientRect().bottom > sc.top + sc.height * 0.7) card.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 350);
+function mtList2(list) {
+  const n = list.length;
+  return '<div class="mt2"><div class="v2-car mt2-car" aria-label="Your tickets, swipe to see the next one">' + list.map(tcardQr).join('') + '</div>'
+    + (n > 1 ? '<div class="mt2-pg"><div class="v2-dots mt2-dots">' + list.map((t, i) => '<button class="v2-dot' + (i ? '' : ' on') + '" aria-label="Show ticket ' + (i + 1) + '" data-act="u_mt2go" data-i="' + i + '"></button>').join('') + '</div><span class="mt2-ct" aria-live="polite">1/' + n + '</span></div>' : '') + '</div>';
+}
+function mt2Wire() {
+  const car = document.querySelector('#screen .mt2-car'); if (!car || car._w) return; car._w = true;
+  const at = i => { const c = car.children[i]; return c ? c.offsetLeft - (car.clientWidth - c.offsetWidth) / 2 : 0; };
+  const cur = () => [...car.children].reduce((b, c, i) => (Math.abs(at(i) - car.scrollLeft) < Math.abs(at(b) - car.scrollLeft) ? i : b), 0);
+  const show = i => { document.querySelectorAll('#screen .mt2-dots .v2-dot').forEach((d, j) => { d.classList.toggle('on', j === i); d.setAttribute('aria-current', j === i); }); const ct = document.querySelector('#screen .mt2-ct'); if (ct) ct.textContent = (i + 1) + '/' + car.children.length; };
+  if (mt2Wire.i) { car.scrollLeft = at(Math.min(mt2Wire.i, car.children.length - 1)); show(Math.min(mt2Wire.i, car.children.length - 1)); }   // a redraw keeps your place
+  let raf = 0;
+  car.addEventListener('scroll', () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; mt2Wire.i = cur(); show(mt2Wire.i); }); }, { passive: true });
+  car._go = i => car.scrollTo({ left: at(i), behavior: 'smooth' });
+  // mouse drag for the desktop preview (touch swipes natively)
+  car.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button || e.target.closest('button')) return; MT2_DOWN = { car, x: e.clientX, s: car.scrollLeft, i: cur() }; car.classList.add('is-drag'); });
+}
+new MutationObserver(() => { try { mtvCashless(); if (U && U.mtv === 'v2') mt2Wire(); } catch (e) { /* before U exists */ } }).observe(document.body, { childList: true, subtree: true });   // wire each new carousel after a redraw
+let MT2_DOWN = null;   // one pair of window listeners for every redraw
+window.addEventListener('pointermove', e => { if (MT2_DOWN) MT2_DOWN.car.scrollLeft = MT2_DOWN.s - (e.clientX - MT2_DOWN.x); });
+window.addEventListener('pointerup', e => { const d = MT2_DOWN; if (!d) return; MT2_DOWN = null; const car = d.car, dx = e.clientX - d.x, i = Math.max(0, Math.min(car.children.length - 1, d.i + (dx < -40 ? 1 : dx > 40 ? -1 : 0))); car.classList.remove('is-drag'); car._go(i); });
 
 // ---------- screens ----------
 const EV_THUMB = () => '<div class="u-ev"><div class="u-ev-art">' + luP('trophy', 28) + '</div><div><b>' + EVT() + '</b><small>' + EVV() + '</small></div></div>';
@@ -988,7 +1052,8 @@ SCREENS.umt = function () {
     // checked-in tickets sit in their own group below the others, higher tier first
     const cigrp = list => list.length ? '<div class="tp-gh tp-gh-ci"><b>' + T('Checked in', 'تم تسجيل الدخول') + '</b><span>' + tixW(list.length) + '</span></div>' + RANK.slice().reverse().flatMap(f => list.filter(t => t.tier === f)).map(one).join('') : '';
     const shown = U.tickets;
-    body += '<div class="mt-list">' + grp(shown.filter(t => !isCI(t) || t.upg)) + cigrp(shown.filter(t => isCI(t) && !t.upg))
+    if (mtV2()) { const hi = l => RANK.slice().reverse().flatMap(f => l.filter(t => t.tier === f)); body += mtList2(hi(shown.filter(t => !isCI(t) || t.upg)).concat(hi(shown.filter(t => isCI(t) && !t.upg)))) + '<div class="mt-list">' + sentSection('my', 0) + '</div>' + (NEWF() ? u3MtLine() : ''); }   // V2: higher tier first, checked in last
+    else body += '<div class="mt-list">' + grp(shown.filter(t => !isCI(t) || t.upg)) + cigrp(shown.filter(t => isCI(t) && !t.upg))
       + sentSection('my', 0) + '</div>' + (NEWF() ? u3MtLine() : '');
     if (U.retired.length) body += '<div class="u-grp"><b>' + T('Replaced tickets', 'التذاكر المستبدلة') + '</b><span>' + N(U.retired.length) + '</span></div>'
       + '<p class="u-oldn">These tickets were replaced by your upgrades.</p>'
@@ -1011,7 +1076,7 @@ SCREENS.umt = function () {
     }
   }
   return (stripOn() ? stripHdr(EVT(), U.tickets.length) : hdr({ lead: 'back', title: EVT() }))
-    + '<div class="body u-body' + (U.mtTab === 'tickets' && sendDocked() ? ' u-footpad' : '') + '" id="ubody">' + (stripOn() ? stripHero(EV().img, EV().d, EV().time, EV().venue, EV().venue) : '<div class="mt-hero" id="mtHero"><img class="ub-art" src="assets/' + EV().img + '" alt="" width="80" height="80"><div class="mt-card"><div class="mt-ev"><b class="mt-name" id="mtName">' + EV().title + '</b><small>' + EV().dl + ' \u00b7 ' + EV().time + '</small><small class="mt-loc" data-act="u_maps" data-q="' + EV().venue + '" role="button" tabindex="0">' + lu('diamond-turn-right', 14) + '' + EV().venue + '</small></div><button class="mt-dir" data-act="u_maps" data-q="' + EV().venue + '" aria-label="Directions">' + lu('diamond-turn-right', 22) + '</button></div></div>') + '<div class="u-ut" role="tablist">' + tab('tickets', 'Tickets', U.tickets.length) + tab('addons', C('upg.addons.tab'), U.addons.length) + '</div>' + topBanner + body + '</div>' + (U.mtTab === 'tickets' ? sendBar(curSub() === 'resell') : '');
+    + '<div class="body u-body' + (U.mtTab === 'tickets' && sendDocked() && !mtV2() ? ' u-footpad' : '') + (U.mtTab === 'tickets' && mtV2() ? ' mt2-body' : '') + '" id="ubody">' + (stripOn() ? stripHero(EV().img, EV().d, EV().time, EV().venue, EV().venue) : '<div class="mt-hero" id="mtHero"><img class="ub-art" src="assets/' + EV().img + '" alt="" width="80" height="80"><div class="mt-card"><div class="mt-ev"><b class="mt-name" id="mtName">' + EV().title + '</b><small>' + EV().dl + ' \u00b7 ' + EV().time + '</small><small class="mt-loc" data-act="u_maps" data-q="' + EV().venue + '" role="button" tabindex="0">' + lu('diamond-turn-right', 14) + '' + EV().venue + '</small></div><button class="mt-dir" data-act="u_maps" data-q="' + EV().venue + '" aria-label="Directions">' + lu('diamond-turn-right', 22) + '</button></div></div>') + '<div class="u-ut" role="tablist">' + tab('tickets', 'Tickets', U.tickets.length) + tab('addons', C('upg.addons.tab'), U.addons.length) + '</div>' + topBanner + body + '</div>' + (U.mtTab === 'tickets' && !mtV2() ? sendBar(curSub() === 'resell') : '');   // V2: Resell and Send are on each ticket
 };
 
 // tickets of another event (mock, read only)
@@ -1019,10 +1084,10 @@ SCREENS.uev = function () {
   const e = OEV[U.ev] || OEV[0];
   const q = encodeURIComponent(e.name + ', ' + e.venue).replace(/'/g, '');
   return (stripOn() ? stripHdr(e.name, e.tickets.length) : hdr({ lead: 'back', title: e.name }))
-    + '<div class="body u-body' + (U.evTab === 'addons' || !sendDocked() ? '' : ' u-footpad') + '" id="ubody">' + (stripOn() ? stripHero(e.img, bcDay(e.date, e.off), e.date.split(' · ')[1], e.venue, q) : '<div class="mt-hero" id="mtHero"><img class="ub-art" src="assets/' + e.img + '" alt="" width="80" height="80"><div class="mt-card"><div class="mt-ev"><b class="mt-name" id="mtName">' + e.name + '</b><small>' + e.date + '</small><small class="mt-loc" data-act="u_maps" data-q="' + encodeURIComponent(e.name + ', ' + e.venue).replace(/'/g, '') + '" role="button" tabindex="0">' + lu('diamond-turn-right', 14) + '' + e.venue + '</small></div><button class="mt-dir" data-act="u_maps" data-q="' + encodeURIComponent(e.name + ', ' + e.venue).replace(/'/g, '') + '" aria-label="Directions">' + lu('diamond-turn-right', 22) + '</button></div></div>')
+    + '<div class="body u-body' + (U.evTab === 'addons' || !sendDocked() || mtV2() ? '' : ' u-footpad') + (U.evTab !== 'addons' && mtV2() ? ' mt2-body' : '') + '" id="ubody">' + (stripOn() ? stripHero(e.img, bcDay(e.date, e.off), e.date.split(' · ')[1], e.venue, q) : '<div class="mt-hero" id="mtHero"><img class="ub-art" src="assets/' + e.img + '" alt="" width="80" height="80"><div class="mt-card"><div class="mt-ev"><b class="mt-name" id="mtName">' + e.name + '</b><small>' + e.date + '</small><small class="mt-loc" data-act="u_maps" data-q="' + encodeURIComponent(e.name + ', ' + e.venue).replace(/'/g, '') + '" role="button" tabindex="0">' + lu('diamond-turn-right', 14) + '' + e.venue + '</small></div><button class="mt-dir" data-act="u_maps" data-q="' + encodeURIComponent(e.name + ', ' + e.venue).replace(/'/g, '') + '" aria-label="Directions">' + lu('diamond-turn-right', 22) + '</button></div></div>')
     + '<div class="u-ut" role="tablist"><button class="' + (U.evTab !== 'addons' ? 'on' : '') + '" role="tab" aria-selected="' + (U.evTab !== 'addons') + '" data-act="u_evtab" data-k="tickets">Tickets<i>' + N(e.tickets.length) + '</i></button><button class="' + (U.evTab === 'addons' ? 'on' : '') + '" role="tab" aria-selected="' + (U.evTab === 'addons') + '" data-act="u_evtab" data-k="addons">' + C('upg.addons.tab') + '</button></div>'
-    + (U.evTab === 'addons' ? addonsEmpty() + '</div>' : '<div class="mt-list">' + (e.tickets.length ? '<div class="tp-gh"><b>' + e.tn + '</b><span>' + tixW(e.tickets.length) + '</span></div>' + e.tickets.map(tcard).join('') : '') + tpKeptBlock('ev', U.ev) + sentSection('ev', U.ev) + '</div></div>')
-    + (U.evTab === 'addons' ? '' : sendBar());
+    + (U.evTab === 'addons' ? addonsEmpty() + '</div>' : (mtV2() && e.tickets.length ? mtList2(e.tickets) + '<div class="mt-list">' : '<div class="mt-list">' + (e.tickets.length ? '<div class="tp-gh"><b>' + e.tn + '</b><span>' + tixW(e.tickets.length) + '</span></div>' + e.tickets.map(tcard).join('') : '')) + tpKeptBlock('ev', U.ev) + sentSection('ev', U.ev) + '</div></div>')
+    + (U.evTab === 'addons' || (mtV2() && e.tickets.length) ? '' : sendBar());   // V2: Send is on each ticket
 };
 
 // Bookings tab rows. New purchases from the ticket flow go on top; a wristband order is collected from its row.
@@ -1627,18 +1692,18 @@ const RS_PRICES = [['same', 1, 'Same price', 'Sells fastest'], ['x125', 1.25, '2
 let RS = { ids: [], p: 'same' };
 const rsOf = id => (U.rlist || []).find(l => l.ids.includes(id));
 const rsListed = id => !!rsOf(id);
-const rsSel = () => U.tickets.filter(t => RS.ids.includes(t.id));
+const rsSel = () => RS.ids.map(tk).filter(Boolean);   // booking tickets or a Cashless event's (OEV) tickets
 const rsMult = p => (RS_PRICES.find(x => x[0] === (p || RS.p)) || RS_PRICES[0])[1];
 const rsEach = (t, p) => Math.round(t.paid * rsMult(p));
 const rsTotal = () => rsSel().reduce((a, t) => a + rsEach(t), 0);
 const rsSub = t => nsOf(t) ? 'Entry gate ' + ltr(nsOf(t).gate) + ' · Admits 1' : 'Block ' + ltr(t.seat.blk) + ' · Row ' + ltr(t.seat.row) + ' · Seat ' + ltr(t.seat.seat);
 // the event and the tickets being listed, each with its asking price (same card as Tickets sent)
-const rsCard = () => { const ts = rsSel();
-  return '<div class="sx-card"><div class="sx-ev"><img src="assets/' + EV().img + '" alt="" width="52" height="52"><div><b>' + EVT() + '</b><small>' + EV().city + '</small></div></div>'
+const rsCard = () => { const ts = rsSel(), o = SND.src === 'ev' && OEV[SND.ev];   // a Cashless event's tickets show that event
+  return '<div class="sx-card"><div class="sx-ev"><img src="assets/' + (o ? o.img : EV().img) + '" alt="" width="52" height="52"><div><b>' + (o ? o.name : EVT()) + '</b><small>' + (o ? o.venue : EV().city) + '</small></div></div>'
     + '<div class="sx-h">' + tixW(ts.length) + '</div>'
     + ts.map(t => '<div class="sx-row"><span class="sx-rt">' + tierTile(t.tier) + '</span><div class="sx-rx"><b>' + sndGroup(t) + ' ' + ltr('***' + t.num.slice(-6)) + '</b><small>' + rsSub(t) + '</small></div><span class="sx-rp">' + money(rsEach(t), 14) + '</span></div>').join('') + '</div>'; };
 // step 1: the Send tickets picker, worded for resale (tickets already listed or checked in are left out)
-SCREENS.rsel = () => pageFromSheet('ssel', '').replace('Choose tickets to send', 'Choose tickets to resell').replace(' you can send', ' you can resell').replace('No tickets to send', 'No tickets to resell').replace('All your tickets have already been sent or can’t be transferred.', 'Your tickets are already listed for sale, or can’t be resold.').replace(/data-act="u_scont"/g, 'data-act="u_rcont"');
+SCREENS.rsel = () => pageFromSheet('ssel', '').replace('Choose tickets to send', 'Choose tickets to resell').replace(' you can send</p>', ' you can resell. One ticket type per listing.</p>').replace('No tickets to send', 'No tickets to resell').replace('All your tickets have already been sent or can’t be transferred.', 'Your tickets are already listed for sale, or can’t be resold.').replace(/data-act="u_scont"/g, 'data-act="u_rcont"');
 // step 2: price per ticket, from the price paid up to 1.5x
 SCREENS.rprice = function () {
   const ts = rsSel(), paid = ts.length ? ts[0].paid : 0;
@@ -2423,6 +2488,7 @@ SHEETS.uqr = function () {
     +   '<div class="pq-two"><div><small>' + (nsOf(t) ? 'Valid on' : 'Entry') + '</small><b>' + (nsOf(t) ? nsOf(t).date + ' ' + new Date().getFullYear() : ui.entry) + '</b></div><div><small>Price paid</small><b>' + money(t.paid, 14) + '</b></div></div>'
     +   (inc.length ? '<div class="pq-perf pq-perf-inc" aria-hidden="true"><i></i><i></i></div><div class="pq-incl">Includes</div><ul class="pq-inc">' + inc.map(k => '<li><span class="pq-ii">' + luP(({ entry: 'ticket', stand: 'users', seat: 'armchair', fan: 'gamepad-2', hall: 'trophy', lounge: 'sofa', fast: 'zap', meal: 'utensils', front: 'eye', gift: 'gift', snack: 'cup-soda', park: 'car', parkv: 'car', jersey: 'shirt', cap: 'shopping-bag' })[k] || 'ticket', 18) + '</span><span class="pq-it">' + pname(k) + (t.extras.includes(k) ? '<em>Added extra</em>' : '') + '</span></li>').join('') + '</ul>' : '')
     + '</div>'
+    + (!t.rep && sndOk(t) && (t.ev !== undefined ? !(OEV[t.ev] && OEV[t.ev].sentBy) : t.kind === 'primary') ? (rsCta => '<div class="mt2-act pq-act' + (rsCta ? '' : ' one') + '">' + (rsCta ? '<button class="btn sec" data-act="u_resell" data-id="' + t.id + '">Resell</button>' : '') + '<button class="btn cta" data-act="u_send" data-id="' + t.id + '">Send</button></div>')(document.body.dataset.flow === 'cashless' || curSub() === 'resell') : '')   // Resell and Send for this ticket, as on the V2 card
     + (t.rep ? '<div class="pq-note"><span class="pq-ni" aria-hidden="true">' + lu('info', 18) + '</span><div><b>This ticket was replaced</b><p>Replaced by your upgrade to ' + tname(t.to || 'prem') + '. Use your upgraded ticket.</p></div></div>' : '') + (t.upg ? '<div class="pq-note"><span class="pq-ni" aria-hidden="true">' + lu('info', 18) + '</span><div><b>This is your upgraded ticket</b><p>Your QR will be scanned at the ' + tname(t.tier) + ' zone entry gate.</p></div></div>' : '')
     + (t.ev !== undefined && OEV[t.ev] && OEV[t.ev].sentBy ? '<div class="rown uq-by"><img src="assets/avatar.webp" alt=""><div><b>' + OEV[t.ev].sentBy + '</b><small>Ticket owner</small></div></div>' : '<button class="uq-sum uq-sum2" ' + (t.ev !== undefined ? 'data-act="u_origsum" data-ev="' + t.ev + '"' : t.upg && U.orders.length ? 'data-act="u_ordsum" data-id="' + U.orders[U.orders.length - 1].id + '"' : 'data-act="u_origsum"') + '>' + lu('receipt-text', 22) + '<span><b>Order and invoice</b><small>Order <bdi dir="ltr">' + (t.upg && U.orders.length ? U.orders[U.orders.length - 1].id : EV().order) + '</bdi></small></span>' + lu('chevron-right', 18) + '</button>')
     + '</div></div>';
@@ -2910,7 +2976,7 @@ window.venueIntercept = function (a, el) {
     case 'u_lang': return true;
     case 'u_mycard': { S.cardAdded = false; S.homeToast = null; S.tab = 'active'; S.zc = -1; const k = (S.cards || []).findIndex(c => c.last4 === d.last4); if (k < 0) { toast('Card removed', 'It no longer shows in My cards.'); return true; } S.cur = k; S.sheet = null; go('home'); return true; }
     case 'u_wband': U.qrSel = d.id; S.sheet = 'uwb'; draw(); return true;
-    case 'u_resell': if (U.resale === 'on' && !rsBlocked()) { SND = { src: 'my', ev: U.ev, ids: [], via: '', email: '', name: '', clear: false, agree: false, off: {} }; RS = { ids: [], p: 'same' }; S.sheet = null; nav('rsel'); return true; }   // Enabled: the listing flow (the picker is the Send one)
+    case 'u_resell': if (U.resale === 'on' && !rsBlocked()) { SND = { src: S.screen === 'uev' ? 'ev' : 'my', ev: U.ev, ids: d.id ? [d.id] : [], via: '', email: '', name: '', clear: false, agree: false, off: {} }; RS = { ids: [], p: 'same' }; S.sheet = null; nav('rsel'); if (d.id) pickedIntoView(); return true; }   // Enabled: the listing flow (the picker is the Send one)
       S.sheet = 'uresell'; draw(); return true;
     case 'u_rcont': if (!SND.ids.length) return true; RS.ids = SND.ids.slice(); nav('rprice'); return true;
     case 'u_rprice': RS.p = d.k; draw(); return true;
@@ -2918,20 +2984,20 @@ window.venueIntercept = function (a, el) {
     case 'u_rslide': return rsConfirm();   // keyboard: Enter on the slider
     case 'u_rcancel': clearTimeout(window.__st); nav('rrev'); return true;
     case 'u_rshare': toast('Link copied', 'Share it so friends can buy your tickets.'); return true;
-    case 'u_rdone': nav('umt'); return true;
+    case 'u_rdone': nav(SND.src === 'ev' ? 'uev' : 'umt'); return true;   // back to the booking it came from
     case 'u_rmanage': U.rsMng = d.id; S.sheet = 'rmanage'; draw(); return true;
     case 'u_rremove': { const l = rsOf(U.rsMng), n = l ? l.ids.length : 0; U.rlist = (U.rlist || []).filter(x => x !== l); save(); closeSheet(); draw(); toast('Listing removed', (n === 1 ? 'Your ticket is' : 'Your tickets are') + ' off sale and still yours.'); return true; }
     case 'u_rrefund': toast('Refund details open here', ''); return true;
     case 'u_resellnotify': U.resellAlert = !U.resellAlert; draw(); /* the sheet stays open and shows the new state, so no toast */ return true;
-    case 'u_send': SND = { src: S.screen === 'uev' ? 'ev' : 'my', ev: U.ev, ids: [], via: '', email: '', name: '', clear: false, agree: false, off: {} }; if (new URLSearchParams(location.search).get('flow') === 'tickets' ? false : U.sendIntro === 'show' || (U.sendIntro !== 'hide' && !INTRO_SEEN.send)) { INTRO_SEEN.send = true; S.sheet = 'sintro'; track('send_intro_open'); draw(); return true; } nav('ssel'); return true;
+    case 'u_send': SND = { src: S.screen === 'uev' ? 'ev' : 'my', ev: U.ev, ids: d.id ? [d.id] : [], via: '', email: '', name: '', clear: false, agree: false, off: {} }; if (new URLSearchParams(location.search).get('flow') === 'tickets' ? false : U.sendIntro === 'show' || (U.sendIntro !== 'hide' && !INTRO_SEEN.send)) { INTRO_SEEN.send = true; S.sheet = 'sintro'; track('send_intro_open'); draw(); return true; } nav('ssel'); if (d.id) pickedIntoView(); return true;
     case 'u_sintro_go': if (S.screen === 'ssel') { S.sheet = null; draw(); return true; } nav('ssel'); return true;   // opened again from Choose tickets to send: just close it
     case 'u_sintro_open': S.sheet = 'sintro'; track('send_intro_open'); draw(); return true;
-    case 'u_spick': { const tt = tk(d.id); if (tt && !sndOk(tt)) return true; const i = SND.ids.indexOf(d.id); if (i >= 0) { SND.ids.splice(i, 1); delete SND.off[d.id]; } else SND.ids.push(d.id); pickAnim([d.id]); return true; }
+    case 'u_spick': { const tt = tk(d.id); if (tt && !sndOk(tt)) return true; const i = SND.ids.indexOf(d.id); let gone = []; if (i >= 0) { SND.ids.splice(i, 1); delete SND.off[d.id]; } else { gone = rsOneTier(tt); SND.ids.push(d.id); } pickAnim([d.id].concat(gone)); return true; }
     case 'u_scard': {   // send this ticket's card with it, or keep it; the ticket stays selected. Updated in place so focus stays on the switch
       const tt = tk(d.id); if (!tt || !cardOf(tt) || !SND.ids.includes(d.id)) return true;
       if (SND.off[d.id]) delete SND.off[d.id]; else SND.off[d.id] = true;
       const off = !!SND.off[d.id], pk = el.closest('.tps-pk'); pk.classList.toggle('off', off); el.setAttribute('aria-checked', !off); el.querySelector('small').textContent = tpHint(off); pickAnim([]); return true; }
-    case 'u_sgrp': { const ids = sndSrc().filter(t => sndGroup(t) === d.g && sndOk(t)).map(t => t.id), all = ids.every(i => SND.ids.includes(i)); SND.ids = SND.ids.filter(i => !ids.includes(i)); if (!all) SND.ids = SND.ids.concat(ids); else ids.forEach(i => { delete SND.off[i]; }); pickAnim(ids); return true; }
+    case 'u_sgrp': { const ids = sndSrc().filter(t => sndGroup(t) === d.g && sndOk(t)).map(t => t.id), all = ids.every(i => SND.ids.includes(i)); SND.ids = SND.ids.filter(i => !ids.includes(i)); let gone = []; if (!all) { gone = ids.length ? rsOneTier(tk(ids[0])) : []; SND.ids = SND.ids.concat(ids); } else ids.forEach(i => { delete SND.off[i]; }); pickAnim(ids.concat(gone)); return true; }
     case 'u_scont': if (!SND.ids.length) return true; S.sheet = 'swhy'; draw(); return true;
     case 'u_svia': SND.via = d.k; SND.tried = false; S.sheet = null; if (d.k === 'email') nav('sinv'); else { nav('slinkgen'); clearTimeout(window.__st); window.__st = setTimeout(() => { if (S.screen !== 'slinkgen') return; sndApply(); nav('slink'); }, 1600); } return true;
     case 'u_sclear': SND.clear = true; draw(); return true;
@@ -3171,6 +3237,7 @@ window.venueIntercept = function (a, el) {
   if (a === 'enotify') { const r = _vi4 ? _vi4(a, el) : false; if (S.e && S.e.notify) setTimeout(() => { if (S.screen === 'eedp' && S.e.notify) rsMailBanner('b_alert'); }, 1800); return r; }
   if (a === 'u_resellnotify') { const r = _vi4 ? _vi4(a, el) : false; if (U.resellAlert) setTimeout(() => { if (U.resellAlert) rsMailBanner('s_alert'); }, 900); return r; }
   switch (a) {
+    case 'u_mt2go': { const car = document.querySelector('#screen .mt2-car'); if (car && car._go) car._go(+d.i); return true; }   // My tickets V2 dots
     case 'r_msgmail': RS_BACK = null; nav('rsmail'); return true;
     case 'r_msgban': document.querySelectorAll('.rs-ban').forEach(n => n.remove()); U.rsM = d.k; save(); RS_BACK = { screen: S.screen }; S.sheet = null; if (USCR.includes(S.screen)) nav('rsmail'); else { S.screen = 'rsmail'; draw(); } return true;
     case 'r_msgback': if (RS_BACK) { const b = RS_BACK; RS_BACK = null; if (USCR.includes(b.screen)) nav(b.screen); else { S.screen = b.screen; draw(); } return true; } nav('rslock'); return true;
@@ -3452,12 +3519,13 @@ function buildPanel() {
   el.innerHTML = acc('ustate', seg('cfgv', 'Upgrade page layout', [['v2', 'Horizontal'], ['v1', 'Vertical']]) + seg('tdet', 'Tier details', [['list', 'List'], ['para', 'Paragraph']]) + phase + stock + pay + msgSel)
     + acc('uresale', seg('resale', 'Resale', [['off', 'Disabled'], ['on', 'Enabled']])
       + seg('rsBlock', 'This ticket', [['no', 'Can be resold'], ['yes', 'Can’t be resold']])   // Enabled only
+      + seg('mtv', 'Tickets page', [['v1', 'V1'], ['v2', 'V2 · QR first']])   // also in the Design card; the Resell sub flow has none
       + '<div class="in-sw"><span class="in-k">Messages</span><select id="rsMsg" aria-label="Resale messages"><option value="">Pick a message</option>' + RSM.map(o => '<option value="' + o[0] + '">' + o[1] + '</option>').join('') + '</select></div>')   // Resell tickets sub flow only: has the organiser opened resale?
     + acc('utools', seg('cardSend', 'Send Tap & Play card', [['optional', 'Optional'], ['included', 'Included']]) + seg('sendIntro', 'Send intro sheet', [['once', 'Once'], ['show', 'Always'], ['hide', 'Hide']]) + seg('upIntro', 'Upgrade intro sheet', [['once', 'Once'], ['show', 'Always'], ['hide', 'Hide']]));
   // how the tickets look: design-switch.js moves this block into the Design card
   const look = document.createElement('div'); look.id = 'uLook';
   const pickOne = (k, label, list) => '<div class="in-sw"><span class="in-k">' + label + '</span><select data-k="' + k + '" aria-label="' + label + '">' + list.map(o => '<option value="' + o[0] + '">' + o[1] + '</option>').join('') + '</select></div>';
-  look.innerHTML = seg('confv', 'Confirmation screen', [['card', 'Ticket card'], ['summary', 'Summary']]) + pickOne('introv', 'Intro sheet design', [['steps', 'Short steps'], ['now', 'Old design'], ['preview', 'Before and after'], ['slides', 'Slides']]) + pickOne('himg', 'Tickets header image', [['strip', 'Strip'], ['banner', 'Banner'], ['simple', 'Simple'], ['square', 'Square']]) + pickOne('tstyle', 'Ticket style', [['light', 'Light'], ['dark', 'Dark'], ['neutral', 'Neutral']]) + pickOne('tcol', 'Ticket colours', [['tier', 'By tier'], ['violet', 'WBK violet']]);
+  look.innerHTML = seg('mtv', 'Tickets page', [['v1', 'V1'], ['v2', 'V2 · QR first']]) + seg('confv','Confirmation screen', [['card', 'Ticket card'], ['summary', 'Summary']]) + pickOne('introv', 'Intro sheet design', [['steps', 'Short steps'], ['now', 'Old design'], ['preview', 'Before and after'], ['slides', 'Slides']]) + pickOne('himg', 'Tickets header image', [['strip', 'Strip'], ['banner', 'Banner'], ['simple', 'Simple'], ['square', 'Square']]) + pickOne('tstyle', 'Ticket style', [['light', 'Light'], ['dark', 'Dark'], ['neutral', 'Neutral']]) + pickOne('tcol', 'Ticket colours', [['tier', 'By tier'], ['violet', 'WBK violet']]);
   look.querySelectorAll('select').forEach(x => { x.value = U[x.dataset.k]; x.onchange = () => { U[x.dataset.k] = x.value; if (x.dataset.k === 'introv') S.sheet = document.body.dataset.sub === 'upgrade' ? 'uintro' : 'sintro'; save(); draw(); }; });   // picking an intro design opens that sheet
   look.addEventListener('click', e => { const b = e.target.closest('.seg[data-k] button'); if (b) { U[b.parentNode.dataset.k] = b.dataset.v; save(); draw(); } });
   el.appendChild(look);
@@ -3481,6 +3549,7 @@ function syncPanel() {
   const sk = el.querySelector('#uStock'); if (sk && sk.value !== U.stock) sk.value = U.stock;
   const ms = el.querySelector('#uMsg'); if (ms && ms.value !== msgM()) ms.value = msgM();
   if (U.rsBlock !== 'yes') U.rsBlock = 'no';
+  if (U.mtv !== 'v2') U.mtv = 'v1';   // My tickets layout
   if ('rsWhy' in U) delete U.rsWhy;   // the old 4-reason picker
   if (bookTickets('same').some(t => /^b\d/.test(t.id))) { withBook('same', () => { U.tickets = U.tickets.filter(t => !/^b\d/.test(t.id)); }); save(); }   // resale buys used to join this booking; now each is its own
   { const r = el.querySelector('.seg[data-k="rsBlock"]'), row = r && r.closest('.in-sw'); if (row) row.style.display = U.resale === 'on' ? '' : 'none'; }   // only while resale is Enabled
