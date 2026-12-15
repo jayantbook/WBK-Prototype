@@ -67,3 +67,45 @@
 
 .xtk:focus-visible,.xtk-lc:focus-visible{outline:2px solid var(--content-primary);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.xtk-sel{transition:none}}
+
+/* Cashless V1 ticket page: the existing design's ticket (.etk in existing/css/existing.css), DS3 colours (SCREENS.uxtk / xSheet in js/upgrades.js) */
+#screen .body.xs-page{display:flex;flex-direction:column;overflow:hidden;padding:var(--sp-2) 0 var(--sp-4)}
+/* the swipe row, as the existing .car: one ticket per view, the next one peeking, snap per ticket; each ticket fills the height */
+.xcar{flex:1;min-height:0;display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding:0 var(--sp-5);padding:0 var(--sp-5);scrollbar-width:none;overscroll-behavior-x:contain;cursor:grab}
+.xcar::-webkit-scrollbar{display:none}
+.xcar.one{cursor:default}
+.xcar.dragging{scroll-snap-type:none;cursor:grabbing;user-select:none}
+.xcar:focus-visible{outline:2px solid var(--content-primary);outline-offset:-2px}
+.xcar>.xet{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;min-height:0;overflow-y:auto;scrollbar-width:none}
+.xcar>.xet::-webkit-scrollbar{display:none}
+.xcar>.xet>*{flex:none}
+.xcar>.xet>.xet-ban{flex:0 1 114px;min-height:56px;height:auto}
+.xcar>.xet>.xet-acts{margin-top:auto;position:sticky;bottom:0;background:inherit}
+.xcar img{-webkit-user-drag:none}
+#screen:has(#xcar) .hdr .mid>*{text-align:center}   /* event name and 1/3 centred, as the existing ticket screen */
+.xet{border-radius:12px;background:var(--bg-inverse);color:var(--content-inverse);overflow:hidden}
+.xet-hd{height:34px;display:flex;justify-content:space-between;align-items:center;padding:0 8px}
+.xet-ban{display:block;width:100%;height:114px;object-fit:cover}
+.xet-cat{display:grid;place-items:center;height:32px;background:var(--content-warning);color:var(--content-inverse);font-size:16px;font-weight:700}
+.xet-name{margin:0;padding:12px;font-size:18px;line-height:24px;font-weight:600}
+.xet-qr{position:relative;width:178px;height:178px;margin:8px auto 0;padding:8px;box-sizing:border-box}
+.xet-qr::before{content:"";position:absolute;inset:0;background:
+  linear-gradient(var(--bg-accent),var(--bg-accent)) right 0 top 0/48% 4px no-repeat,
+  linear-gradient(var(--bg-accent),var(--bg-accent)) left 0 top 0/4px 48% no-repeat,
+  linear-gradient(var(--bg-accent),var(--bg-accent)) right 0 bottom 0/4px 48% no-repeat,
+  linear-gradient(var(--bg-accent),var(--bg-accent)) left 0 bottom 0/48% 4px no-repeat}
+.xet-qr svg{display:block;width:100%;height:100%;fill:var(--content-inverse)}
+.xet-qr.sc svg{opacity:.35}
+.xet-qr .pq-stamp{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%) rotate(-12deg)}
+.xet-num{text-align:center;font-size:14px;line-height:20px;padding:8px 0 19px}
+.xet-seats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:8px 16px 16px}
+.xet-seats .xtk-k{font-size:14px;line-height:20px}
+.xet-seats b{display:block;font-size:18px;line-height:28px;font-weight:700}
+.xet .xtk-lc{border-radius:0;border-inline:0}
+.xet-meta{display:grid;grid-template-columns:1fr 1fr;row-gap:16px;padding:16px;border-top:1px solid color-mix(in srgb,var(--content-inverse) 14%,transparent)}
+.xet-meta small{display:block;font-size:12px;line-height:16px;font-weight:700;text-transform:uppercase}
+.xet-meta b{display:block;font-size:14px;line-height:20px;font-weight:700}
+.xet-meta b.pk{color:var(--bg-accent);font-weight:600;text-decoration:underline}
+.xet-acts{display:flex;gap:8px;padding:12px;border-top:1px solid color-mix(in srgb,var(--content-inverse) 14%,transparent)}
+.xet-acts .btn{flex:1 1 0;min-width:0;margin:0;height:52px;border-radius:8px;font-size:18px;font-weight:700}
+.xet-acts .btn.sec{background:var(--bg-inverse);color:var(--content-inverse);border:1px solid color-mix(in srgb,var(--content-inverse) 18%,transparent)}

@@ -43,6 +43,15 @@
     let v = 'optional'; try { v = (JSON.parse(localStorage.getItem('wbk.tu.v1')) || {}).cardSend === 'included' ? 'included' : 'optional'; } catch (e) {}
     cardBox.querySelectorAll('button').forEach(b => { const on = b.dataset.xcard === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   };
+  // Existing design, Resell tickets: the Resale switch of the DS3 Config (hidden here), so the existing Resell button can show both states
+  const rsBox = document.createElement('div'); rsBox.className = 'in-sw xcard-pick'; rsBox.hidden = true;
+  rsBox.innerHTML = '<span class="in-k">Resale</span><div class="seg" role="group" aria-label="Resale"><button type="button" data-xrs="off">Disabled</button><button type="button" data-xrs="on">Enabled</button></div>';
+  cardBox.after(rsBox);
+  const showRs = () => {
+    let v = 'off'; try { v = (JSON.parse(localStorage.getItem('wbk.tu.v1')) || {}).resale === 'on' ? 'on' : 'off'; } catch (e) {}
+    rsBox.querySelectorAll('button').forEach(b => { const on = b.dataset.xrs === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  };
+  rsBox.addEventListener('click', e => { const b = e.target.closest('button[data-xrs]'); if (!b || b.classList.contains('on')) return; const t = document.querySelector('#uPanel .seg[data-k="resale"] button[data-v="' + b.dataset.xrs + '"]'); if (t) { t.click(); showRs(); } });
   cardBox.addEventListener('click', e => { const b = e.target.closest('button[data-xcard]'); if (!b || b.classList.contains('on')) return; const t = document.querySelector('#uPanel .seg[data-k="cardSend"] button[data-v="' + b.dataset.xcard + '"]'); if (t) { t.click(); showCard(); } });
 
   let frame = null, design = 'revamped';
@@ -51,13 +60,14 @@
   const exHome = () => design === 'existing' && (isWl() || (isBk() && bkHome));
   const atHome = () => !frame && typeof S !== 'undefined' && ['vhome', 'discover'].includes(S.screen);
   const tp = () => isBk() && sub === 'sendtp';
+  // Send and Resell use the plain booking; only Ticket Upgrades loads the upgrade one (?up=1)
   let exScreen = 'details';   // 'bookings' while the Bookings tab of the bottom bar is being opened
-  const exSrc = () => 'existing/index.html' + (!isBk() ? '' : (sub === 'sendtp' ? '?tp=1&' : sub === 'send' ? '?' : '?up=1&') + 'screen=' + exScreen);
+  const exSrc = () => 'existing/index.html' + (!isBk() ? '' : (sub === 'sendtp' ? '?tp=1&' : sub === 'send' || sub === 'resell' ? '?' : '?up=1&') + 'screen=' + exScreen);
   const showSub = () => { fillSubs(); subBox.hidden = !isBk() && !isWl(); };
   // take the revamped phone to the start of the chosen sub-flow
   const goRevamped = () => { if (design === 'revamped' && isBk() && window.uSubflow) window.uSubflow(sub); };
-  // Cashless and Resell tickets have no existing version: they are always revamped and the Design switch is hidden
-  const revampedOnly = () => !!flowSel && (flowSel.value === 'cashless' || (isBk() && sub === 'resell'));
+  // Cashless has no existing version: it is always revamped and the Design switch is hidden
+  const revampedOnly = () => !!flowSel && flowSel.value === 'cashless';   // Resell has both designs too
   let wanted = 'revamped';
   function apply(v) {
     introAfter = null;
@@ -66,6 +76,7 @@
     design = revampedOnly() ? 'revamped' : wanted;
     pick.hidden = revampedOnly();
     cardBox.hidden = !(design === 'existing' && tp()); showCard();
+    rsBox.hidden = !(design === 'existing' && isBk() && sub === 'resell'); showRs();
     document.body.dataset.design = isWl() ? 'revamped' : design;
     document.body.dataset.sub = sub;   // the home booking card shows for Ticket Upgrades only
     document.body.dataset.pdesign = isWl() ? design : exHome() ? 'existing' : '';   // Profile, and the existing home under Bookings
