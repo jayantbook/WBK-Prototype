@@ -77,7 +77,7 @@ const clock = () => {
 setInterval(() => document.querySelectorAll('.sb .t').forEach(e => { const t = clock(); if (e.textContent !== t) e.textContent = t; }), 10000);
 const sbar = () => `<div class="sb"><span class="t">${clock()}</span><i class="island"></i><span class="r"><svg width="19" height="12" viewBox="0 0 19.2 12.23" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M19.2 1.15C19.2.51 18.72 0 18.13 0h-1.06C16.48 0 16 .51 16 1.15v9.93c0 .63.48 1.15 1.07 1.15h1.06c.59 0 1.07-.52 1.07-1.15V1.15ZM11.77 2.45h1.06c.59 0 1.07.52 1.07 1.17v7.43c0 .65-.48 1.18-1.07 1.18h-1.06c-.59 0-1.07-.53-1.07-1.18V3.62c0-.65.48-1.17 1.07-1.17ZM7.43 5.09H6.37c-.59 0-1.07.54-1.07 1.19v4.76c0 .65.48 1.19 1.07 1.19h1.06c.59 0 1.07-.54 1.07-1.19V6.28c0-.65-.48-1.19-1.07-1.19ZM2.13 7.54H1.07C.48 7.54 0 8.06 0 8.71v2.34c0 .65.48 1.18 1.07 1.18h1.06c.59 0 1.07-.53 1.07-1.18V8.71c0-.65-.48-1.17-1.07-1.17Z"/></svg><svg width="17" height="12" viewBox="0 0 17.14 12.33" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.57 2.47c2.49 0 4.88.92 6.68 2.57.14.13.36.13.49 0l1.3-1.27c.06-.06.1-.15.1-.24 0-.1-.04-.18-.11-.25C12.3-1.09 4.84-1.09.11 3.28.04 3.35 0 3.43 0 3.53c0 .09.04.18.1.24l1.3 1.27c.14.13.35.13.49 0 1.8-1.65 4.19-2.57 6.68-2.57ZM8.57 6.69c1.36 0 2.66.51 3.67 1.43.14.13.35.13.48 0l1.29-1.32c.07-.07.11-.17.11-.26 0-.1-.04-.19-.1-.26-3.07-2.89-7.81-2.89-10.88 0-.07.07-.11.16-.11.26 0 .09.04.19.11.26l1.29 1.32c.13.13.34.13.48 0 1-.92 2.31-1.43 3.67-1.43ZM11.09 9.48c0 .11-.03.21-.1.28l-2.18 2.46a.33.33 0 0 1-.48 0L6.15 9.76a.4.4 0 0 1-.1-.28c0-.11.04-.21.11-.28 1.39-1.31 3.43-1.31 4.82 0 .07.07.11.17.11.28Z"/></svg><span class="bat"><i></i></span></span></div>`;
 const nav = (title, o = {}) => `<div class="nav${o.help ? ' wide' : ''}"><button class="ib" data-a="${o.act || 'back'}" aria-label="${o.close ? 'Close' : 'Back'}">${o.close ? ic.close : ic.back}</button><b>${title}</b>${o.help ? `<button class="help" data-a="noop">${ic.help}Help</button>` : o.more ? `<button class="ib" data-a="noop" aria-label="More">${ic.more}</button>` : '<span></span>'}</div>`;
-const left = () => S.tickets.filter(t => t.st === 'ok');
+const left = () => S.tickets.filter(t => t.st === 'ok' && !t.listed);   // listed for sale (resell.js): can't be sent
 
 function ticket(t, o = {}) {
   const off = t.st !== 'ok' && !o.plain, sel = o.pick && (o.picked !== undefined ? o.picked : S.sel.includes(t.seat));
@@ -89,7 +89,7 @@ function ticket(t, o = {}) {
   const act = o.act ? o.act : o.pick ? 'pick' : o.plain ? 'noop' : t.st === 'sent' ? 'txn' : t.st === 'ok' ? 'open' : 'noop';
   const date = UP ? ['27 Nov', '4:00 PM'] : TP ? ['26 Nov', '6:00 PM'] : o.date || (off ? ['15 OCT', '5:30 PM'] : ['27 Dec', '12:00 PM']);
   const html = `<button class="tk${sel ? ' sel' : ''}${off ? ' off' : ''}" data-a="${act}" data-seat="${t.seat}">
-    <span class="main"><span class="no" style="display:block"><span>-</span>No. ***229398<span>-</span></span>
+    <span class="main"><span class="no" style="display:block"><span>-</span>No. ***229398<span>-</span></span>${t.listed && !o.plain ? '<span class="lst">Listed for sale</span>' : ''}
       <span class="two"><span><label>Category</label><span class="tag" data-cat="${catOf(t)}">${TP ? 'ENTRY' : catOf(t)}</span></span><span style="text-align:end"><label>Price</label><span class="price">${sar}${o.price || (t.price ? t.price.toFixed(2) : PRICE)}</span></span></span>
       <span class="three">${t.blk ? `<span><label>Block</label><b>${t.blk}</b></span><span><label>Row</label><b>${t.row}</b></span><span><label>Seat</label><b>${t.seat}</b></span>` : TP ? '<span><label>Gate</label><b>A</b></span><span><label>Admits</label><b>1</b></span><span><label>Zone</label><b>All</b></span>' : `<span><label>Gate</label><b>1</b></span><span><label>Section</label><b>B</b></span><span><label>Seat</label><b>${t.seat}</b></span>`}</span></span>
     <span class="side">${o.pick ? `<span class="pick">${sel ? ic.check : ''}</span>` : ''}<label>Date &amp; time</label><b>${date[0]}</b><b class="time">${date[1]}</b></span>
@@ -178,12 +178,13 @@ const eticket = (t, send) => {
     ${pend ? `<div class="mid">${ic.pend}<b>Ticket sent via ${t.via === 'email' ? 'email' : 'link'}</b><p>Pending for the recipient acceptance</p><button class="pk" data-a="txn">View or cancel transaction</button>${t.via === 'email' ? `<button class="sh" data-a="r-resend">${I('<rect x="3" y="5" width="18" height="14" rx="1"/><path d="m3.5 6.5 8.5 7 8.5-7"/>', 20)}Resend email</button>` : `<button class="sh" data-a="share">${ic.up}Share link again</button>`}<u>Need help?</u></div>` : `<div class="qrwrap">${qr}</div><div class="num">No. 3784132${29333 + t.seat}</div>`}
     ${TP ? '<div class="seats two"><div><small>GATE</small><b>A</b></div><div><small>ADMITS</small><b>1</b></div></div>' : `<div class="seats"><div><small>GATE</small><b>1</b></div><div><small>BLOCK</small><b>B</b></div><div><small>SEAT</small><b>${t.seat}</b></div></div>`}
     ${mine}<div class="meta"><div><small>Date</small><b>${TP ? 'Thu, 26 Nov 2026' : 'Sat, 27 Dec 2025'}</b></div><div><small>GATE OPENS</small><b>${TP ? '4:00 PM' : '6:30 AM'}</b></div><div><small>EVENT STARTS</small><b>${TP ? '6:00 PM' : '12:00 PM'}</b></div><div><small>VENUE</small><b class="pk">${TP ? EVENT.name : 'Boulevard City'}</b></div></div>
-    ${pend ? '' : `<div class="acts"><button class="btn pink send" data-a="${send}">Send ${ic.share}</button><button class="btn resell" data-a="noop">Resell ${I('<path d="m17 3 4 4-4 4M21 7H5v3M7 21l-4-4 4-4M3 17h16v-3"/>', 24, 2)}</button></div>`}</div>`;
+    ${pend ? '' : t.listed ? `<div class="acts listed"><p class="lst-l"><span class="lst">Listed for sale</span><b>${sar}${t.listed} each</b></p><button class="btn resell" data-a="rs-remove" data-seat="${t.seat}">Remove listing</button></div>`   // resell.js: on sale, so it can't be sent or listed again
+      : `<div class="acts"><button class="btn pink send" data-a="${send}">Send ${ic.share}</button><button class="btn resell" data-a="resell" data-seat="${t.seat}">Resell ${I('<path d="m17 3 4 4-4 4M21 7H5v3M7 21l-4-4 4-4M3 17h16v-3"/>', 24, 2)}</button></div>`}</div>`;
 };
 function carousel(list, current, o) {
   const at = Math.max(0, list.findIndex(t => t.seat === current));
   return `${nav(`${EVENT.name}<small id="carn" aria-live="polite">${at + 1}/${list.length}</small>`, { close: 1, help: 1, act: o.close === 'details' ? 'details' : o.close })}
-    <div class="scroll"><div class="car${list.length > 1 ? '' : ' one'}" id="car" data-start="${at}" tabindex="0" role="group" aria-label="Tickets, swipe sideways">${list.map(t => eticket(t, o.send)).join('')}</div></div>`;
+    <div class="scroll fit"><div class="car${list.length > 1 ? '' : ' one'}" id="car" data-start="${at}" tabindex="0" role="group" aria-label="Tickets, swipe sideways">${list.map(t => eticket(t, o.send)).join('')}</div></div>`;
 }
 // after each draw: show the current ticket, keep the counter in step, and let a mouse drag it like a finger
 function wireCarousel() {
@@ -226,7 +227,7 @@ const V = {
   },
   details() {
     if (!S.tickets.length) return `${nav(EVENT.name, { more: 1, act: 'bookings' })}<div class="scroll">${noTickets('Your tickets now belong<br>to the person you sent them to')}${keptBlock()}${S.sentDone.length ? `<div class="grp"><div class="tpsent"><div class="grp-h">Sent tickets</div>${S.sentDone.map(t => ticket(t)).join('')}</div></div>` : ''}<button class="link" style="margin-inline:auto" data-a="bookings">Back to bookings</button></div>`;
-    const parking = S.tab === 'parking', n = left().length;
+    const parking = S.tab === 'parking', n = S.tickets.filter(t => t.st === 'ok').length;   // listed tickets still count; only Send leaves them out
     // Tap & Play: sent tickets sit in their own group (newest transfer first), below the tickets still here and the cards kept back
     const sent = TP && !parking ? S.tickets.filter(t => t.st === 'sent').concat(S.sentDone).sort((a, b) => b.tx - a.tx) : [];
     const mine = S.tickets.filter(t => !sent.includes(t)), cats = [...new Set(mine.map(catOf))];
@@ -236,7 +237,7 @@ const V = {
     return `${nav(EVENT.name, { more: 1, act: 'bookings' })}
     <div class="tabs pad"><button class="${parking ? '' : 'on'}" data-a="tab" data-k="tickets">Tickets (${n})</button>${TP || UP ? '' : `<button class="${parking ? 'on' : ''}" data-a="tab" data-k="parking">Parking Permits (2)</button>`}</div>
     <div class="scroll"><div class="grp" style="padding-bottom:110px">${X_up()}${parking || cats.length ? `<div class="grp-h">${TP ? 'Entry ticket' : parking ? 'GA3' : cats[0]}</div>` : ''}${list}${keptBlock()}${sent.length ? `<div class="tpsent"><div class="grp-h">Sent tickets</div>${sent.map(t => ticket(t)).join('')}</div>` : ''}</div></div>
-    ${parking ? `<button class="fab" data-a="noop">Send permits ${ic.share}</button>` : n ? `<button class="fab" data-a="select">Send tickets ${ic.share}</button>` : ''}`;
+    ${parking ? `<button class="fab" data-a="noop">Send permits ${ic.share}</button>` : left().length ? `<button class="fab" data-a="select">Send tickets ${ic.share}</button>` : ''}`;
   },
   preview() {
     const list = S.tickets.filter(t => t.st !== 'cancelled' && t.st !== 'gone');
@@ -475,5 +476,5 @@ document.addEventListener('pointerdown', e => {
 // the click that follows a drag is not a second try
 window.addEventListener('click', e => { if (dragged && e.target.closest('#slide')) e.stopPropagation(); }, true);
 // receiver.js adds the receiver, reminder and edge-case screens, then starts the page
-window.EXISTING = { ET_BADGE, toAgree, bal, CARDS, UP, carousel, TP, POSTER, what, cardRow, CARD_ART, art, cardsOf, cardWord, pack, PRESET, viewTransfer, cardNote, qr, V, ON, HOOK, I, ic, sbar, nav, ticket, evRow, linkBlock, seatLines, EVENT, draw, go, jump, toast, get S() { return S; } };
+window.EXISTING = { sar, left, evRowWhen, ET_BADGE, toAgree, bal, CARDS, UP, carousel, TP, POSTER, what, cardRow, CARD_ART, art, cardsOf, cardWord, pack, PRESET, viewTransfer, cardNote, qr, V, ON, HOOK, I, ic, sbar, nav, ticket, evRow, linkBlock, seatLines, EVENT, draw, go, jump, toast, get S() { return S; } };
 })();

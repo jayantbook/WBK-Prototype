@@ -869,6 +869,59 @@ function xTicket(t) {
   return xJoin(stub, (c ? xtkRow('card', xCardTxt(c, 1), ' role="button" tabindex="0" data-act="u_mycard" data-last4="' + c + '" aria-label="Tap and Play card ending ' + c + tpPkSay(c) + ', linked to this ticket. View card"', undefined, c) : '')
     + (b ? xtkRow('band', 'Wristband · collect at the venue', ' role="button" tabindex="0" data-act="u_wband" data-id="' + t.id + '" aria-label="Wristband, linked to this ticket. View wristband pass"') : ''));
 }
+// Cashless V1: tapping a white ticket opens the existing design's ticket detail (the .etk of existing/css/existing.css):
+// header logos, banner, category band, QR, gate details, date and venue, then Resell and Send (the card row stays on the list only).
+function xSheet(t) {
+  const ev = t.ev !== undefined ? OEV[t.ev] : null, ci = isCI(t) && !t.upg;
+  const d = String(ev ? ev.date : (nsOf(t) || {}).date || EV().dl + ' · ' + EV().time).split('·').map(x => x.trim());
+  const tm = (d[1] || '').match(/(\d+):(\d+)\s*(AM|PM)/i);
+  const opens = tm ? (h => ((h + 11) % 12 + 1) + ':' + tm[2] + ' ' + (h < 12 ? 'AM' : 'PM'))(((+tm[1] % 12) + (/PM/i.test(tm[3]) ? 12 : 0) + 23) % 24) : '';   // mock: gates open 1 hour before
+  const kv = (k, v, cls) => '<div><small>' + k + '</small><b' + (cls ? ' class="' + cls + '"' : '') + '>' + v + '</b></div>';
+  const acts = sndOk(t) && (ev ? !ev.sentBy : t.kind === 'primary');
+  return '<div class="xet">'
+    + '<div class="xet-hd"><img src="existing/assets/logo.png" alt="webook" width="57" height="17"><img src="existing/assets/riyadh-season.svg" alt="Riyadh Season" width="51" height="19"></div>'
+    + '<img class="xet-ban" src="assets/' + (ev ? ev.img : EV().img) + '" alt="">'
+    + '<div class="xet-cat">' + (t.tn || tname(t.tier)) + '</div>'
+    + '<h4 class="xet-name">' + (ev ? ev.name : EV().title) + '</h4>'
+    + '<div class="xet-qr' + (ci ? ' sc' : '') + '">' + qrSvg(t.qr) + (ci ? '<span class="stamp2 pq-stamp">SCANNED</span>' : '') + '</div>'
+    + '<div class="xet-num">No. ' + ltr(t.num) + '</div>'
+    + '<div class="xet-seats">' + xCells(t) + '</div>'
+    + '<div class="xet-meta">' + kv('Date', d[0]) + kv('Gate opens', opens || '-') + kv('Event starts', d[1] || '-') + kv('Venue', ev ? ev.venue : EV().venue, 'pk') + '</div>'
+    + (acts ? '<div class="xet-acts"><button class="btn sec" data-act="u_resell" data-id="' + t.id + '">Resell</button><button class="btn cta" data-act="u_send" data-id="' + t.id + '">Send</button></div>' : '')
+    + '</div>';
+}
+// the page around it, as the existing app's ticket screen: close, event name with "1/3", then the tickets side by side,
+// swiped like the existing carousel and sized to the screen (no page scroll). XTK_IDS: the tickets the list showed, in order.
+let XTK_IDS = [];
+SCREENS.uxtk = function () {
+  const t = tk(U.qrSel); if (!t) return hdr({ lead: 'close' });
+  const ids = (XTK_IDS.includes(U.qrSel) ? XTK_IDS : [U.qrSel]).filter(id => tk(id)), at = Math.max(0, ids.indexOf(U.qrSel));
+  const h = hdr({ lead: 'close', two: true, center: true, title: t.ev !== undefined ? OEV[t.ev].name : EV().title, sub: '<span id="xcarn" aria-live="polite">' + (at + 1) + '/' + ids.length + '</span>' });
+  setTimeout(() => xcarInit(ids, at), 0);
+  // close: back to this event's tickets
+  return (t.ev !== undefined ? h.replace('data-act="close"', 'data-act="u_ev" data-i="' + t.ev + '"') : h)
+    + '<div class="body xs-page"><div class="xcar' + (ids.length > 1 ? '' : ' one') + '" id="xcar" tabindex="0" role="group" aria-label="Tickets, swipe sideways">' + ids.map(id => xSheet(tk(id))).join('') + '</div></div>';
+};
+// after the draw: show the tapped ticket, keep "1/3" in step, and let a mouse drag the row like a finger
+function xcarInit(ids, at) {
+  const car = document.getElementById('xcar'); if (!car || car.dataset.on) return; car.dataset.on = '1';
+  const step = () => { const c = car.children[0]; return c ? c.offsetWidth + 8 : 1; };
+  car.scrollLeft = at * step() * (getComputedStyle(car).direction === 'rtl' ? -1 : 1);
+  car.addEventListener('scroll', () => { const i = Math.min(ids.length - 1, Math.round(Math.abs(car.scrollLeft) / step())), n = document.getElementById('xcarn'); if (n) n.textContent = (i + 1) + '/' + ids.length; U.qrSel = ids[i]; }, { passive: true });
+  let x0 = null, s0 = 0, moved = false;
+  car.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || ids.length < 2) return; x0 = e.clientX; s0 = car.scrollLeft; moved = false; car.classList.add('dragging'); });
+  window.addEventListener('pointermove', e => { if (x0 === null) return; const dx = e.clientX - x0; if (Math.abs(dx) > 4) moved = true; car.scrollLeft = s0 - dx; });
+  window.addEventListener('pointerup', () => { if (x0 === null) return; x0 = null; car.classList.remove('dragging'); const i = Math.round(Math.abs(car.scrollLeft) / step()); car.scrollTo({ left: i * step() * Math.sign(car.scrollLeft || 1), behavior: 'smooth' }); });
+  car.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);   // a drag is not a tap on Resell or Send
+}
+// Resell and Send on this page act as from the ticket list it was opened from (their flows return to that list)
+(fn => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn) : fn())(() => {
+  const prev = window.venueIntercept;
+  window.venueIntercept = function (a, el) {
+    if ((a === 'u_resell' || a === 'u_send') && S.screen === 'uxtk') { const t = tk(U.qrSel); if (t && t.ev !== undefined) S.screen = 'uev'; }
+    return prev ? prev(a, el) : false;
+  };
+});
 // a sent ticket stays in place, greyed, with where the transfer is
 function xSent(rec, t) {
   const link = rec.who.name === 'Anyone with the link';
@@ -3066,7 +3119,7 @@ window.venueIntercept = function (a, el) {
     case 'u_expand': U.banner = 'full'; save(); draw(); return true;
     case 'u_evtab': U.evTab = d.k; save(); draw(); return true;
     case 'u_mttab': U.mtTab = d.k; save(); draw(); return true;
-    case 'u_qr': U.qrSel = d.id; S.sheet = 'uqr'; draw(); return true;
+    case 'u_qr': U.qrSel = d.id; if (xWhite() && !mtV2() && tk(d.id) && !tk(d.id).rep) { XTK_IDS = [...document.querySelectorAll('#screen .xtk[data-act="u_qr"]')].map(e => e.dataset.id); S.sheet = null; nav('uxtk'); return true; } S.sheet = 'uqr'; draw(); return true;   // Cashless V1: the existing design's ticket page
     case 'u_showall': U.showAll = !U.showAll; save(); draw(); return true;
     case 'u_pick': { const i = U.sel.indexOf(d.id); if (i >= 0) U.sel.splice(i, 1); else { U.sel.push(d.id); track('upgrade_ticket_select'); } save(); pickAnim([d.id]); return true; }
     case 'u_grp': { const ids = U.tickets.filter(t => t.tier === d.f && upgradable(t)).map(t => t.id), all = ids.every(i => U.sel.includes(i)); U.sel = U.sel.filter(i => !ids.includes(i)); if (!all) U.sel = U.sel.concat(ids); save(); pickAnim(ids); return true; }
@@ -3481,6 +3534,19 @@ const GROUPS = [
 ];
 GROUPS.forEach(([g, names]) => { names.forEach(n => { FLOW_DESC[n] = FL[n][0]; PAGE_INFO[n] = ['You are on', n.replace('Upgrade · ', ''), FL[n][0] + '. Use the Config panel to switch language, phase, stock and payment result.']; }); FLOWS.push([g, names.map(n => [n, FL[n][1]])]); });
 FLOW_DESC['Upgrade · Total changed'] = 'Sold out at pay: upgrade removed, new total, confirm';
+// Resell sub flow: the screen notes leave out ticket upgrades (the same pages are shared with Ticket Upgrades)
+(function () {
+  const RS_NOTE = {
+    'Upgrade · Bookings tab': 'Your bookings, newest first. Open one to see its tickets, then Resell a ticket.',
+    'Upgrade · Other event tickets': 'Tickets of another event on Bookings (mock).',
+    'WBK Home': 'A “You are at <zone>” section shows the card to pay with and opens its QR. Below it are the events.'
+  };
+  const swap = (obj, k, rs) => { if (!obj || !obj[k]) return; const base = obj[k];
+    Object.defineProperty(obj, k, { configurable: true, enumerable: true, get: () => curSub() === 'resell' ? rs(base) : base, set: v => { swap(Object.defineProperty(obj, k, { value: v, writable: true, configurable: true }), k, rs); } }); };
+  Object.keys(RS_NOTE).forEach(k => swap(typeof PAGE_INFO !== 'undefined' && PAGE_INFO, k, b => [b[0], b[1], RS_NOTE[k]]));
+  GROUPS.forEach(([, names]) => names.forEach(n => { if (!RS_NOTE[n]) swap(PAGE_INFO, n, b => [b[0], b[1], b[2].replace(' Use the Config panel to switch language, phase, stock and payment result.', '')]); }));
+  swap(typeof STATE_INFO !== 'undefined' && STATE_INFO, 'WBK Home', b => Object.assign({}, b, { act: 'Open Bookings from the bottom bar, then open a booking to resell a ticket.' }));
+})();
 
 // ---------- sidebar scenario panel ----------
 // sidebar dropdowns: a dark custom list instead of the browser's own popup (the native select stays as the source of truth)

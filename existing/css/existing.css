@@ -382,10 +382,11 @@ svg{display:block;flex:none}
 .etk .meta small{display:block;font-size:12px;line-height:16px;font-weight:700}
 .etk .meta b{display:block;font-size:14px;line-height:20px;font-weight:700}
 .etk .meta b.pk{color:#ff2c79;font-weight:600;text-decoration:underline}
-.etk .acts{display:flex;flex-direction:column;gap:8px;border-top:1px solid #dcdce0;padding:12px}
-.etk .acts .btn{width:100%;height:52px;margin:0;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:18px;font-weight:700}
+.etk .acts{display:flex;flex-direction:row;gap:8px;border-top:1px solid #dcdce0;padding:12px}
+.etk .acts .btn{flex:1 1 0;min-width:0;width:auto;height:52px;margin:0;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:18px;font-weight:700}
 .etk .acts .btn svg{width:24px;height:24px}
-.etk .acts .resell{background:transparent;color:#18181b;border:1px solid #d4d4d8}
+.etk .acts .resell{order:-1;   /* side by side: Resell left, Send (main action) right, as in V2 */
+background:transparent;color:#18181b;border:1px solid #d4d4d8}
 
 /* "Upgrade your tickets" sheet (V.upintro in upgrade.js): the existing confirm sheet (.bs) with a short note */
 .bs.xi h3{margin-top:28px}
@@ -503,3 +504,38 @@ html.sheetonly .sb{visibility:hidden}   /* the home indicator stays: the sheet c
 #app:has(>.rlock)>.sb{--x-text:#fff;color:#fff}
 #app:has(>.rlock)>.sb .t{display:none}
 #app:has(>.rlock)>.home{background:#fff}
+
+/* Resell (js/resell.js) */
+.lst{display:inline-block;font-size:12px;font-weight:700;line-height:20px;padding:0 8px;border-radius:100px;background:var(--x-ink);color:var(--x-white);white-space:nowrap}
+.tk .lst{position:absolute;top:8px;right:8px;z-index:1}
+.etk .acts.listed{flex-direction:column;align-items:stretch}
+.etk .acts.listed .btn{flex:none;width:100%}
+.etk .lst-l{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:16px;color:var(--x-ink);padding:0 4px 4px}
+.etk .lst-l b{display:inline-flex;align-items:center;gap:3px}
+.rs-intro{margin:12px 24px 0;font-size:14px;line-height:20px;color:var(--x-sub)}
+.rs-sub{margin:-8px 0 20px;font-size:16px;line-height:24px;color:var(--x-sub)}
+.rs-opts{display:flex;flex-direction:column;gap:12px}
+.rs-opt{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 16px;border-radius:12px;border:1px solid var(--x-line);background:var(--x-surface);text-align:start}
+.rs-opt.on{border-color:var(--x-pink)}
+.rs-dot{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--x-mute)}
+.rs-opt.on .rs-dot{border:7px solid var(--x-pink)}
+.rs-ol{flex:1;min-width:0}
+.rs-ol b{display:block;font-size:16px;font-weight:600}
+.rs-ol small{display:block;font-size:13px;color:var(--x-sub)}
+.rs-pr{display:inline-flex;align-items:center;gap:3px;font-size:16px;font-weight:700}
+.rs-tot{display:flex;justify-content:space-between;align-items:center;font-size:16px;margin-bottom:16px;color:var(--x-sub)}
+.rs-tot b{display:inline-flex;align-items:center;gap:4px;font-size:20px;font-weight:700;color:var(--x-text)}
+.rs-rows{margin-top:16px;padding-top:12px;border-top:1px solid var(--x-line);display:flex;flex-direction:column;gap:8px;font-size:14px;color:var(--x-sub)}
+.rs-rows>div{display:flex;justify-content:space-between;align-items:center}
+.rs-rows b{display:inline-flex;align-items:center;gap:3px;color:var(--x-text);font-weight:600}
+.rs-rows .rs-get b{font-size:18px}
+.rs-m{display:inline-flex;align-items:center;gap:2px;white-space:nowrap;vertical-align:baseline}
+.etk .acts.listed .resell{order:0}
+/* Ticket screen fills the space under the header, no page scroll: the banner gives way on short screens, spare space sits above the buttons */
+.scroll.fit{display:flex;flex-direction:column;overflow:hidden}
+.scroll.fit>.car{flex:1;min-height:0;align-items:stretch;padding-bottom:16px}
+.scroll.fit .etk{display:flex;flex-direction:column;min-height:0;overflow-y:auto;scrollbar-width:none}
+.scroll.fit .etk::-webkit-scrollbar{display:none}
+.scroll.fit .etk>*{flex:none}
+.scroll.fit .etk>.ban{flex:0 1 114px;min-height:56px;height:auto}
+.scroll.fit .etk>.acts{margin-top:auto;position:sticky;bottom:0;background:inherit}
