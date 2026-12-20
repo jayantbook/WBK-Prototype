@@ -71,10 +71,10 @@
 
   const action = (icon, label, act) => '<button class="cfm-act" ' + act + '><i>' + icon + '</i><span>' + label + '</span></button>';
 
-  // what the buyer still has to do (wristband pickup, digital card); Counter-Strike has the upgrade offer instead
+  // what the buyer still has to do (wristband pickup, digital card); Counter-Strike has the upgrade intro below the actions instead (events.js csUpIntro)
   const note = (title, text) => '<div class="notice"><div class="nb"><b>' + title + '</b><p>' + text + '</p></div></div>';
   function extra(e) {
-    if (eCs(e)) return window.csUpOffer ? csUpOffer() : '';
+    if (eCs(e)) return '';   // Counter-Strike: the upgrade intro sits below the actions instead
     const gifts = eLines(e).filter(l => l.gift).map(l => (l.n > 1 ? l.n + ' × ' : '') + l.gift).join(', ');
     return (eCard(e).length ? note('Your digital card is ready', 'Show the card QR at the ride entrance.' + (gifts ? ' Includes ' + gifts + '.' : '')) : '')
       + (eBand(e).length ? note('Collect your wristband', 'Show your order QR at a venue counter to collect it before your first ride.') : '');
@@ -88,11 +88,12 @@
       + '<div class="body cfm-body"><div class="cfm-col">'
       + '<h1 class="cfm-h">Your booking is<br>confirmed</h1>'
       + '<div class="cfm-stick"><div class="cfm-stage"><div class="cfm-in">' + cardHtml(e) + '</div></div></div>'
-      + '<div class="cfm-upg">' + extra(e) + '</div>'   // upgrade offer or next steps, right under the ticket
+      + '<div class="cfm-upg">' + extra(e) + '</div>'   // upgrade note or next steps, right under the ticket
       + '<p class="cfm-mail">We sent an email with your booking details to <b>jayant@gmail.com</b></p>'
       + '<div class="cfm-acts">' + action(I.share, 'Share booking<br>details', 'data-act="cfmorder"')
       + action(I.cal, 'Add to<br>calendar', 'data-act="toast" data-m="Added to your calendar"')
       + action(I.down, 'Download<br>receipt', 'data-act="toast" data-m="Receipt downloaded"') + '</div>'
+      + (eCs(e) && window.csUpIntro ? csUpIntro() : '')   // ticket upgrades: an intro, under the actions
       + '<div class="cfm-more">'
       + '<h2>80% of visitors also booked</h2><div class="cfm-grid">' + RECS.map((r, i) => [r, i]).filter(([r]) => r[5] !== (eCs(e) ? 'cs' : eZone(e))).slice(0, 4).map(([r, i]) => rec(r, i)).join('') + '</div>'
       + '<div class="cfm-follow"><h2>Follow webook</h2><p>Presales, drops and event news first</p><div>'
@@ -247,7 +248,7 @@
     if (enter) {
       setTimeout(() => root.isConnected && confetti(root), 1750);
       // if nothing was touched, the page moves on by itself to what is below
-      setTimeout(() => { if (root.isConnected && !touched && !S.sheet && body.scrollTop < 4) scrollTo(Math.max(0, start() + SHRINK, root.querySelector('.cfm-upg').firstElementChild ? 0 : more.offsetTop - (PIN + 489.6 * SMALL) - 12), 1200); }, 2750);
+      setTimeout(() => { if (root.isConnected && !touched && !S.sheet && body.scrollTop < 4) scrollTo(Math.max(0, start() + SHRINK, root.querySelector('.cfm-upg').firstElementChild ? 0 : (root.querySelector('.cs-upi') || more).offsetTop - (PIN + 489.6 * SMALL) - 12), 1200); }, 2750);
     } else more.classList.add('seen');
   }
 })();
