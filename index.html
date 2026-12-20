@@ -30,6 +30,10 @@
 <link rel="stylesheet" href="css/tapplay-send.css">
 <link rel="stylesheet" href="css/confirm.css">
 <link rel="stylesheet" href="css/intro-options.css">
+<script>
+// opened from the iPhone home screen: size the page from the screen (see html.ios-app in css/styles.css)
+if (navigator.standalone) { const r = document.documentElement; r.classList.add('ios-app'); const h = () => r.style.setProperty('--app-h', (innerWidth < innerHeight ? screen.height : screen.width) + 'px'); h(); addEventListener('resize', h); }
+</script>
 </head>
 <body>
 <div class="shell">
