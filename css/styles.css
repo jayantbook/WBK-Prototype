@@ -1481,8 +1481,9 @@ body.mobile .stage{position:fixed!important;left:0!important;top:0!important;rig
 body.mobile .phone{width:100%;height:100%;border-radius:0;box-shadow:none}
 /* fake system chrome goes away */
 body.mobile .island,body.mobile .status,body.mobile .home-bar,body.mobile .vcam .vc-home{display:none!important}
-/* the screens were drawn with a 62px status bar on top: slide them up, keep the real safe area, and leave the real bottom inset free */
-body.mobile #screen{top:calc(-46px + env(safe-area-inset-top,0px));bottom:env(safe-area-inset-bottom,0px)}
+/* the screens were drawn with a 62px status bar on top. In a Safari tab (no top inset) slide them up and keep 16px.
+   Saved to the home screen, the real status bar overlays the page: that 62px band sits under it, so header backgrounds and scrolling content run under the clock */
+body.mobile #screen{top:calc(-62px + max(16px, env(safe-area-inset-top,0px)));bottom:env(safe-area-inset-bottom,0px)}
 body.mobile #sheet-wrap{padding-bottom:env(safe-area-inset-bottom,0px)}
 body.mobile .drawer.full{height:calc(100% - 12px - env(safe-area-inset-top,0px))}
 /* flexible width: centre what used a fixed 390 frame */
