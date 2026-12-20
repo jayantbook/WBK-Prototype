@@ -37,8 +37,6 @@
 // opened from the iPhone home screen: size the page from the screen (see html.ios-home in css/styles.css)
 if (navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) { const r = document.documentElement; r.classList.add('ios-home'); const h = () => r.style.setProperty('--app-h', (innerWidth < innerHeight ? screen.height : screen.width) + 'px'); h(); addEventListener('resize', h); }
 </script>
-<!-- TEMPORARY: readout for the iPhone home screen app; remove once the height and blur are fixed -->
-<script src="js/ios-debug.js" defer></script>
 </head>
 <body>
 <div class="shell">

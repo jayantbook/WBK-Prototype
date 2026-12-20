@@ -1489,6 +1489,13 @@ body.mobile .island,body.mobile .status,body.mobile .home-bar,body.mobile .vcam 
 body.mobile #screen{top:calc(-62px + max(16px, env(safe-area-inset-top,0px)));bottom:env(safe-area-inset-bottom,0px)}
 body.mobile #sheet-wrap{padding-bottom:env(safe-area-inset-bottom,0px)}
 body.mobile .drawer.full{height:calc(100% - 12px - env(safe-area-inset-top,0px))}
+/* iPhone home screen app: iOS 26 blurs the top of the screen under the clock, and a page cannot turn that off.
+   Screens and full sheets start 40px lower so the logo, profile photo and buttons clear the blur (backgrounds above stay plain).
+   The design already leaves 28px under the tab bar for the home bar, so the screen goes to the bottom edge */
+html.ios-home{--ios-edge:40px}
+html.ios-home body.mobile #screen{top:calc(-62px + max(16px, env(safe-area-inset-top,0px)) + var(--ios-edge));bottom:0}
+html.ios-home body.mobile .drawer.full,html.ios-home body.mobile #phone>#sheet-wrap .drawer.full{height:calc(100% - 14px - env(safe-area-inset-top,0px) - var(--ios-edge))}
+html.ios-home body.mobile #sheet-wrap .u-sheet.u-page .dh.uph{height:calc(76px + env(safe-area-inset-top,0px) + var(--ios-edge))!important;min-height:calc(76px + env(safe-area-inset-top,0px) + var(--ios-edge))!important;padding-top:calc(16px + env(safe-area-inset-top,0px) + var(--ios-edge))!important}
 /* flexible width: centre what used a fixed 390 frame */
 body.mobile .cc{left:calc(50% - 150px)}
 body.mobile .carousel .row{max-width:100%}
