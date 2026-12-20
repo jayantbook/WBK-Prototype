@@ -388,17 +388,22 @@ const EVENTS = [
   { img: 'event-5', date: 'Match · 3 Mar', t: 'Matchday: AlUla SC vs Al Orouba', city: 'AlUla, Saudi Arabia', p: '60.00', w: '75', off: '20% off' },
 ];
 const HX = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-const CATS = [
-  ['Football', HX('<circle cx="12" cy="12" r="9"/><path d="m12 8 3.5 2.5-1.3 4H9.8l-1.3-4zM12 3v5m3.5 2.5 5-1.5M14.2 14.5l3 4M9.8 14.5l-3 4M8.5 10.5l-5-1.5"/>')],
+const CATS = [   // as in the live app (Dec 2026)
   ['Sports', HX('<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v1a3 3 0 0 0 4 3M16 6h4v1a3 3 0 0 1-4 3M12 13v4m-3 3h6m-5-3h4"/>')],
-  ['Concerts', HX('<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>')],
+  ['Theater', HX('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M6.8 9.5c.6.6 1.6.6 2.2 0M15 9.5c.6.6 1.6.6 2.2 0M6.5 15c1-.9 2.5-.9 3.5 0M14 14.5c1 .9 2.5.9 3.5 0"/>')],
   ['Experiences', HX('<path d="m3 12 9-9h8a1 1 0 0 1 1 1v8l-9 9z"/><circle cx="16.5" cy="7.5" r="1.2"/>')],
+  ['Music', HX('<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>')],
   ['Flights', HX('<path d="M10 14 3 11l1-2 8 1 5-5a2 2 0 0 1 3 3l-5 5 1 8-2 1-3-7-3 3-2-1z"/>')],
   ['Hotels', HX('<rect x="5" y="5" width="14" height="15" rx="1"/><path d="M9 9h2m2 0h2M9 13h2m2 0h2M10 20v-3h4v3"/>')],
-  ['Dining', HX('<path d="M7 3v8m-3-8v5a3 3 0 0 0 6 0V3M7 11v10M17 21V3c-2 1-3 4-3 8h3"/>')],
+  ['Auctions', HX('<path d="m12.5 4.5 5 5M10.5 6.5l5 5M13 9l-6 6M3 20h10M5 17h6"/><path d="M19.5 15v4m-2-2h4" stroke="var(--content-brand-5)"/>')],
   ['More', HX('<circle cx="6" cy="6" r=".8"/><circle cx="12" cy="6" r=".8"/><circle cx="18" cy="6" r=".8"/><circle cx="6" cy="12" r=".8"/><circle cx="12" cy="12" r=".8"/><circle cx="18" cy="12" r=".8"/><circle cx="6" cy="18" r=".8"/><circle cx="12" cy="18" r=".8"/><circle cx="18" cy="18" r=".8"/>')],
 ];
 const MAIN = [['MOS', 1], ['RS25', 2], ['RSL', 3], ['MOC', 4]];
+// Search bar under the categories; once scrolled past, it sticks in the header (bindDiscover)
+// The placeholder rolls through what people can search for (first term repeated so the loop is seamless; css/styles.css hsRot)
+const HS_TERMS = ['concerts', 'football', 'hotels', 'flights', 'Riyadh Season', 'experiences'];
+const HS_PH = () => `<span class="hs-ph" aria-label="Search webook.com">Search <span class="hs-rot" aria-hidden="true"><span>${HS_TERMS.concat(HS_TERMS[0]).map(t => `<b>${t}</b>`).join('')}</span></span></span>`;
+const HSEARCH = () => `<div class="hsrch"><button class="hs-q" data-act="tabtoast" data-m="Search opens here">${ic('search', 20)}${HS_PH()}</button><i></i><button class="hs-ai" data-act="vhomeopen">${ic('tsparkle', 20)}<span>AI Mode</span></button></div>`;
 const evCard = e => `<div class="hx-ev"><div class="hx-img" style="background-image:url(assets/${e.img}.png)"><button class="hx-heart" data-act="tabtoast" data-m="Saved to favourites" aria-label="Favourite">${ic('heart', 20)}</button></div>
   <small>${e.date}</small><b>${e.t}</b><small>${e.city}</small>
   <div class="hx-pr"><span>From</span>${ic('sar', 12)}<b>${e.p}</b><s>${e.w}</s><i>${e.off}</i></div></div>`;
@@ -409,9 +414,10 @@ const ridesByDate = c => c.rides.map(r => { const st = rideSt(r, c); return st =
 function homeBelow(here = '') {
   const sq = i => `<button class="hx-sq" data-act="tabtoast" data-m="Event details open here" style="background-image:url(assets/event-${i}.png)"></button>`;
   return `${here}
-    <div class="hx-car"><div class="hx-big">${document.body.dataset.flow === 'upgrade' && document.body.dataset.sub === 'resell' ? '<button class="hx-b" data-act="eedp" data-z="tn" aria-label="Chris Brown &amp; Usher Tribute Night. Open event" style="background-image:url(assets/event-2-dec.png)"></button>' : document.body.dataset.flow === 'upgrade' ? '<button class="hx-b" data-act="eedp" data-z="cs" aria-label="Counter-Strike 2. Open event" style="background-image:url(assets/cs2.webp)"></button>' : '<button class="hx-b" data-act="eedp" aria-label="Boulevard World. Open event" style="background-image:url(assets/ev-event.png)"></button>'}</div>
+    <div class="hx-car"><div class="hx-big">${document.body.dataset.flow === 'upgrade' && document.body.dataset.sub === 'resell' ? '<button class="hx-b" data-act="rl_edphome" data-id="elissa" aria-label="Elissa &amp; Wael Jassar Concert. Open event" style="background-image:url(existing/assets/elissa.jpg)"></button><button hidden data-act="eedp" data-z="tn" aria-label="Chris Brown &amp; Usher Tribute Night (kept for the PDF captures in js/resale-setup.js)"></button>' : document.body.dataset.flow === 'upgrade' ? '<button class="hx-b" data-act="eedp" data-z="cs" aria-label="Counter-Strike 2. Open event" style="background-image:url(assets/cs2.webp)"></button>' : '<button class="hx-b" data-act="eedp" aria-label="Boulevard World. Open event" style="background-image:url(assets/ev-event.png)"></button>'}</div>
       <div class="hx-col">${document.body.dataset.flow === 'upgrade' && document.body.dataset.sub === 'resell' ? '<button class="hx-sq" data-act="eedp" data-z="cs" aria-label="Counter-Strike 2. Open event" style="background-image:url(assets/cs2.webp)"></button>' : '<button class="hx-sq" data-act="eedp" data-z="tn" aria-label="Chris Brown &amp; Usher Tribute Night. Open event" style="background-image:url(assets/event-2-dec.png)"></button>'}<button class="hx-sq" data-act="eedp" data-z="6" aria-label="Wonder Garden. Open event" style="background-image:url(assets/event-wonder.webp)"></button></div><div class="hx-col">${sq(4)}${sq(5)}</div></div>
     <div class="hx-cats">${CATS.map(([t, g]) => `<button class="hx-cat" data-act="tabtoast" data-m="${t}">${g}<b>${t}</b></button>`).join('')}</div>
+    ${HSEARCH()}
     <div class="hx-main"><p>Never miss the main events</p><div>${MAIN.map(([t, g]) => `<button data-act="tabtoast" data-m="${t}"><img src="assets/main-${g}.png" alt=""><span>${t}</span></button>`).join('')}</div></div>
     ${evSec('Theater', [1, 0, 2])}${evSec('Sports', [4, 3, 2])}
     <div class="hx-sec"><div class="hx-h"><span>Find your experience</span>${ic('chevR', 16)}</div>
@@ -758,15 +764,14 @@ const SCREENS = {
     const ticketBn = `<button class="bn-img" data-act="seetickets" aria-label="BLVD World 2026-27. See tickets"><img src="assets/banner-tickets.png" alt=""></button>`;
     const banner2 = has ? (OPT.ticket === 'no' ? '' : ticketBn) : `<button class="bn-img" data-act="vexplore" aria-label="${pkgAt(0) ? 'Buy here. Ride more. Explore packages' : 'Buy here. Play more. Explore Play Passes'}"><img src="assets/banner-explore.png" alt=""></button>`;
     const tab = (ico, lbl, on) => `<button class="dtab ${on ? 'on' : ''}" data-act="tabtoast" data-m="${lbl}">${ic(ico, 24)}<span>${lbl}</span></button>`;
-    return `<div class="dsc-hdr"><div class="dsc-nav"><button class="wbk" data-act="vreload" aria-label="Restart the prototype">${WBK_PINK}</button><div class="dsc-act"><button class="cchip" data-act="tabtoast" data-m="Choose country"><span class="flag"></span><span>United Arab...</span></button><button class="avatar" data-act="profile" aria-label="Profile"></button></div></div></div>
+    return `<div class="dsc-hdr"><div class="dsc-nav"><button class="wbk" data-act="vreload" aria-label="Restart the prototype">${WBK_PINK}</button><div class="dsc-act"><button class="hs-pill" data-act="tabtoast" data-m="Search opens here" tabindex="-1">${ic('search', 20)}${HS_PH()}</button><button class="cchip sa" data-act="tabtoast" data-m="Choose country"><img class="sa-flag" src="assets/flag-sa.png" alt="" width="20" height="20" draggable="false"><span>Saudi Arabia</span>${ic('chevD', 16)}</button><button class="avatar" data-act="profile" aria-label="Profile"></button></div></div></div>
     <div class="body" style="padding-top:110px;padding-bottom:110px">
       <div class="stories">${stories.map((g, i) => `<span class="story"><i style="background:var(--bg-inverse) url(assets/story-${i + 1}.png) center/cover"></i></span>`).join('')}</div>
-      <div style="padding:12px 20px;display:flex;flex-direction:column;gap:12px"><div class="search">${ic('search', 20)}<span>Search anything</span></div>
-        <div class="filters"><button class="fc">Today</button><button class="fc">This weekend</button><button class="fc">${ic('cal', 16)}Calendar</button></div></div>
-      ${yahShow || (OPT.ticket === 'no' && !has) ? '' : `<div class="bns">${has && OPT.ticket === 'no' ? banner1 : `<div class="bstack ${S.bexp ? 'open' : ''}" data-act="bexpand"><div class="bl bl2">${has ? banner1 : banner2}</div><div class="bl bl1">${has ? ticketBn : banner1}</div></div>`}</div>`}
+      <div class="hfilters"><button class="fc" data-act="tabtoast" data-m="Today">Today</button><button class="fc" data-act="tabtoast" data-m="This weekend"><span class="hheart" aria-hidden="true"></span>This weekend</button><button class="fc" data-act="tabtoast" data-m="Calendar">${ic('cal', 16)}Calendar</button></div>
+      ${yahShow || (OPT.ticket === 'no' && !has) || (flowEl && flowEl.value !== 'cashless') ? '' : `<div class="bns">${has && OPT.ticket === 'no' ? banner1 : `<div class="bstack ${S.bexp ? 'open' : ''}" data-act="bexpand"><div class="bl bl2">${has ? banner1 : banner2}</div><div class="bl bl1">${has ? ticketBn : banner1}</div></div>`}</div>`}
       ${homeBelow(yahShow ? `<div class="hx-sec yah-sec"><div class="hx-h"><span>You’re here</span></div>${yahFull}</div>` : '')}
     </div>
-    <div class="dsc-foot"><div class="dtabs">${tab('tdiscover', 'Discover', 1)}${tab('tticket', 'Bookings')}${tab('tchat', 'Chat')}${tab('tresale', 'Resale')}</div><button class="dfab" data-act="vhomeopen" aria-label="Ask Webook AI"><img src="assets/ic-sparkle.png" alt="" width="24" height="24"></button></div>`;
+    <div class="dsc-foot"><div class="dtabs">${tab('tdiscover', 'Discover', 1)}${tab('tchat', 'Chat')}${tab('tresale', 'Resell')}${tab('tticket', 'Bookings')}</div><button class="dfab" data-act="vhomeopen" aria-label="Ask Webook AI"><img src="assets/ic-sparkle.png" alt="" width="24" height="24"></button></div>`;
   },
   // All cards, wallet style: cards pile up in a vertical stack (each sticks under the filter bar as you scroll).
   // Tap one and it rises to the top with its balances; the rest fold into a deck at the bottom.
@@ -1608,6 +1613,12 @@ function bindDiscover() {
   };
   b.addEventListener('scroll', upd, { passive: true });
   f.classList.toggle('compact', last > 24);
+  // once the page's search bar scrolls under the header, the header shows search in the logo row (in place of the country) and blurs
+  const h = $('#screen .dsc-hdr'), q = $('#screen .hsrch');
+  if (h && q) {
+    const stick = () => { const on = q.getBoundingClientRect().bottom - b.getBoundingClientRect().top <= 110; h.classList.toggle('hs', on); const p = h.querySelector('.hs-pill'); if (p) p.tabIndex = on ? 0 : -1; };
+    b.addEventListener('scroll', stick, { passive: true }); stick();
+  }
 }
 // A sheet can open over another one: S.sheetBack is the sheet underneath (S.sheetTop the one on top). Closing the top one returns to it.
 function openOver(top, under) { S.sheetBack = under; S.sheetTop = top; S.sheet = top; }

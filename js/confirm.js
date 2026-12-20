@@ -89,7 +89,7 @@
       + '<h1 class="cfm-h">Your booking is<br>confirmed</h1>'
       + '<div class="cfm-stick"><div class="cfm-stage"><div class="cfm-in">' + cardHtml(e) + '</div></div></div>'
       + '<div class="cfm-upg">' + extra(e) + '</div>'   // upgrade offer or next steps, right under the ticket
-      + '<p class="cfm-mail">We sent an email with your booking details to <b>ahmed@gmail.com</b></p>'
+      + '<p class="cfm-mail">We sent an email with your booking details to <b>jayant@gmail.com</b></p>'
       + '<div class="cfm-acts">' + action(I.share, 'Share booking<br>details', 'data-act="cfmorder"')
       + action(I.cal, 'Add to<br>calendar', 'data-act="toast" data-m="Added to your calendar"')
       + action(I.down, 'Download<br>receipt', 'data-act="toast" data-m="Receipt downloaded"') + '</div>'

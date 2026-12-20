@@ -1,0 +1,63 @@
+/* Resell demo (resell-demo.html): the organiser's setup on the left, then the reseller and buyer phones.
+   Phones, labels and the dotted line come from dual.css. The setup panel uses the demo shell's colours. */
+.stage{gap:0;align-items:stretch}
+.org-col{flex:none;width:340px;margin-right:40px;justify-content:center}
+.org{width:100%;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:20px;padding:20px;border:1px solid #232327;border-radius:20px;background:#0e0e10;scrollbar-width:none}
+.org-h h2{font-size:20px;line-height:26px;font-weight:700}
+.org-h p{margin-top:4px;font-size:13px;line-height:18px;color:var(--mut)}
+.org-ev{display:flex;gap:12px;align-items:center}
+.org-ev img{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:none}
+.org-ev span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.org-ev b{font-size:14px;line-height:18px}
+.org-ev small{font-size:12px;line-height:16px;color:var(--mut)}
+.org-f{border:0;display:flex;flex-direction:column;gap:10px}
+.org-f legend{margin-bottom:10px;font-size:12px;line-height:16px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.org-f[hidden]{display:none}
+.org button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;text-align:start}
+.org button:focus-visible{outline:2px solid var(--txt);outline-offset:2px}
+.org-opts{display:flex;flex-direction:column;gap:8px}
+.org-opt{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;box-shadow:inset 0 0 0 1px #2a2a2f;transition:box-shadow .15s,background .15s}
+.org-opt:hover{background:#17171a}
+.org-opt i{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;box-shadow:inset 0 0 0 2px #52525b}
+.org-opt span{display:flex;flex-direction:column;gap:2px}
+.org-opt b{font-size:14px;line-height:18px}
+.org-opt small{font-size:12px;line-height:16px;color:var(--mut)}
+.org-opt.on{box-shadow:inset 0 0 0 2px var(--pink);background:#17171a}
+.org-opt.on i{box-shadow:inset 0 0 0 5px var(--pink)}
+.org-seg{display:flex;gap:2px;padding:3px;border-radius:10px;background:#17171a;box-shadow:inset 0 0 0 1px #2a2a2f}
+.org-seg button{flex:1;height:32px;padding:0 6px;border-radius:7px;font-size:12px;font-weight:600;color:#a1a1aa;text-align:center;white-space:nowrap}
+.org-seg button.on{background:#f4f4f5;color:#111113}
+.org-bar{position:relative;height:8px;border-radius:99px;background:#232327;overflow:visible}
+.org-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--pink);transition:width .4s}
+.org-bar em{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:#f4f4f5;border-radius:1px}
+.org-sw{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;box-shadow:inset 0 0 0 1px #2a2a2f}
+.org-sw span{flex:1;display:flex;flex-direction:column;gap:2px}
+.org-sw b{font-size:14px;line-height:18px}
+.org-sw small{font-size:12px;line-height:16px;color:var(--mut)}
+.org-sw i{flex:none;position:relative;width:44px;height:26px;border-radius:99px;background:#3f3f46;transition:background .2s}
+.org-sw i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#f4f4f5;transition:transform .2s}
+.org-sw[aria-checked="true"] i{background:var(--pink)}
+.org-sw[aria-checked="true"] i::after{transform:translateX(18px)}
+.org-st{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:#17171a}
+.org-st i{flex:none;width:10px;height:10px;margin-top:4px;border-radius:50%;background:#71717a}
+.org-st.open i{background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.2)}
+.org-st span{display:flex;flex-direction:column;gap:2px}
+.org-st b{font-size:14px;line-height:18px}
+.org-st small{font-size:12px;line-height:16px;color:var(--mut)}
+/* the icon on the dotted line can travel either way: a listing goes to the buyer, a sale comes back */
+.conn .cic.back{left:auto;right:0;margin:-19px -19px 0 0}
+.sw{max-width:420px}
+@media (max-width:1019px){
+  .org-col{width:auto;margin:0;padding:16px}
+  .org{max-width:420px;margin:0 auto}
+  .org-col .lbl{display:none}
+}
+/* no switch animation while the page first paints the saved setup */
+.boot .org-sw i,.boot .org-sw i::after,.boot .org-bar i{transition:none}
+/* wide screens: the setup is pinned to the left edge, centred top to bottom; the phones centre in the space beside it */
+@media (min-width:1020px){
+  .stage{position:relative;padding-left:388px}
+  .org-col{position:absolute;left:24px;top:26px;bottom:22px;margin:0;justify-content:center;align-items:stretch}
+  .org-col .lbl{align-self:flex-start}
+  .org{flex:0 1 auto;min-height:0}
+}

@@ -1,0 +1,206 @@
+/* General sale for a seated event (js/event-buy.js): Select tickets, Review, Pay, after the live app.
+   Colours are DS3 tokens; the existing design sets the --eb-* names to its own in existing/css/existing.css. */
+.ebk{position:relative;display:flex;flex-direction:column;background:var(--eb-bg,var(--bg-primary));color:var(--eb-text,var(--content-primary))}
+.ebk.body{padding:0}
+.eb-hdr{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:8px;padding:12px 16px 10px;background:color-mix(in srgb,var(--eb-bg,var(--bg-primary)) 82%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.body.ebk .eb-hdr{padding-top:54px}
+.eb-rb{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--eb-surf,var(--bg-secondary));color:var(--eb-text,var(--content-primary))}
+.eb-cur .sar{display:inline-flex}
+.eb-cur .sar svg{width:18px;height:18px}
+.eb-tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.eb-tt b,.eb-tt small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eb-tt b{font-size:16px;line-height:22px;font-weight:600}
+.eb-tt small{font-size:13px;line-height:18px;color:var(--eb-sub,var(--content-secondary))}
+.eb-timer{position:relative;flex:none;width:44px;height:44px;display:grid;place-items:center}
+.eb-timer svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.eb-timer circle{fill:none;stroke:var(--eb-line,var(--border-tertiary));stroke-width:2.5}
+.eb-timer .arc{stroke:var(--eb-text,var(--content-primary));stroke-dasharray:125.7;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.eb-clock{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.eb-steps{position:sticky;top:0;display:flex;gap:6px;padding:0 16px 8px}
+.eb-steps i{flex:1;height:3px;border-radius:2px;background:var(--eb-line,var(--border-tertiary))}
+.eb-steps i.on{background:var(--eb-text,var(--content-primary))}
+.eb-body{flex:1 0 auto;display:flex;flex-direction:column;gap:12px;padding:12px 16px 24px}
+.eb-h1{margin:12px 0 8px;font-size:22px;line-height:28px;font-weight:700}
+
+/* Select tickets */
+/* the seat map card fills the height left between the title and the footer; the map sits in the middle of it */
+.eb-mapbox{position:relative;flex:1 0 auto;display:flex;flex-direction:column;border-radius:22px;background:var(--eb-surf,var(--bg-secondary));overflow:hidden;min-height:470px}
+.eb-chips{display:flex;gap:14px;padding:12px 14px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--eb-line,var(--border-tertiary))}
+.eb-chip{flex:none;display:inline-flex;align-items:center;gap:8px;font-size:15px}
+.eb-chip .sar,.eb-pr .sar,.eb-sum .sar,.eb-cart-t .sar,.eb-top .sar,.eb-main .sar,.eb-pop .sar,.eb-give .sar,.eb-vpm .vpm-pay .sar{display:inline-flex;align-items:center;gap:3px;vertical-align:-2px}
+.eb-hint{display:flex;align-items:center;justify-content:center;gap:6px;margin:10px 0 0;font-size:14px;color:var(--eb-sub,var(--content-secondary))}
+.eb-stagebox{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;padding:6px 8px 64px}
+.eb-map{display:block;width:100%;height:auto}
+.eb-stage{fill:var(--eb-light,var(--content-secondary))}
+.eb-stage-t{font-size:10px;fill:var(--eb-bg,var(--bg-primary));letter-spacing:.08em}
+.eb-sec{cursor:pointer}
+.eb-sec rect{fill:color-mix(in srgb,var(--c) 32%,var(--eb-surf,var(--bg-secondary)));stroke:var(--c);stroke-width:1.2}
+.eb-sec text{font-size:11px;font-weight:600;fill:var(--eb-text,var(--content-primary));pointer-events:none}
+.eb-sec:focus-visible rect,.eb-sec:hover rect{fill:color-mix(in srgb,var(--c) 55%,var(--eb-surf,var(--bg-secondary)))}
+/* --c tier colour, --cf text on it, --ct the tier colour as text on the dark page. Dark text measured
+   best on every tier (5.6 to 15.8:1); only DS3 red reads better with white (5:1), so red has its own. */
+.t-o,.t-y,.t-p,.t-g,.t-r{--cf:var(--eb-ink,var(--content-inverse));--ct:var(--c)}
+.t-o{--c:var(--eb-orange,var(--bg-brand-6))}
+.t-r{--c:var(--eb-red,var(--bg-negative-strong));--cf:var(--eb-redon,var(--bg-inverse));--ct:color-mix(in srgb,var(--c) 70%,var(--eb-text,var(--content-primary)))}
+.t-y{--c:var(--eb-yellow,var(--content-warning))}
+.t-p{--c:var(--eb-pink,var(--bg-accent))}
+.t-g{--c:var(--eb-green,var(--content-positive))}
+.eb-tile{flex:none;width:30px;height:26px;display:grid;place-items:center;border-radius:4px;background:var(--c);color:var(--cf);font-size:12px;font-weight:700}
+/* ticket stub: a notch on both sides, the tier code centred between them */
+.eb-tile.wide{width:40px;height:28px;border-radius:5px;letter-spacing:.02em;-webkit-mask:radial-gradient(circle 4px at 0 50%,transparent 97%,var(--eb-bg,var(--bg-primary)) 100%),radial-gradient(circle 4px at 100% 50%,transparent 97%,var(--eb-bg,var(--bg-primary)) 100%);-webkit-mask-composite:source-in;mask:radial-gradient(circle 4px at 0 50%,transparent 97%,var(--eb-bg,var(--bg-primary)) 100%),radial-gradient(circle 4px at 100% 50%,transparent 97%,var(--eb-bg,var(--bg-primary)) 100%);mask-composite:intersect}
+.eb-secname{margin:4px 6px 12px;font-size:14px;font-weight:600;color:var(--eb-sub,var(--content-secondary))}
+.eb-seats{padding:4px 0}
+.eb-row{display:flex;align-items:center;gap:7px;margin-bottom:10px}
+.eb-rl{width:30px;font-size:16px;color:var(--eb-sub,var(--content-secondary))}
+.eb-seat{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 55%,var(--eb-surf,var(--bg-secondary)));color:var(--eb-on,var(--content-primary))}
+.eb-seat.off{width:30px;height:30px;border:0;background:var(--eb-line,var(--border-tertiary));transform:scale(.6)}
+.eb-seat.on{background:var(--c);color:var(--cf);box-shadow:0 0 0 2px var(--eb-surf,var(--bg-secondary)),0 0 0 4px var(--c)}
+.eb-seat.pk{box-shadow:0 0 0 3px var(--eb-text,var(--content-primary))}
+.eb-pop{position:absolute;left:24px;right:24px;top:160px;z-index:3;border-radius:16px;overflow:hidden;background:var(--eb-bg,var(--bg-primary));box-shadow:0 12px 40px color-mix(in srgb,var(--eb-bg,var(--bg-primary)) 80%,transparent)}
+.eb-pop-h{display:flex;align-items:center;gap:16px;padding:12px 16px;background:var(--c);color:var(--cf);font-size:16px;font-weight:600}
+.eb-pop-h b{margin-left:auto;font-size:20px}
+.eb-pop-b{display:flex;justify-content:space-between;padding:14px 16px 4px;font-size:18px;font-weight:700;color:var(--ct)}
+.eb-pop-a{display:flex;gap:10px;padding:14px 16px 16px}
+.eb-pop-a button{flex:1;height:40px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:15px;background:var(--eb-surf,var(--bg-secondary));color:var(--eb-text,var(--content-primary))}
+.eb-pop-a .go{background:var(--c);color:var(--cf);font-weight:600}
+.eb-tools{position:absolute;left:12px;bottom:12px;display:flex;gap:8px}
+.eb-tools button{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--eb-surf2,var(--bg-tertiary));color:var(--eb-text,var(--content-primary))}
+.eb-mini{position:absolute;right:12px;bottom:12px;width:120px;padding:4px;border-radius:10px;border:1px solid var(--eb-line,var(--border-tertiary));background:var(--eb-bg,var(--bg-primary))}
+.eb-mini text{display:none}
+.eb-cant{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:12px;padding:18px 16px 34px;border-top:1px solid var(--eb-line,var(--border-tertiary));background:var(--eb-bg,var(--bg-primary))}
+.eb-cant>span{flex:1;display:flex;flex-direction:column;gap:2px}
+.eb-cant b{font-size:18px;line-height:24px}
+.eb-cant small{font-size:14px;line-height:19px;color:var(--eb-green,var(--content-positive))}
+.eb-cant button{flex:none;height:44px;padding:0 20px;border-radius:999px;background:var(--eb-inv,var(--bg-inverse));color:var(--eb-ink,var(--content-inverse));font-size:16px;font-weight:600}
+/* full-width footer pinned to the bottom, like the app's other docks (.dock.solid) */
+.eb-dock{position:sticky;bottom:0;z-index:5;padding:14px 20px 34px;border-top:1px solid var(--eb-line,var(--border-tertiary));background:var(--eb-surf,var(--bg-secondary))}
+.eb-cart{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding:0 4px;font-size:16px}
+.eb-cart-t{font-weight:600}
+.eb-main{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;border-radius:999px;background:var(--eb-inv,var(--bg-inverse));color:var(--eb-ink,var(--content-inverse));font-size:17px;font-weight:600}
+.eb-main[aria-disabled="true"]{opacity:.5}
+
+/* Review */
+.eb-card{padding:18px 16px;border-radius:22px;border:1px solid var(--eb-line,var(--border-tertiary));background:var(--eb-surf,var(--bg-secondary))}
+.eb-rev{text-align:center}
+.eb-poster{display:block;width:120px;height:120px;margin:0 auto 14px;border-radius:16px;object-fit:cover}
+.eb-rev h1{margin:0;font-size:19px;line-height:25px;font-weight:700}
+.eb-rev>p{margin:6px 0 14px;font-size:15px;color:var(--eb-sub,var(--content-secondary))}
+.eb-rev>small{font-size:13px;color:var(--eb-sub,var(--content-secondary))}
+.eb-dt{display:block;margin-top:4px;font-size:16px}
+.eb-h3{margin:22px 0 6px;text-align:left;font-size:16px;font-weight:500;color:var(--eb-sub,var(--content-secondary))}
+.eb-tk{display:flex;align-items:center;gap:12px;padding:10px 0;text-align:left}
+.eb-tk .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.eb-tk b{font-size:15px;font-weight:600}
+.eb-tk small{font-size:13px;color:var(--eb-sub,var(--content-secondary))}
+.eb-pr{font-size:15px;white-space:nowrap}
+.eb-give{display:flex;align-items:center;gap:12px}
+.eb-gic{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--eb-inv,var(--bg-inverse));color:var(--eb-green,var(--content-positive))}
+.eb-give .tx,.eb-credit .tx,.eb-loy .tx,.eb-opt .tx,.eb-top .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.eb-give b,.eb-credit b,.eb-loy b,.eb-opt b{font-size:15px;line-height:21px;font-weight:500}
+.eb-give small,.eb-credit small,.eb-loy small{font-size:13px;line-height:18px;color:var(--eb-sub,var(--content-secondary))}
+.eb-give button{flex:none;height:40px;padding:0 16px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;background:var(--eb-pink,var(--bg-accent));color:var(--eb-on,var(--content-primary));font-size:15px;font-weight:600}
+.eb-give button.on{background:var(--eb-surf2,var(--bg-tertiary))}
+.eb-h2{margin:0 0 12px;font-size:19px;line-height:25px;font-weight:700}
+.eb-sum{display:flex;flex-direction:column;gap:10px;margin:0 0 16px}
+.eb-sum div{display:flex;justify-content:space-between;align-items:center;font-size:15px;color:var(--eb-sub,var(--content-secondary))}
+.eb-sum dd{margin:0;color:var(--eb-text,var(--content-primary))}
+.eb-sum .tot{padding-top:12px;border-top:1px solid var(--eb-line,var(--border-tertiary));font-size:19px;font-weight:700;color:var(--eb-text,var(--content-primary))}
+.eb-sum .tot small{font-size:12px;font-weight:400;color:var(--eb-sub,var(--content-secondary))}
+
+/* Pay */
+.eb-top{display:flex;align-items:center;gap:14px}
+.eb-top img{width:56px;height:56px;border-radius:10px;object-fit:cover}
+.eb-top .tx{align-items:flex-end}
+.eb-top small{font-size:14px;color:var(--eb-sub,var(--content-secondary))}
+.eb-top b{font-size:20px;font-weight:700}
+.eb-opt{display:flex;align-items:center;gap:14px;width:100%;padding:14px 0;text-align:left;color:var(--eb-text,var(--content-primary))}
+.eb-opt+.eb-opt{border-top:1px solid var(--eb-line,var(--border-tertiary))}
+.eb-apl{display:inline-flex;align-items:center;gap:1px;font-weight:600}
+.eb-opt>.eb-apl{height:28px;padding:0 6px;border-radius:5px;background:var(--eb-inv,var(--bg-inverse));color:var(--eb-ink,var(--content-inverse));font-size:13px}
+.eb-logos{display:flex;gap:6px}
+.eb-logos .pl{display:block;width:32px;height:23px;border-radius:3px;overflow:hidden}
+.eb-logos .pl svg{display:block;width:100%;height:100%}
+.eb-radio{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--eb-sub,var(--content-secondary));color:transparent}
+.eb-opt.on .eb-radio{background:var(--eb-inv,var(--bg-inverse));border-color:var(--eb-inv,var(--bg-inverse));color:var(--eb-ink,var(--content-inverse))}
+.eb-credit{display:flex;align-items:center;gap:14px}
+.eb-sw{flex:none;width:52px;height:30px;padding:3px;border-radius:999px;background:var(--eb-surf2,var(--bg-tertiary))}
+.eb-sw i{display:block;width:24px;height:24px;border-radius:50%;background:var(--eb-sub,var(--content-secondary));transition:transform .2s}
+.eb-sw.on{background:var(--eb-pink,var(--bg-accent))}
+.eb-sw.on i{transform:translateX(22px);background:var(--eb-on,var(--content-primary))}
+.eb-loy{display:flex;align-items:center;gap:14px;padding:10px 0}
+.eb-loy+.eb-loy{border-top:1px solid var(--eb-line,var(--border-tertiary))}
+.eb-loy>b{flex:1}
+.eb-sr{flex:none;width:30px;height:30px;border-radius:7px;display:grid;place-items:center;background:var(--eb-orange,var(--bg-brand-6));color:var(--eb-on,var(--content-primary));font-weight:700}
+.eb-loy button{flex:none;height:40px;padding:0 18px;border-radius:999px;background:var(--eb-surf2,var(--bg-tertiary));color:var(--eb-text,var(--content-primary));font-size:15px;font-weight:600}
+.eb-agree{display:flex;align-items:flex-start;gap:12px;margin:6px 0 16px}
+.eb-check{flex:none;width:26px;height:26px;margin-top:2px;border-radius:6px;border:1.5px solid var(--eb-sub,var(--content-secondary));display:grid;place-items:center;color:transparent}
+.eb-check.on{background:var(--eb-inv,var(--bg-inverse));border-color:var(--eb-inv,var(--bg-inverse));color:var(--eb-ink,var(--content-inverse))}
+.eb-agree p{margin:0;font-size:14px;line-height:21px}
+.eb-agree.err .eb-check{border-color:var(--eb-red,var(--content-negative))}
+.eb-agree small{display:block;margin-top:6px;font-size:13px;color:var(--eb-red,var(--content-negative))}
+.eb-legal{margin:12px 0 0;text-align:center;font-size:13px;line-height:20px;color:var(--eb-sub,var(--content-secondary))}
+.eb-legal button{font:inherit;color:var(--eb-text,var(--content-primary));text-decoration:underline;text-underline-offset:3px}
+@media (prefers-reduced-motion:reduce){.eb-timer .arc,.eb-sw i{transition:none}}
+.eb-gic img{display:block;width:32px;height:32px;object-fit:contain}
+/* order summary sheet, opened from the price row of the Select tickets footer */
+.eb-cart{width:100%;color:var(--eb-text,var(--content-primary));text-align:left}
+.eb-cart-t{display:inline-flex;align-items:center;gap:6px}
+.eb-scrim{position:sticky;bottom:0;z-index:4;height:0;margin:0}
+.eb-scrim::before{content:"";position:absolute;left:0;right:0;bottom:0;height:2000px;background:color-mix(in srgb,var(--eb-bg,var(--bg-primary)) 70%,transparent)}
+.eb-dock.open{border-radius:24px 24px 0 0;border-top:0;padding-top:20px}
+.eb-osum{max-height:430px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;margin-bottom:14px;padding:0 4px 14px;border-bottom:1px solid var(--eb-line,var(--border-tertiary))}
+.eb-osum::-webkit-scrollbar{display:none}
+/* one seat per line in the sheet: the seat line stays on one row next to the price and remove button */
+.eb-osum .eb-tk small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eb-osum .eb-rm{margin-right:0}
+.eb-osum .eb-sum{margin:8px 0 0}
+.eb-rm{flex:none;width:32px;height:32px;margin-right:-6px;border-radius:50%;display:grid;place-items:center;color:var(--eb-sub,var(--content-secondary))}
+/* the app's Payment method list (.vpm) inside the general-sale Pay step and the resale Confirm & pay */
+.vpm-wrap.eb-vpm{padding:8px 0 4px;text-align:left}
+.rll .vpm-wrap.eb-vpm{padding:20px 0 4px}
+.eb-apbtn[aria-disabled="true"]{opacity:.45}
+/* Order summary sheet (same layout as the DS3 .vsum on the other event pages) */
+.eb-vsum{display:flex;flex-direction:column;gap:12px;padding:4px 4px 14px;margin-bottom:12px;border-bottom:1px solid var(--eb-line,var(--border-tertiary));text-align:left;animation:ebSumIn .26s cubic-bezier(.2,.8,.2,1) both}
+.eb-vs-h{display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:16px;line-height:24px}
+.eb-vs-h b{font-weight:600}
+.eb-vs-h svg{color:var(--eb-sub,var(--content-secondary))}
+.eb-vs-d{display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px;color:var(--eb-sub,var(--content-secondary))}
+.eb-vs-r{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;font-size:15px;line-height:22px}
+.eb-vs-r .sar,.eb-vs-t .sar{display:inline-flex;align-items:center;gap:2px;font-weight:600;white-space:nowrap}
+.eb-vs-t{display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px dashed var(--eb-line,var(--border-tertiary));font-size:17px;line-height:24px;font-weight:600}
+@keyframes ebSumIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.eb-vsum{animation:none}}
+.eb-dock.open{padding-top:14px}
+.eb-vs-r small{display:block;margin-top:2px;font-size:13px;line-height:18px;color:var(--eb-sub,var(--content-secondary))}
+.eb-agree p[data-act],.eb-agree p[data-a]{cursor:pointer}   /* tapping the text ticks the box */
+/* resale not open yet: a plain note and Notify me (Alert on once tapped) instead of Check resell */
+.eb-cant small.eb-note{color:var(--eb-sub,var(--content-secondary))}
+.eb-cant button.on{background:transparent;color:var(--eb-text,var(--content-primary));box-shadow:inset 0 0 0 1px var(--eb-line,var(--border-tertiary))}
+/* a sold-out stand: no tier colour, name and "Sold out" in the secondary colour */
+.eb-sec.off{cursor:default}
+.eb-sec.off rect,.eb-sec.off:hover rect,.eb-sec.off:focus-visible rect{fill:var(--eb-surf,var(--bg-secondary));stroke:var(--eb-line,var(--border-tertiary));stroke-dasharray:3 3}
+.eb-sec.off text{fill:var(--eb-sub,var(--content-secondary))}
+.eb-sec.off text.eb-so{font-size:8px;font-weight:500}
+/* Alert on: a pink filled bell before the label (window.BELL_ON, js/resale-lists.js), in every design */
+.al-bell{flex:none;fill:var(--x-pink,var(--bg-accent));stroke:var(--x-pink,var(--bg-accent))}
+.eb-cant button,.rll-notify{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.al-bell-off{flex:none}
+/* Notify me / Alert on: one fixed width, so the button doesn't jump when it changes */
+.eb-cant button{width:140px;padding:0 12px}
+.rll-notify{width:132px;padding:0 12px}
+/* Alert on: pink border, dark pink fill, light label, pink bell (both designs) */
+.eb-cant button.on,.rll-notify.on{background:color-mix(in srgb,var(--x-pink,var(--bg-accent)) 22%,transparent);color:var(--x-text,var(--content-primary));box-shadow:inset 0 0 0 1.5px var(--x-pink,var(--bg-accent))}
+/* the tap (al-tap, added by js/resale-lists.js right after the redraw): a press and pop; turning on also fades the pink in and rings the bell */
+.al-tap{animation:alPop .36s cubic-bezier(.3,1.4,.5,1)}
+.al-tap:has(.al-bell){animation:alPop .36s cubic-bezier(.3,1.4,.5,1),alFill .36s ease-out}
+.al-tap .al-bell{transform-origin:50% 10%;animation:alRing .7s ease-in-out .08s}
+@keyframes alPop{0%{transform:scale(.92)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes alFill{0%{background:var(--al-from,var(--x-white,var(--bg-inverse)));box-shadow:inset 0 0 0 1.5px transparent}}
+/* the resale sheets' Notify me is pink, so Alert on fades in from pink there */
+.drawer .al-cta,.bs .al-btn{--al-from:var(--x-pink,var(--bg-accent))}
+@keyframes alRing{0%,100%{transform:rotate(0)}15%{transform:rotate(18deg)}30%{transform:rotate(-15deg)}45%{transform:rotate(11deg)}60%{transform:rotate(-7deg)}75%{transform:rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){.al-tap,.al-tap:has(.al-bell),.al-tap .al-bell{animation:none}}
+/* the event page's Notify me in the Tickets dock (js/events.js tnPage): the pink Alert on */
+.dock [data-act="enotify"]:has(.al-bell){background:color-mix(in srgb,var(--bg-accent) 22%,transparent);color:var(--content-primary);box-shadow:inset 0 0 0 1.5px var(--bg-accent)}
+/* the resale sheet's Notify me (js/resale-setup.js notify()): Alert on in the same full-width button */
+.drawer .u3-btn.al-cta.on{background:color-mix(in srgb,var(--bg-accent) 22%,transparent);color:var(--content-primary);box-shadow:inset 0 0 0 1.5px var(--bg-accent)}

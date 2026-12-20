@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resell demo · Organiser, reseller and buyer</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/dual.css">
+<link rel="stylesheet" href="../css/demo-header.css">
+<link rel="stylesheet" href="css/resell-demo.css">
+</head>
+<body>
+<header class="dh-bar">
+  <div class="dh-brand"><img src="assets/logo-wbk.svg" alt="webook"><i class="dh-div"></i><div><b>Resell demo</b><small>Organiser, reseller and buyer, live</small></div></div>
+  <i class="dh-div"></i>
+  <div class="picks" data-demo-pick data-design="existing" data-flow="resell" data-base="../"></div>
+  <div class="sw" id="sw" role="tablist" aria-label="Switch view">
+    <button class="on" role="tab" aria-selected="true" data-w="org">Organiser<i></i></button>
+    <button role="tab" aria-selected="false" data-w="seller">Reseller<i></i></button>
+    <button role="tab" aria-selected="false" data-w="buyer">Buyer<i></i></button>
+  </div>
+  <div class="dh-tools"><button class="dh-btn" id="reset" title="Reload both phones and clear listings made in the app">Reset</button></div>
+</header>
+<main class="stage" id="stage">
+  <section class="col org-col on" id="cO" aria-labelledby="orgT">
+    <div class="lbl">Organiser <span>webook Admin</span></div>
+    <div class="org" id="org">
+      <div class="org-h"><h2 id="orgT">Resale setup</h2><p>Set how tickets for this event can be resold. Both phones follow it right away.</p></div>
+      <div class="org-ev"><img src="assets/elissa.jpg" alt=""><span><b>Elissa &amp; Wael Jassar Concert</b><small>Thu 17 Dec · 10:00 PM</small><small>Abu Bakr Salem Stage, Riyadh</small></span></div>
+
+      <fieldset class="org-f"><legend>When resale opens</legend>
+        <div class="org-opts" role="radiogroup" aria-label="When resale opens">
+          <button class="org-opt" role="radio" data-k="rtype" data-v="def"><i aria-hidden="true"></i><span><b>Automatically</b><small>Opens when 65% of tickets are sold</small></span></button>
+          <button class="org-opt" role="radio" data-k="rtype" data-v="org"><i aria-hidden="true"></i><span><b>When I open it</b><small>You turn resale on when you are ready</small></span></button>
+          <button class="org-opt" role="radio" data-k="rtype" data-v="off"><i aria-hidden="true"></i><span><b>Never</b><small>Tickets for this event can’t be resold</small></span></button>
+        </div>
+      </fieldset>
+
+      <fieldset class="org-f" id="fDef"><legend>Tickets sold</legend>
+        <div class="org-bar" aria-hidden="true"><i id="bar"></i><em style="left:65%"></em></div>
+        <div class="org-seg" role="radiogroup" aria-label="Tickets sold">
+          <button role="radio" data-k="rstage" data-v="low">Under 65%</button><button role="radio" data-k="rstage" data-v="high">65% or more</button><button role="radio" data-k="rstage" data-v="out">Sold out</button>
+        </div>
+      </fieldset>
+
+      <div class="org-f" id="fOrg">
+        <button class="org-sw" id="openSw" role="switch" aria-checked="false"><span><b>Resale open</b><small id="openSub">Resellers can’t list tickets yet</small></span><i aria-hidden="true"></i></button>
+      </div>
+
+      <div class="org-st" id="st" role="status"><i aria-hidden="true"></i><span><b id="stT"></b><small id="stP"></small></span></div>
+    </div>
+  </section>
+  <section class="col" id="cS"><div class="lbl">Reseller <span>Jayant Sharma</span></div><div class="slot"><div class="phone"><iframe id="seller" title="Reseller phone"></iframe></div></div></section>
+  <div class="conn" id="conn" aria-hidden="true"><i class="cd l"></i><i class="ln"></i><i class="cd r"></i><span class="cic" id="cic"></span></div>
+  <section class="col" id="cB"><div class="lbl">Buyer <span>Sara Ahmed</span></div><div class="slot"><div class="phone"><iframe id="buyer" title="Buyer phone"></iframe></div></div></section>
+</main>
+<script src="js/resell-demo.js"></script>
+<script src="../js/demo-pick.js"></script>
+</body>
+</html>

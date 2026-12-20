@@ -3867,7 +3867,7 @@ body[data-pdesign="existing"] #screen.u-tdark .u-hz.u-hz2 .ub-ev .ub-cut i{backg
 #sheet-wrap .pq-card .pq-band{justify-content:center;text-align:center}
 /* sidebar: show a setup only where it changes something */
 #uPanel .in-sw[hidden]{display:none!important}
-body[data-design="existing"]:not([data-sub="upgrade"]) #uPanel{display:none!important}   /* upgrade scenario controls: the Existing Ticket Upgrades flow follows them, the send flows do not */
+body[data-design="existing"]:not([data-sub="upgrade"]):not([data-sub="resell"]) #uPanel{display:none!important}   /* upgrade scenario controls: the Existing Ticket Upgrades flow follows them, the send flows do not; Resell keeps its resale setup here */
 body[data-flow="upgrade"][data-sub="resell"] #uPanel [data-sec]:not([data-sec="uresale"]){display:none!important}   /* Resell tickets: phase, stock and pay result don't apply; only the Resale switch shows */
 body:not([data-sub="resell"]) #uPanel [data-sec="uresale"]{display:none!important}
 /* Send tickets: Phase, Stock and Upgrade flow change its tickets page (checked-in tickets cannot be sent); the home entry, payment and messages are upgrade only */
@@ -4014,13 +4014,16 @@ body:not([data-sub="upgrade"]) #uPanel :has(> .seg[data-k="upIntro"]),body[data-
 .mt2-slide>.tp-grp>.tp-card{margin:0!important}
 .mt2-card{display:flex!important;flex-direction:column}
 /* band: tier badge and name left, price right, one line */
-.mt2-card .tp-band{display:flex;align-items:center;gap:var(--sp-2);min-height:56px;padding:var(--sp-3) var(--sp-4)!important}
+.mt2-card .tp-band{display:flex;align-items:center;gap:var(--sp-2);min-height:56px;padding:var(--sp-4)!important}
+#screen .mt2-card.tp-card .tp-band{padding:var(--sp-4)!important}   /* 16px on every side, over the dark-ticket band padding */
 .mt2-card .tp-band>b{font-size:17px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .mt2-card .mt2-pr{margin-inline-start:auto;flex:none;font-size:17px;line-height:22px;font-weight:var(--fw-bold)}
-.mt2-card .tp-grid{padding:var(--sp-2) var(--sp-4) var(--sp-3)!important}
+.mt2-card .tp-grid,#screen .mt2-card.tp-card .tp-grid{padding:var(--sp-4)!important}   /* seat details: 16px all round, now the card's last part */
+/* order: name and price, QR, the cut, seat details, Ticket details */
+.mt2-card>.tp-band{order:0}.mt2-card>.mt2-qr{order:1}.mt2-card>.tp-cut{order:2}.mt2-card>.tp-grid{order:3}.mt2-card>.mt2-det{order:4}
 /* QR: centred, quiet number under it */
-.mt2-qr{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);padding:var(--sp-5) var(--sp-4) var(--sp-4);flex:1;justify-content:center}
-.mt2-qr .u-qrbig{margin:0;width:176px;height:176px;padding:var(--sp-3);border-radius:var(--r-l)}
+.mt2-qr{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);padding:var(--sp-4);flex:1;justify-content:center}
+.mt2-qr .u-qrbig{margin:0;width:100%;height:auto;aspect-ratio:1;box-sizing:border-box;padding:var(--sp-3);border-radius:var(--r-l)}
 .mt2-no{font-size:13px;line-height:18px;letter-spacing:.2px;font-variant-numeric:tabular-nums;color:color-mix(in srgb,currentColor 60%,transparent)}
 /* actions: two equal buttons, default (Resell) first */
 .mt2-act{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3);padding:0 var(--sp-4) var(--sp-4)}
@@ -4042,3 +4045,11 @@ body:not([data-sub="upgrade"]) #uPanel :has(> .seg[data-k="upIntro"]),body[data-
 .mt2-ct{min-width:32px;font-size:13px;line-height:18px;font-weight:var(--fw-medium,500);font-variant-numeric:tabular-nums;color:var(--content-secondary)}
 /* Your ticket sheet: Resell and Send under the ticket (reuses .mt2-act) */
 .pq-act{padding:0;margin:var(--sp-4) 0 0}
+/* V2 tickets page: the whole card opens the ticket's details sheet */
+.mt2-slide>.mt2-card[data-act]{cursor:pointer}
+.mt2-card[data-act]:focus-visible{outline:2px solid var(--content-primary);outline-offset:2px}
+/* V2 tickets page: which ticket this is (1/2), a pill at the band's end; the tags sit before it */
+.mt2-card .tp-band .mt2-n{margin-inline-start:auto;flex:none;font-variant-numeric:tabular-nums}
+.mt2-card .tp-band .tp-tags+.mt2-n,.mt2-card .tp-band .tp-tags{margin-inline-start:auto}
+.mt2-card .tp-band .tp-tags+.mt2-n{margin-inline-start:0}
+#screen .mt2-card .tp-band .tag.mt2-n{height:24px!important;padding:0 8px!important;border-radius:var(--r-full,999px)!important;background:var(--bg-transparent-10)!important;color:var(--content-secondary)!important;font-size:12px!important;line-height:16px!important;font-weight:600!important;border:0!important}
