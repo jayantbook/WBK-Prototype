@@ -18,13 +18,15 @@ svg{display:block;flex:none}
 
 /* status bar + home indicator */
 /* status bar: same positions and sizes as the revamped phone (.status / .island in styles.css); 45px of layout, as before */
-.sb{flex:none;height:45px;position:relative;z-index:3;color:var(--x-text)}
+.sb{flex:none;height:var(--sb-h,45px);position:relative;z-index:3;color:var(--x-text)}
 .sb .t{position:absolute;left:16px;top:21px;width:102px;text-align:center;font-size:17px;line-height:22px;font-weight:550}
 .sb .island{position:absolute;left:133px;top:14px;width:124px;height:36px;border-radius:1000px;background:#09090b}
 .sb .r{position:absolute;right:16px;top:21px;width:102px;height:22px;display:flex;gap:7px;justify-content:center;align-items:center}
 .sb .bat{width:27px;height:13px;border:1px solid color-mix(in srgb,var(--x-text) 35%,transparent);border-radius:4.3px;padding:1.5px;position:relative;display:inline-block}
 .sb .bat i{display:block;height:100%;width:100%;border-radius:2.5px;background:var(--x-text)}
 .sb .bat::after{content:'';position:absolute;right:-3px;top:3.5px;width:1.5px;height:4px;background:color-mix(in srgb,var(--x-text) 40%,transparent);border-radius:0 2px 2px 0}
+/* on a real phone (the main page adds .mobile) the fake bar is empty and as tall as the real status bar: js/existing.js sets --sb-h */
+.real-sb .sb>*{display:none}
 .home{position:absolute;left:50%;bottom:8px;width:139px;height:5px;margin-left:-69px;border-radius:100px;background:var(--x-light);z-index:20;pointer-events:none}
 
 /* headers */
@@ -211,7 +213,7 @@ svg{display:block;flex:none}
 .dots i{width:6px;height:6px;border-radius:50%;background:var(--x-ink);animation:dot 1s infinite}
 .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
 @keyframes dot{0%,100%{opacity:.3}50%{opacity:1}}
-.toast{position:absolute;left:16px;right:16px;top:50px;z-index:30;display:flex;gap:12px;align-items:center;background:var(--x-white);color:var(--x-ink);border-radius:12px;padding:12px 16px}
+.toast{position:absolute;left:16px;right:16px;top:calc(var(--sb-h,45px) + 5px);z-index:30;display:flex;gap:12px;align-items:center;background:var(--x-white);color:var(--x-ink);border-radius:12px;padding:12px 16px}
 .toast .c{width:22px;height:22px;border-radius:50%;background:#15803d;color:var(--x-white);display:grid;place-items:center}
 .toast b{display:block;font-size:14px}.toast small{display:block;font-size:12px}
 .toast .x{margin-left:auto;flex:none;display:grid;place-items:center;width:32px;height:32px;margin-right:-8px;padding:0;border:0;background:none;color:var(--x-ink);cursor:pointer}.toast .x svg{width:16px;height:16px}
@@ -323,7 +325,7 @@ svg{display:block;flex:none}
 
 
 /* the revamped cashless card, opened from the card row */
-.revcard{position:fixed;left:0;right:0;top:45px;width:100%;height:calc(100% - 45px);border:0;z-index:100;background:var(--x-bg);opacity:0}
+.revcard{position:fixed;left:0;right:0;top:var(--sb-h,45px);width:100%;height:calc(100% - var(--sb-h,45px));border:0;z-index:100;background:var(--x-bg);opacity:0}
 .revcard.on{opacity:1}
 
 /* ===== ticket screen: tickets side by side, swiped one at a time ===== */
@@ -858,7 +860,7 @@ html.sheetonly .sb{visibility:hidden}   /* the home indicator stays: the sheet c
    Pulling down at the top keeps the blur pinned to the top edge and grows it (existing/js/resell.js, --pull) */
 #app:has(> .rll.edp)>.sb{position:absolute;inset:0 0 auto;z-index:7}
 .rll.edp{overscroll-behavior-y:none}
-.edp .edp-bar{height:121px;margin-bottom:-121px;padding-top:45px}
+.edp .edp-bar{height:calc(var(--sb-h,45px) + 76px);margin-bottom:calc(-76px - var(--sb-h,45px));padding-top:var(--sb-h,45px)}
 .edp .edp-top{--pull:0px;padding-top:137px;margin-top:var(--pull);overflow:visible;clip-path:inset(calc(-1 * var(--pull)) 0 0 0)}
 .edp .edp-amb{top:calc(-1 * var(--pull));height:calc(100% + var(--pull))}
 .edp .edp-top.back,.edp .edp-top.back .edp-amb{transition:margin-top .3s ease,top .3s ease,height .3s ease,clip-path .3s ease}
@@ -876,7 +878,7 @@ body:has(.revcard.on) #app>.sb{background:var(--x-bg)}
 .tk .veil small svg{display:inline-block;vertical-align:-1px;margin-right:1px}
 /* Resell lists: the header's tinted, blurred band runs up behind the status bar (as on the event page) */
 #app:has(> .rll:not(.edp))>.sb{position:absolute;inset:0 0 auto;z-index:7}
-.rll:not(.edp) .rll-hdr{height:109px;padding-top:45px}
+.rll:not(.edp) .rll-hdr{height:calc(var(--sb-h,45px) + 64px);padding-top:var(--sb-h,45px)}
 /* Your listings: a sold listing gets a tag, so it reads apart from one still on sale */
 .rsl-cf em.sold{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 10px;border-radius:999px;background:color-mix(in srgb,var(--x-green) 18%,transparent);color:var(--x-green);font-size:12px;font-weight:600}
 .rsl-cf em.sold svg{width:14px;height:14px}
