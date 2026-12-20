@@ -10,6 +10,8 @@
 <title>WBK · Bookings</title>
 <script src="js/lock.js" data-flow="upgrade" data-title="Bookings"></script>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<!-- iPhone home screen icon: favicon.svg as a 180px square PNG (iOS rounds the corners itself) -->
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&family=Fira+Code:wght@400&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -32,8 +34,8 @@
 <link rel="stylesheet" href="css/confirm.css">
 <link rel="stylesheet" href="css/intro-options.css">
 <script>
-// opened from the iPhone home screen: size the page from the screen (see html.ios-app in css/styles.css)
-if (navigator.standalone) { const r = document.documentElement; r.classList.add('ios-app'); const h = () => r.style.setProperty('--app-h', (innerWidth < innerHeight ? screen.height : screen.width) + 'px'); h(); addEventListener('resize', h); }
+// opened from the iPhone home screen: size the page from the screen (see html.ios-home in css/styles.css)
+if (navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) { const r = document.documentElement; r.classList.add('ios-home'); const h = () => r.style.setProperty('--app-h', (innerWidth < innerHeight ? screen.height : screen.width) + 'px'); h(); addEventListener('resize', h); }
 </script>
 </head>
 <body>
