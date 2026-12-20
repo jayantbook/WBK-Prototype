@@ -1479,7 +1479,8 @@ html.mobile,body.mobile{background:var(--bg-primary);overflow:hidden;height:100%
 body.mobile .shell{padding:0;display:block;min-height:0}
 body.mobile .stage{position:fixed!important;left:0!important;top:0!important;right:0;bottom:0;width:100%!important;height:100%;height:100dvh;transform:none!important;margin:0}
 /* opened from the iPhone home screen: iOS gives the page the screen height minus the status bar, which left a strip under the tab bar. index.html sets --app-h from the screen */
-html.ios-app body.mobile .stage{height:var(--app-h,100dvh)}
+html.ios-home.mobile,html.ios-home body.mobile{height:var(--app-h,100dvh)}
+html.ios-home body.mobile .stage{height:var(--app-h,100dvh);bottom:auto}
 body.mobile .phone{width:100%;height:100%;border-radius:0;box-shadow:none}
 /* fake system chrome goes away */
 body.mobile .island,body.mobile .status,body.mobile .home-bar,body.mobile .vcam .vc-home{display:none!important}
@@ -1975,6 +1976,9 @@ body:not(.mobile) .side:has(.intro.in-side){justify-content:flex-start}
 }
 body.mobile .side-scrim{display:block;position:fixed;inset:0;z-index:1000;background:color-mix(in srgb, var(--surface-base) 60%, transparent);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .25s ease}
 body.mobile.side-open .side-scrim{opacity:1;pointer-events:auto}
+/* iPhone Safari still drew the closed scrim's blur over the page (soft logo, avatar and buttons): fully hidden until the sidebar opens */
+.side-scrim,body.mobile .side-scrim{visibility:hidden;transition:opacity .25s ease,visibility .25s}
+body.side-open .side-scrim,body.mobile.side-open .side-scrim{visibility:visible}
 body.mobile .side{z-index:1001!important}
 body.mobile .side-toggle{z-index:1002!important}
 
