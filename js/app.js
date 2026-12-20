@@ -1147,6 +1147,7 @@ const SWIPE_PX = 50, SETTLE_MS = 450, DOTS_MAX = 7;
 // dots follow the same zone and order; with many cards only a window of them shows, so the row stays short
 // "Change card" button replaces the dots: it opens All cards (filtered to this zone)
 function ccDots() {
+  return '';   // 20 Dec 2026: owner removed the Change card button from My card (Back still opens All cards)
   if (list().length < 2) return '';
   return '<div class="mcdots"><button class="mcchg" data-act="allcardsz" data-z="' + cur().zone + '">' + '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4.5V3.2c0-.4.3-.7.7-.7h7.1c.4 0 .7.3.7.7v5.6c0 .4-.3.7-.7.7h-1.3"/><rect x="1.5" y="5.5" width="9.5" height="8" rx="1.2"/></svg>' + '<span>Change card</span></button></div>';
 }

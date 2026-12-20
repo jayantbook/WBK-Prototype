@@ -905,7 +905,7 @@ var PAGE_INFO = {
   'Venue QR · Card · Card issued': ['You are on', 'Payment successful', 'Your digital card is ready in My cards.'],
   'Venue QR · Wristband · Confirm & Pay': ['You are on', 'Confirm & Pay', 'Check the order, then pay with Apple Pay.'],
   'Venue QR · Wristband · Collect (order QR)': ['You are on', 'Collect your wristband', 'Show the order QR at a venue counter. Tap the QR to simulate the staff scan.'],
-  'My cards': ['You are on', 'My cards', 'One card at a time with its balances, packages and ways to add a Play Pass or cash. Tap the card to show its QR. Change card, or the grey card behind it, opens All cards.']
+  'My cards': ['You are on', 'My cards', 'One card at a time with its balances, packages and ways to add a Play Pass or cash. Tap the card to show its QR. Back opens All cards.']
 };
 // What the user state (card / no card) changes on each page, and what to try there.
 var STATE_INFO = {
