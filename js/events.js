@@ -352,6 +352,19 @@ SCREENS.etfail = function () {
     + eLines(e).map(l => '<div class="line os"><div class="ctn"><div>' + eTile(l.pk, l.tier) + '</div><div class="tx"><div>' + l.n + ' × ' + l.t + '</div><div>' + l.sub + '</div></div>' + pill + '</div></div>').join('') + '</div><div class="dock">' + dockBtn('Try again', 'eretry') + '</div>';
 };
 
+// Counter-Strike confirmation (both versions): an intro to ticket upgrades, not a link. It tells the buyer they can still
+// move up a tier before the event, if tickets are left. Looks like the home upgrade hero (.hu: gold tickets, glow, sparks).
+// Shows only while upgrades are on offer for the booking just paid for (the same check as the upgrade strip it replaced).
+window.csUpIntro = () => {
+  if (!(window.csUpOffer && csUpOffer())) return '';
+  // the steps follow the real flow: the gold Ticket upgrades strip on the booking, the upgrade intro sheet, checkout
+  const step = (n, t) => '<li><span class="cs-upi-n" aria-hidden="true">' + n + '</span><span>' + t + '</span></li>';
+  return '<section class="cs-upi hu" aria-labelledby="csUpiT"><div class="hu-head"><span class="hu-spark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>'
+    + '<span class="bc-upg-ic" aria-hidden="true"><img src="assets/ticket-upgrade-gold-sharp.png" alt="" width="80" height="80"></span>'
+    + '<h2 class="bc-upg-t" id="csUpiT">Upgrade before the event</h2><p class="cs-upi-p">You can move to a higher tier, if tickets are available.</p></div>'
+    + '<ol class="cs-upi-steps">' + step(1, 'Tap Ticket upgrades in Bookings') + step(2, 'Choose tickets and a higher tier')
+    + step(3, 'Pay the price difference') + step(4, 'Get a new seat and QR') + '</ol></section>';
+};
 SCREENS.etdone = function () {
   if (window.csConfirm && window.confNew && confNew()) return csConfirm(ee());   // sidebar "Confirmation screen"
   const e = ee(), band = eBand(e).length > 0, card = eCard(e).length > 0, tix = eTix(e);
@@ -365,9 +378,9 @@ SCREENS.etdone = function () {
   return hdr({ lead: 'close' }) + '<div class="body" style="padding-bottom:150px"><div class="center-hd"><div class="okic">' + ic('okBig', 64) + '</div><div class="h30">' + title + '</div><div style="font-size:17px;line-height:24px" class="sec">' + text + '</div></div>'
     + zig() + '<div class="h22" style="padding:12px 24px 16px">Your order</div>' + eOrderHd(e, eLabel(e), 'os-o')
     + eLines(e).map(l => '<div class="line os"><div class="ctn"><div>' + eTile(l.pk, l.tier) + '</div><div class="tx"><div>' + l.n + ' × ' + l.t + '</div><div>Valid on ' + eDay(e)[1] + ' only</div>' + (l.gift ? '<div class="vgift">' + ic('gift', 16) + l.gift + '</div>' : '') + '</div>' + '</div></div>').join('')
-    + (eCs(e) && window.csUpOffer ? csUpOffer() : '')
     + '<div class="notice" style="margin-top:16px"><div class="nb"><b>' + eLabel(e) + '</b><p>Your ' + (tix === 1 ? 'ticket is' : 'tickets are') + ' in Bookings. Show the QR at the gate to check in.</p></div></div>'
     + (band ? '<div class="notice" style="margin-top:12px"><div class="nb"><b>Collect your wristband</b><p>Show your order QR at a venue counter to collect your wristband before your first ride.</p></div></div>' : '')
+    + (eCs(e) ? csUpIntro() : '')   // after what to do at the gate, before the invoice
     + eReceipt(e) + '</div><div class="dock">' + cta + '</div>';
 };
 
