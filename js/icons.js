@@ -58,9 +58,9 @@ const ic = (name, size) => `<span class="i" style="width:${size}px;height:${size
 const sar = (n, cls = '') => `<span class="sar ${cls}"><span class="i sym">${ICONS.sar}</span>${n}</span>`;
 
 Object.assign(ICONS, {
-  tdiscover: P(24, '<path d="M12 2.5 3 9.8V21h6.2v-6.5h5.6V21H21V9.8Z"/>'),
-  tticket: P(24, '<path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2.2a2.8 2.8 0 0 0 0 5.6V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2.2a2.8 2.8 0 0 0 0-5.6Z"/>'),
-  tchat: P(24, '<path d="M4 3.5h16A2.5 2.5 0 0 1 22.5 6v10a2.5 2.5 0 0 1-2.5 2.5h-6.4L8.5 22v-3.5H4A2.5 2.5 0 0 1 1.5 16V6A2.5 2.5 0 0 1 4 3.5Z"/>'),
+  tdiscover: P(24, '<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.2 12 4l8 6.2V20H4z"/><path d="M10 20v-5.5h4V20"/></g>'),
+  tticket: P(24, '<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v2.2a2.3 2.3 0 0 0 0 4.6v2.2a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-2.2a2.3 2.3 0 0 0 0-4.6z"/><path d="M14.5 9v.5m0 2.25v.5m0 2.25v.5"/></g>'),
+  tchat: P(24, '<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4c4.7 0 8.5 3.2 8.5 7.2s-3.8 7.2-8.5 7.2c-1 0-2-.1-2.9-.4L4.5 20l1.2-3.6C4.3 15 3.5 13.2 3.5 11.2 3.5 7.2 7.3 4 12 4z"/></g>'),
   tresale: P(24, '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.5-5.8L20 8.5M20 3.5v5h-5M20 12a8 8 0 0 1-13.5 5.8L4 15.5M4 20.5v-5h5"/></g>'),
   tsparkle: P(24, '<path d="M12 2c.8 5.5 3 7.7 8.5 8.5C15 11.3 12.8 13.5 12 19c-.8-5.5-3-7.7-8.5-8.5C9 9.7 11.2 7.5 12 2Z"/><path d="M19 15.5c.3 2 1 2.7 3 3-2 .3-2.7 1-3 3-.3-2-1-2.7-3-3 2-.3 2.7-1 3-3Z"/>'),
   search: P(20, '<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="9" r="5.8"/><path d="m13.5 13.5 3.8 3.8"/></g>'),

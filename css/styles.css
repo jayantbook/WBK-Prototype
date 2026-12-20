@@ -4346,9 +4346,7 @@ button.wallet-row{display:flex;align-items:center;gap:20px;width:100%;height:90p
 
 .cs-view{margin:8px 20px 0;font-size:12px;line-height:16px;color:var(--content-secondary)}
 
-/* order summary icons (pay, confirmation, failed): neutral, not tier colours */
-#screen .vco .sm-tile,#screen .line.os .sm-tile{background:var(--bg-tertiary)!important;color:var(--content-primary)!important;box-shadow:inset 0 0 0 1px var(--border-tertiary)}
-#screen .vco .sm-tile .u3-badge,#screen .line.os .sm-tile .u3-badge{filter:grayscale(1)}
+/* order summary icons (pay, confirmation, failed): the ticket's tier colours, as on the ticket card (css/upgrades-ds3.css .sm-tile.u3-minit) */
 
 /* toast close button */
 .toast2{pointer-events:auto;padding-right:8px}
@@ -4364,3 +4362,50 @@ button.wallet-row{display:flex;align-items:center;gap:20px;width:100%;height:90p
 .toast2.err .t-bar em{background:var(--content-negative)}
 .u3-toast .t-bar{height:4px}
 @media (prefers-reduced-motion:reduce){.u3-toast .t-bar{display:none}}
+
+/* ---- DS3 home, as in the live app (Dec 2026): js/app.js discover() + homeBelow() + bindDiscover() ---- */
+.cchip.sa{background:none;border:0;padding:0 4px;gap:8px;font-size:16px;white-space:nowrap}
+.cchip.sa .sa-flag{width:20px;height:20px;border-radius:50%;object-fit:cover;flex:none}
+.story{border-color:var(--bg-accent)}
+/* 5 stories fully in view and about 20% of the 6th, so the row reads as scrollable */
+.stories{gap:12px;padding:8px 0 8px 20px;overflow-x:auto;scrollbar-width:none}
+.stories::-webkit-scrollbar{display:none}
+.story{width:calc((100% - 60px) / 5.2);height:auto;aspect-ratio:1/1;border-radius:50%}
+/* same space above and below the text (22px), 44px tap height */
+.hfilters{display:flex;gap:24px;padding:4px 20px}
+.hfilters .fc{height:44px;padding:0;background:none;gap:6px;font-size:16px;font-weight:500}
+.hheart{width:16px;height:14px;background:var(--content-negative);clip-path:path('M8 14 1.2 7.3A4 4 0 0 1 8 2a4 4 0 0 1 6.8 5.3Z')}
+.hx-cats{gap:20px 4px;padding:28px 12px 8px}
+.hx-cat{height:auto;background:none;gap:8px;padding:0}
+.hx-cat svg{width:26px;height:26px}
+.hx-cat b{font-size:14px;line-height:20px;font-weight:500;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* search bar in the page, with AI Mode */
+/* it waits above the bottom bar (sticky bottom; the page body already has 110px bottom padding for the bar) until the page brings it up to its place under the categories */
+.hsrch{position:sticky;bottom:-8px;z-index:19;background:color-mix(in srgb,var(--bg-primary) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);display:flex;align-items:center;height:52px;margin:24px 20px 8px;padding:0 6px 0 16px;border-radius:var(--r-full);border:1px solid color-mix(in srgb,var(--bg-accent) 35%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--bg-accent) 22%,transparent)}
+.hsrch .hs-q{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:100%;font-size:17px;color:var(--content-secondary);text-align:left}
+.hsrch .hs-q .i{color:var(--bg-accent)}
+.hsrch>i{width:1px;height:26px;background:var(--border-tertiary)}
+.hsrch .hs-ai{display:flex;align-items:center;gap:8px;height:100%;padding:0 12px;font-size:17px;font-weight:600;color:var(--content-primary)}
+.hsrch .hs-ai .i{color:var(--bg-accent)}
+/* stuck: the header blurs and shows search in the logo row, in place of the country */
+.dsc-hdr{transition:background .2s}
+.dsc-hdr.hs{background:color-mix(in srgb,var(--bg-primary) 72%,transparent);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid var(--border-tertiary)}
+.hs-pill{display:none}
+.dsc-hdr.hs .hs-pill{display:flex;align-items:center;gap:8px;flex:1;min-width:0;height:40px;margin:0 10px;padding:0 14px;border-radius:var(--r-full);background:var(--bg-transparent-10);font-size:16px;color:var(--content-secondary);animation:hsIn .2s ease-out}
+.dsc-hdr.hs .hs-pill .i{color:var(--content-primary)}
+.dsc-hdr.hs .cchip{display:none}
+@keyframes hsIn{from{opacity:0;transform:translateY(4px)}}
+/* tab bar: the open tab in pink; the AI button is a glowing orb */
+.dtab.on{color:var(--bg-accent);background:color-mix(in srgb,var(--bg-accent) 12%,transparent)}
+.dfab{position:relative;overflow:hidden}
+.dfab img{display:none}
+.dfab::before{content:"";width:42px;height:42px;border-radius:50%;background:radial-gradient(circle,var(--bg-accent) 0 .9px,transparent 1.3px) 0 0/3.5px 3.5px,radial-gradient(circle,color-mix(in srgb,var(--bg-accent) 55%,transparent),transparent 70%);-webkit-mask:radial-gradient(circle,var(--bg-primary) 45%,transparent 71%);mask:radial-gradient(circle,var(--bg-primary) 45%,transparent 71%);animation:orbTurn 9s linear infinite}
+@keyframes orbTurn{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.dfab::before{animation:none}}
+/* search placeholder: "Search" + a term that rolls up every 2.5s (HS_TERMS in the home script) */
+.hs-ph{display:flex;align-items:center;gap:.28em;min-width:0;white-space:nowrap;overflow:hidden}
+.hs-rot{display:block;height:24px;overflow:hidden}
+.hs-rot>span{display:flex;flex-direction:column;animation:hsRot 15s cubic-bezier(.6,0,.2,1) infinite}
+.hs-rot b{display:block;height:24px;line-height:24px;font-weight:inherit;color:var(--content-primary)}
+@keyframes hsRot{0%,13%{transform:translateY(0)}16.6%,29.6%{transform:translateY(-24px)}33.3%,46.3%{transform:translateY(-48px)}50%,63%{transform:translateY(-72px)}66.6%,79.6%{transform:translateY(-96px)}83.3%,96.3%{transform:translateY(-120px)}100%{transform:translateY(-144px)}}
+@media (prefers-reduced-motion:reduce){.hs-rot>span{animation:none}}

@@ -13,6 +13,7 @@ button{cursor:pointer}
 svg{display:block;flex:none}
 #app{position:relative;height:100%;display:flex;flex-direction:column;overflow:hidden}
 .scroll{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none}
+.scroll:has(~ .dsc-foot){padding-bottom:102px}   /* room under the floating footer */
 .scroll::-webkit-scrollbar{display:none}
 
 /* status bar + home indicator */
@@ -54,10 +55,6 @@ svg{display:block;flex:none}
 .bk small{display:block;font-size:14px;color:var(--x-sub);line-height:22px}
 .bk em{display:flex;gap:6px;align-items:center;font-style:normal;font-size:14px;font-weight:700;margin-top:6px}
 .link{display:block;width:max-content;margin:18px 24px 0;font-size:16px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
-.appfoot{flex:none;height:96px;display:grid;grid-template-columns:repeat(5,1fr);padding:10px 8px 0;align-items:start;border-top:1px solid var(--x-line)}
-.appfoot button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--x-sub);position:relative;padding-top:8px}
-.appfoot button.on{color:var(--x-pink);font-weight:600}
-.appfoot .wave{position:absolute;top:-15px;background:linear-gradient(transparent 4px,#09090b 4px)}
 
 /* ticket card */
 .grp{padding:20px 24px 0}
@@ -539,3 +536,378 @@ html.sheetonly .sb{visibility:hidden}   /* the home indicator stays: the sheet c
 .scroll.fit .etk>*{flex:none}
 .scroll.fit .etk>.ban{flex:0 1 114px;min-height:56px;height:auto}
 .scroll.fit .etk>.acts{margin-top:auto;position:sticky;bottom:0;background:inherit}
+/* Resell, bought on resale "This ticket can't be resold" (V.rclosed in js/resell.js): the reasons as a list (.rs-bought below) */
+.bs ul.rs-why{margin:4px 24px 18px;padding-inline-start:20px;text-align:start;font-size:15px;line-height:22px;color:var(--x-sub)}
+.bs ul.rs-why li+li{margin-top:6px}
+.bs:has(ul.rs-why) p{margin-bottom:6px}
+
+/* Resell tab (existing/js/resell.js V.resales; Figma Resell tickets 9112:13032) */
+.rsl{display:flex;flex-direction:column}
+.rsl-hero{position:relative;flex:none;width:100%;height:calc(130px + var(--p, 0) * 1px);overflow-x:clip;transition:height .5s cubic-bezier(.2,.9,.3,1.15);user-select:none;-webkit-user-select:none}
+.rsl-hand{position:absolute;height:auto;pointer-events:none;transition:transform .5s cubic-bezier(.2,.9,.3,1.25)}
+.rsl-hand.l{left:-44px;top:2px;width:208px;transform-origin:0 62%;transform:translate(calc(var(--p, 0) * .22px),calc(var(--p, 0) * .3px)) rotate(calc(var(--p, 0) * .12deg))}
+.rsl-hand.r{right:-34px;top:20px;width:176px;transform-origin:100% 15%;transform:translate(calc(var(--p, 0) * -.2px),calc(var(--p, 0) * .3px)) rotate(calc(var(--p, 0) * -.12deg))}
+.rsl-hero.drag,.rsl-hero.drag .rsl-hand{transition:none}
+.rsl-spin{position:absolute;z-index:2;left:50%;top:calc(var(--p, 0) * .5px - 28px);width:24px;height:24px;margin-left:-12px;border-radius:50%;border:2.5px solid var(--x-line);border-top-color:var(--x-text);opacity:min(1, calc(var(--p, 0) / 90));transform:rotate(calc(var(--p, 0) * 3deg));transition:top .5s cubic-bezier(.2,.9,.3,1.15),opacity .3s}
+.rsl-hero.drag .rsl-spin{transition:none}
+.rsl-hero.busy .rsl-spin{opacity:1;animation:rslSpin .8s linear infinite}
+@keyframes rslSpin{to{transform:rotate(360deg)}}
+.rsl.reload .rsl-intro,.rsl.reload .rsl-page{animation:rslIn .45s ease-out}
+@keyframes rslIn{from{opacity:.2;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.rsl-hero.busy .rsl-spin{animation-duration:2s}.rsl.reload .rsl-intro,.rsl.reload .rsl-page{animation:none}}
+.rsl-intro{padding:7px 24px 24px;display:flex;flex-direction:column;gap:16px}
+.rsl-intro h1{font-size:28px;line-height:36px;font-weight:600;color:var(--x-text)}
+.rsl-intro p{display:flex;align-items:center;gap:4px;font-size:14px;line-height:20px;color:var(--x-text)}
+.rsl-page{border:1px solid var(--x-line);border-bottom:0;border-radius:16px 16px 0 0;flex:1 0 auto}
+.rsl-sec{padding:24px;display:flex;flex-direction:column;gap:24px}
+.rsl-sec h2{font-size:24px;line-height:32px;font-weight:600;color:var(--x-text);display:flex;flex-direction:column;gap:4px}
+.rsl-sec h2 small{font-size:16px;line-height:24px;font-weight:400;color:var(--x-sub)}
+.rsl-row{display:flex;gap:16px;overflow-x:auto;margin:0 -24px;padding:0 24px;scroll-snap-type:x mandatory;scroll-padding:0 24px;scrollbar-width:none}
+.rsl-card{flex:0 0 342px;max-width:calc(100vw - 48px);border:1px solid var(--x-line);border-radius:16px;scroll-snap-align:start}
+.rsl-ch{display:flex;align-items:center;gap:12px;padding:16px;border-bottom:1px solid var(--x-line)}
+.rsl-th{width:80px;height:80px;border-radius:8px;object-fit:cover;flex:none}
+.rsl-ch span{display:flex;flex-direction:column;gap:4px;min-width:0}
+.rsl-ch b{font-size:16px;line-height:24px;font-weight:500;color:var(--x-text)}
+.rsl-ch small{font-size:14px;line-height:20px;color:var(--x-sub)}
+.rsl-cf{display:flex;align-items:center;justify-content:space-between;padding:16px;font-size:14px;line-height:20px;color:var(--x-sub)}
+.rsl-cf span{display:flex;align-items:center;gap:8px}
+.rsl-cf i{font-style:normal;font-size:16px;line-height:24px;font-weight:500;color:var(--x-text)}
+.rsl-cf em{font-style:normal}.rsl-cf em.on{color:var(--x-green)}
+.rsl-all,.rsl-res button{display:inline-flex;align-items:center;gap:4px;width:max-content;font-size:16px;line-height:24px;font-weight:600;color:var(--x-text);text-decoration:underline;text-underline-offset:3px}
+.rsl-hr{border:0;border-top:1px solid var(--x-line);margin:0 24px}
+.rsl-chips{display:flex;align-items:center;gap:12px;height:36px;margin-right:-24px;overflow-x:auto;scrollbar-width:none}
+.rsl-chip{flex:none;display:flex;align-items:center;gap:4px;padding:8px 12px;border:1px solid var(--x-line);border-radius:8px;font-size:16px;line-height:24px;font-weight:500;color:var(--x-sub)}
+.rsl-chip.dd{font-size:14px;line-height:20px;padding-block:7px}
+.rsl-vr{flex:none;align-self:stretch;width:1px;background:var(--x-line)}
+.rsl-res{display:flex;align-items:center;gap:8px;font-size:16px;line-height:24px;color:var(--x-text)}
+.rsl-list{display:flex;flex-direction:column;gap:24px}
+.rsl-buy{display:flex;gap:16px;text-align:left;width:100%}
+.rsl-media{flex:none;width:106px;height:106px;border-radius:8px;overflow:hidden;background:var(--x-line);display:grid;place-items:center}
+.rsl-media img{width:100%;height:100%;object-fit:cover}.rsl-media img.ph{object-fit:contain;opacity:.08}
+.rsl-bc{display:flex;flex-direction:column;gap:4px;min-width:0}
+.rsl-bc small{display:flex;align-items:center;gap:4px;font-size:14px;line-height:20px;color:var(--x-sub)}
+.rsl-bc small i{font-style:normal}
+.rsl-bc b{font-size:18px;line-height:24px;font-weight:500;color:var(--x-text)}
+.rsl-bc u{display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-size:14px;line-height:20px;font-weight:600;color:var(--x-text);text-underline-offset:3px}
+
+/* Your listings, empty: message + New list (opens Bookings) */
+.rsl-empty{display:flex;flex-direction:column;align-items:center;gap:20px;padding:8px 0;text-align:center}
+.rsl-empty p{font-size:20px;line-height:28px;font-weight:600;color:var(--x-text)}
+.rsl-new{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--x-line);background:var(--x-surface);font-size:14px;font-weight:600;color:var(--x-text)}
+
+/* Resell lists for one event (V.rlists, markup in ../js/resale-lists.js). The page takes the poster's accent colour (--ev-acc). */
+.rll{--rl-bg:color-mix(in srgb,var(--ev-acc,var(--x-bg)) 32%,var(--x-bg));--rl-band:color-mix(in srgb,var(--ev-acc,var(--x-bg)) 22%,var(--x-bg));background:var(--rl-bg);color:var(--x-text);transition:background .4s}
+.rll-hdr{position:sticky;top:0;z-index:5;height:64px;display:flex;align-items:center;padding:0 16px;background:color-mix(in srgb,var(--rl-band) 80%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--x-line)}
+.rll-back{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--x-white) 10%,transparent);color:var(--x-text)}
+.rll-ev{display:flex;align-items:center;gap:12px;padding:20px 16px;background:var(--rl-band)}
+.rll-poster{width:64px;height:64px;border-radius:8px;object-fit:cover;flex:none}
+.rll-ev>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.rll-ev b{font-size:16px;line-height:22px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rll-ev small{font-size:13px;line-height:18px;color:var(--x-sub)}
+.rll-share{height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--x-text);font-size:14px;font-weight:600;color:var(--x-text);flex:none}
+.rll-sec{padding:24px 16px 32px;display:flex;flex-direction:column;gap:20px}
+.rll-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.rll-h h1{font-size:24px;line-height:32px;font-weight:700}
+.rll-h p{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:14px;line-height:20px;color:var(--x-text)}
+.rll-find{width:44px;height:44px;display:grid;place-items:center;color:var(--x-sub);flex:none}
+.rll-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.rll-chip{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--x-sub);font-size:15px;color:var(--x-text);white-space:nowrap;flex:none}
+.rll-list{display:flex;flex-direction:column}
+.rll-row{display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-bottom:1px solid color-mix(in srgb,var(--x-white) 8%,transparent)}
+.rll-row:last-child{border-bottom:0}
+.rll-z{width:40px;height:40px;border-radius:6px;display:grid;place-items:center;font-size:14px;font-weight:600;flex:none}
+.rll .zA{background:var(--x-green);color:var(--x-ink)}
+.rll .zB{background:var(--x-pink);color:var(--x-white)}
+.rll .zC{background:var(--x-yellow);color:var(--x-ink)}
+.rll-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rll-tx b{font-size:16px;line-height:22px;font-weight:600}
+.rll-tx small{font-size:13px;line-height:18px;color:var(--x-sub)}
+.rll-qty{display:inline-flex;align-items:center;gap:6px;width:max-content;font-size:13px;line-height:22px;color:var(--x-sub)}
+.rll-tx em{font-style:normal;font-size:12px;line-height:18px;color:var(--x-green)}
+.rll-pr{align-self:center;font-size:16px;font-weight:600;white-space:nowrap}
+.rll-pr .sar{display:inline-flex;align-items:center;gap:4px}
+.rll-pr .sar svg{width:13px;height:14px}
+.rll-buy{align-self:center;height:36px;padding:0 18px;border-radius:8px;background:var(--x-pink);color:var(--x-white);font-size:15px;font-weight:600;flex:none}
+.rll-more{align-self:center;height:44px;padding:0 28px;border-radius:8px;border:1px solid var(--x-text);font-size:16px;font-weight:600;color:var(--x-text)}
+.rll-pay{position:relative;margin:8px 16px 32px;padding:22px 12px 14px;border:1px solid var(--x-line);border-radius:14px}
+.rll-pay>span{position:absolute;top:-10px;left:50%;transform:translateX(-50%);padding:0 10px;background:var(--rl-bg);font-size:13px;color:var(--x-sub);white-space:nowrap}
+.rll-pay>div{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.rll-pay .pl{display:block;width:42px;height:31px;border-radius:4px;overflow:hidden}
+.rll-pay .pl svg{display:block;width:100%;height:100%}
+.rll-tabs{display:flex;gap:4px;margin:0 16px;border-bottom:1px solid var(--x-line)}
+.rll-tabs button{height:48px;padding:0 12px;font-size:16px;color:var(--x-text);border-bottom:2px solid transparent;margin-bottom:-1px}
+.rll-tabs button.on{color:var(--x-pink);border-color:var(--x-pink)}
+.rll-det{padding:20px 16px 8px;display:flex;flex-direction:column;gap:12px}
+.rll-art{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px}
+.rll-det h2{margin-top:8px;font-size:20px;line-height:28px;font-weight:700}
+.rll-det h3{margin-top:12px;font-size:17px;font-weight:600}
+.rll-det p{font-size:15px;line-height:22px;color:var(--x-text)}
+.rll-loc{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rll-loc span{display:flex;align-items:center;gap:8px;font-size:15px;min-width:0}
+.rll-loc button{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:8px;background:color-mix(in srgb,var(--x-white) 10%,transparent);font-size:14px;color:var(--x-text);white-space:nowrap;flex:none}
+.rll-chart{margin:20px 16px 8px;padding:16px;border-radius:14px;background:var(--rl-band)}
+.rll-map{display:block;width:100%;height:auto}
+.rll-map text{font-size:9px;fill:var(--x-text);font-weight:600}
+.rll-stage{fill:var(--x-light)}
+.rll-map .rll-stage+text{fill:var(--x-ink)}
+.rll-blk{stroke:var(--rl-band);stroke-width:2}
+.rll-blk.zA{fill:color-mix(in srgb,var(--x-green) 55%,transparent)}
+.rll-blk.zB{fill:color-mix(in srgb,var(--x-pink) 55%,transparent)}
+.rll-blk.zC{fill:color-mix(in srgb,var(--x-yellow) 45%,transparent)}
+.rll-blk.off{fill:color-mix(in srgb,var(--x-white) 8%,transparent)}
+.rll-key{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;font-size:13px;color:var(--x-sub)}
+.rll-key span{display:flex;align-items:center;gap:6px}
+.rll-key i{width:10px;height:10px;border-radius:2px}
+.rll-foot{margin-top:32px;padding:24px 16px 40px;text-align:center;font-size:14px;color:var(--x-sub);background:var(--rl-band)}
+
+/* Resell lists, Confirm & pay for one listing (st.buy in ../js/resale-lists.js) */
+.rll-co{gap:16px;padding-bottom:0}
+.rll-bk{display:inline-flex;align-items:center;gap:10px;width:max-content;height:44px;font-size:16px;color:var(--x-text)}
+.rll-row.rll-chosen{border-bottom:1px solid var(--x-line);padding:8px 0 20px}
+.rll-row.rll-chosen .rll-qty{pointer-events:none}
+.rll-sum{display:flex;flex-direction:column;gap:10px;margin:4px 0 0}
+.rll-sum div{display:flex;justify-content:space-between;align-items:center;font-size:16px;line-height:22px}
+.rll-sum dt{color:var(--x-text)}
+.rll-sum dd{margin:0}
+.rll-sum .tot{margin-top:4px;font-size:20px;line-height:28px;font-weight:700}
+.rll-sum .sar{display:inline-flex;align-items:center;gap:4px}
+.rll-sum .tot .sar svg{width:16px;height:17px}
+.rll-paywith{display:flex;flex-direction:column;gap:4px;margin-top:12px;padding:20px 16px 12px;border-radius:20px;background:var(--rl-band)}
+.rll-paywith h2{margin:0 0 8px;font-size:20px;line-height:28px;font-weight:700}
+.rll-method{display:flex;align-items:center;gap:14px;width:100%;padding:12px 0;text-align:left;color:var(--x-text)}
+.rll-method+.rll-method{border-top:1px solid color-mix(in srgb,var(--x-white) 8%,transparent)}
+.rll-method>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.rll-method b{font-size:16px;line-height:22px;font-weight:500}
+.rll-logos{display:flex;gap:6px;flex-wrap:wrap}
+.rll-logos .pl{display:block;width:34px;height:25px;border-radius:3px;overflow:hidden}
+.rll-logos .pl svg{display:block;width:100%;height:100%}
+.rll-radio{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--x-sub);color:transparent;flex:none}
+.rll-method.on .rll-radio{border-color:var(--x-pink);background:var(--x-pink);color:var(--x-white)}
+.rll-terms{display:flex;align-items:flex-start;gap:14px;padding:20px 0 4px;border-top:1px solid var(--x-line);margin-top:8px}
+.rll-check{width:28px;height:28px;border-radius:6px;border:2px solid var(--x-sub);display:grid;place-items:center;color:transparent;flex:none;margin-top:2px}
+.rll-check.on{background:var(--x-pink);border-color:var(--x-pink);color:var(--x-white)}
+.rll-terms p{font-size:15px;line-height:22px;color:var(--x-text)}
+.rll-terms p button{font:inherit;color:var(--x-green);text-decoration:underline;text-underline-offset:3px}
+.rll-cta{position:sticky;bottom:0;z-index:4;margin:0 -16px;padding:12px 16px 20px;background:linear-gradient(to top,var(--rl-bg) 75%,transparent)}
+.rll-confirm{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;border-radius:999px;background:var(--x-pink);color:var(--x-white);font-size:17px;font-weight:700}
+.rll-confirm .sar{display:inline-flex;align-items:center;gap:4px}
+.rll-confirm[aria-disabled="true"]{opacity:.45}
+.rll-terms.err .rll-check{border-color:var(--x-red)}
+.rll-terms small{display:block;margin-top:6px;font-size:13px;line-height:18px;color:var(--x-red)}
+
+/* Resell lists: general sale is open too (EV.sale in ../js/resale-lists.js) */
+.rll-gen{display:flex;align-items:center;gap:12px;margin:16px 16px 0;padding:12px 12px 12px 16px;border-radius:16px;background:var(--rl-band)}
+.rll-gen>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rll-gen b{font-size:15px;line-height:20px;font-weight:700}
+.rll-gen small{font-size:13px;line-height:18px;color:var(--x-sub);display:inline-flex;align-items:center;gap:4px}
+.rll-gen button{flex:none;height:36px;padding:0 16px;border-radius:999px;background:var(--x-white);color:var(--x-ink);font-size:14px;font-weight:600}
+.rll-gen small{display:block;white-space:nowrap}
+.rll-gen small .sar{display:inline-flex;align-items:center;gap:3px;vertical-align:-2px}
+
+/* Event page (EDP) for an event with general sale and resale live: RLISTS edp in ../js/resale-lists.js, after the live app */
+.edp{--rl-bg:var(--x-bg);position:relative}
+.edp-bar{position:sticky;top:0;z-index:6;height:76px;margin-bottom:-76px;display:flex;align-items:center;gap:10px;padding:0 16px;transition:background .25s}
+.edp-rb{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--x-white);background:color-mix(in srgb,var(--x-surface) 72%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.edp-mini{flex:1;min-width:0;display:flex;align-items:center;gap:10px;opacity:0;transition:opacity .2s}
+.edp-mini img{width:44px;height:44px;border-radius:8px;object-fit:cover}
+.edp-mini>span{min-width:0;display:flex;flex-direction:column}
+.edp-mini b{font-size:15px;line-height:20px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.edp-mini small{font-size:13px;line-height:18px;color:var(--x-sub)}
+.edp.sc .edp-bar{background:color-mix(in srgb,var(--x-bg) 78%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.edp.sc .edp-mini{opacity:1}
+.edp-top{position:relative;padding:92px 16px 20px;overflow:hidden}
+.edp-amb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(40px) saturate(1.3);opacity:.7;transform:scale(1.3)}
+.edp-top::after{content:"";position:absolute;inset:auto 0 0;height:55%;background:linear-gradient(to bottom,transparent,var(--x-bg))}
+.edp-poster{position:relative;z-index:1;display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:24px}
+.edp-pad{padding:4px 16px 120px}
+.edp-tags{display:flex;gap:8px;flex-wrap:wrap}
+.edp-tags span{height:30px;padding:0 12px;display:inline-flex;align-items:center;border-radius:999px;font-size:14px;background:var(--x-surface);color:var(--x-light)}
+.edp-tags .c{background:var(--x-warn-bg);color:var(--x-warn)}
+.edp-h1{margin:14px 0 0;font-size:28px;line-height:34px;font-weight:700;color:var(--x-white)}
+.edp-when{margin:10px 0 0;font-size:17px;line-height:24px;font-weight:500;color:var(--x-white)}
+.edp-perks{margin-top:20px;display:flex;flex-direction:column}
+.edp-row{display:flex;align-items:center;gap:14px;width:100%;padding:12px 0;text-align:left;color:var(--x-text)}
+.edp-ic{flex:none;width:48px;height:48px;display:grid;place-items:center;color:var(--x-white)}
+.edp-ic img{display:block;width:44px;height:44px;object-fit:contain}
+.edp-row .tx,.edp-venue .tx,.edp-type .tx,.edp-k .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.edp-row b,.edp-venue b{font-size:17px;line-height:24px;font-weight:600;color:var(--x-white)}
+.edp-row small,.edp-venue small,.edp-k small{font-size:15px;line-height:21px;color:var(--x-sub)}
+.edp-row>svg,.edp-venue>svg,.edp-k>svg:last-child{flex:none;color:var(--x-sub)}
+.edp-h2{margin:28px 0 14px;font-size:18px;line-height:24px;font-weight:600;color:var(--x-sub)}
+.edp-venue{display:flex;align-items:center;gap:14px;width:100%;padding:16px;border-radius:16px;background:var(--x-surface);text-align:left;color:var(--x-text)}
+.edp-ess{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.edp-ess div{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 8px;border-radius:16px;background:var(--x-surface);color:var(--x-white);text-align:center}
+.edp-ess b{margin-top:4px;font-size:15px;line-height:20px;font-weight:600}
+.edp-ess small{font-size:13px;color:var(--x-sub)}
+.edp-types{display:flex;flex-direction:column}
+.edp-type{display:flex;align-items:center;gap:12px;width:100%;padding:10px 0;text-align:left;color:var(--x-text)}
+.edp-tile{flex:none;width:32px;height:26px;display:grid;place-items:center;font-size:13px;font-weight:700;border-radius:4px;-webkit-mask:radial-gradient(circle 4px at 0 50%,transparent 98%,var(--x-ink)) left/51% 100% no-repeat,radial-gradient(circle 4px at 100% 50%,transparent 98%,var(--x-ink)) right/51% 100% no-repeat;mask:radial-gradient(circle 4px at 0 50%,transparent 98%,var(--x-ink)) left/51% 100% no-repeat,radial-gradient(circle 4px at 100% 50%,transparent 98%,var(--x-ink)) right/51% 100% no-repeat}
+.edp-type b{font-size:16px;line-height:22px;font-weight:500;color:var(--x-white)}
+.edp-type small{font-size:14px;line-height:19px;color:var(--x-sub)}
+.edp-pr{font-size:16px;font-weight:500;color:var(--x-white)}
+.edp-pr .sar,.edp-from .sar{display:inline-flex;align-items:center;gap:4px}
+.edp-all{display:grid;place-items:center;width:100%;height:48px;margin-top:14px;border-radius:999px;border:1px solid var(--x-line);font-size:16px;font-weight:600;color:var(--x-white)}
+.edp-know{display:flex;flex-direction:column}
+.edp-k{display:flex;align-items:center;gap:16px;width:100%;padding:14px 0;text-align:left;color:var(--x-white)}
+.edp-k+.edp-k .tx{position:relative}
+.edp-k .tx{border-top:0}
+.edp-know>*+*{border-top:1px solid var(--x-line)}
+.edp-k>svg:first-child{flex:none}
+.edp-k b{font-size:16px;line-height:22px;font-weight:500}
+.edp-about p{margin:0 0 10px;font-size:15px;line-height:23px;color:var(--x-sub)}
+.edp-about:not(.open){max-height:118px;overflow:hidden;-webkit-mask:linear-gradient(to bottom,var(--x-ink) 50%,transparent);mask:linear-gradient(to bottom,var(--x-ink) 50%,transparent)}
+.edp-more{display:inline-flex;align-items:center;gap:6px;height:44px;font-size:16px;font-weight:600;color:var(--x-white)}
+.edp-more[aria-expanded="true"] svg{transform:rotate(180deg)}
+.edp-faq{display:flex;flex-direction:column}
+.edp-faq button{display:flex;align-items:center;gap:16px;width:100%;padding:16px 0;text-align:left;font-size:16px;line-height:22px;color:var(--x-white)}
+.edp-faq button+button{border-top:1px solid var(--x-line)}
+.edp-faq span{flex:1}
+.edp-faq svg{flex:none;color:var(--x-sub)}
+.edp-dock{position:sticky;bottom:0;z-index:6;margin-top:-104px;padding:12px 16px 20px;pointer-events:none}
+.edp-dock>div{pointer-events:auto;display:flex;align-items:center;gap:12px;padding:6px 6px 6px 20px;border-radius:999px;background:color-mix(in srgb,var(--x-surface) 88%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 0 0 6px color-mix(in srgb,var(--x-surface) 50%,transparent)}
+.edp-from{flex:1;font-size:17px;color:var(--x-white)}
+.edp-book{flex:none;width:52%;height:48px;border-radius:999px;background:var(--x-pink);color:var(--x-white);font-size:17px;font-weight:700}
+.edp-book{display:grid;place-items:center}
+
+/* General sale steps (../css/event-buy.css): the existing design's colours */
+.ebk{--eb-redon:var(--x-ink);--eb-bg:var(--x-bg);--eb-surf:var(--x-surface);--eb-surf2:var(--x-line);--eb-text:var(--x-text);--eb-sub:var(--x-sub);--eb-line:var(--x-line);--eb-light:var(--x-light);
+  --eb-pink:var(--x-pink);--eb-green:var(--x-green);--eb-red:var(--x-red);--eb-yellow:var(--x-yellow);--eb-orange:var(--x-amber);--eb-on:var(--x-white);--eb-inv:var(--x-white);--eb-ink:var(--x-ink)}
+
+/* "Resell available" on the event page: a light sweeps across the words every few seconds */
+.edp-shine{background:linear-gradient(100deg,color-mix(in srgb,var(--x-white) 72%,transparent) 0 38%,var(--x-white) 50%,color-mix(in srgb,var(--x-white) 72%,transparent) 62% 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:edpShine 3.2s ease-in-out infinite}
+@keyframes edpShine{0%{background-position:100% 0}60%,100%{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.edp-shine{animation:none;background:none;color:inherit}}
+.edp-shine.d2{animation-delay:.6s}
+/* Card offers sheet on the event page (bottom sheet, left aligned) */
+.bs.xoff{text-align:start;max-height:86%;display:flex;flex-direction:column;padding-bottom:0}
+.xoff-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 16px 16px 24px}
+.xoff-h h3{font-size:20px;line-height:28px}
+.xoff-h small{display:block;margin-top:2px;font-size:14px;line-height:20px;color:var(--x-sub)}
+.xoff-b{overflow-y:auto;padding:0 16px 37px;display:flex;flex-direction:column;gap:16px}
+.xoff-c{padding:20px;border-radius:16px;background:var(--x-line)}
+.xoff-ch{display:flex;align-items:center;gap:12px}
+.xoff-ch img{display:block;border-radius:12px;flex:none}
+.xoff-ch span{display:block;font-size:13px;line-height:18px;color:var(--x-sub)}
+.xoff-ch b{display:block;font-size:17px;line-height:24px;font-weight:600}
+.xoff-c h4{margin:20px 0 8px;font-size:15px;line-height:22px;font-weight:600}
+.xoff-c ol{margin:0;padding-inline-start:20px;font-size:13px;line-height:20px;color:var(--x-sub)}
+.xoff-out{flex:1}
+/* the DS3 Payment method list (.vpm, css/styles.css) in the existing design's tokens, for the general-sale Pay step and resale Confirm & pay */
+.eb-vpm .h22{font-size:22px;line-height:28px;font-weight:600}
+.eb-vpm .vpm-pay{margin:4px 0 16px;display:flex;align-items:center;gap:4px;font-size:15px;line-height:22px;color:var(--x-sub)}
+.eb-vpm .vpm{display:flex;flex-direction:column;gap:12px}
+.eb-vpm .vpm-b{display:flex;align-items:center;gap:14px;width:100%;height:64px;padding:0 18px;border-radius:20px;border:1px solid var(--x-line);background:color-mix(in srgb,var(--x-white) 5%,transparent);color:var(--x-text);font-size:17px;text-align:left}
+.eb-vpm .vpm-b.on{border:1.5px solid var(--x-white);background:color-mix(in srgb,var(--x-white) 7%,transparent)}
+.eb-vpm .vpm-ic{width:32px;min-width:32px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.eb-vpm .vpm-ic .ap-logo{display:block;width:32px;height:auto;aspect-ratio:3/2;object-fit:contain}
+.eb-vpm .vpm-ic svg{width:32px;height:32px}
+.eb-vpm .vpm-l{flex:1;white-space:nowrap}
+.eb-vpm .vpm-r{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--x-mute);display:grid;place-items:center;color:var(--x-ink);flex:none}
+.eb-vpm .vpm-b.on .vpm-r{background:var(--x-white);border-color:var(--x-white)}
+.eb-vpm .vpm-sec{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:20px;font-size:13px;line-height:18px;color:var(--x-sub)}
+.eb-vpm .vpm-sec svg{width:14px;height:14px;color:var(--x-green)}
+.eb-vpm .paylogos{display:flex;justify-content:space-between;margin-top:14px}
+.eb-vpm .paylogos .pl{display:block;width:49px;height:36px;border-radius:4px;overflow:hidden}
+.eb-vpm .paylogos .pl svg{display:block;width:100%;height:100%}
+/* the DS3 Pay with Apple Pay button (.apbtn) in the existing design's tokens */
+.eb-apbtn{display:flex;align-items:center;justify-content:center;width:100%;height:52px;border-radius:999px;background:var(--x-white);color:var(--x-ink)}
+.eb-apbtn .apin{display:flex;align-items:center;justify-content:center;gap:6px}
+.eb-apbtn .apw{font-family:-apple-system,"SF Pro Text","SF Pro Display",BlinkMacSystemFont,system-ui,sans-serif;font-weight:600;font-size:20px;letter-spacing:-.01em}
+.eb-apbtn .apimg{display:block;height:22px;width:auto}
+.eb-bkno{margin:16px 0 0;text-align:center;font-size:13px;color:var(--x-sub)}
+/* New tag on a booking bought in this prototype, until it is opened from Bookings */
+.bk.bk-isnew{position:relative}
+.bk.bk-isnew b{padding-inline-end:60px}
+.bk-new{position:absolute;top:8px;inset-inline-end:24px;height:22px;padding:0 10px;border-radius:11px;display:inline-flex;align-items:center;background:var(--x-pink);color:var(--x-white);font-size:12px;font-weight:600;line-height:16px}
+.rll-terms p[data-a]{cursor:pointer}   /* tapping the text ticks the box */
+/* bottom tab bar (template: ../js/tabbar.js), as DS3 .dsc-foot: a pill of four tabs and the AI button, over a fade to the page */
+.dsc-foot{position:absolute;left:0;right:0;bottom:0;z-index:20;height:102px;display:flex;justify-content:center;gap:8px;padding:12px 19px 0;background:linear-gradient(color-mix(in srgb,var(--x-bg) 0%,transparent),var(--x-bg) 45%)}
+.dtabs{display:flex;padding:4px;width:283px;height:62px;border-radius:38px;background:color-mix(in srgb,var(--x-surface) 90%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);flex:none}
+.dtab .i{display:flex;width:24px;height:24px}
+.dtab{width:72px;height:54px;border-radius:999px;display:flex;flex-direction:column;align-items:center;padding:8px 0;margin-left:-4.5px;color:var(--x-text)}
+.dtab:first-child{margin-left:0}
+.dtab span{font-size:10px;line-height:14px}
+.dtab.on{color:var(--x-pink);background:color-mix(in srgb,var(--x-pink) 12%,transparent)}
+.dfab{position:relative;overflow:hidden;width:62px;height:62px;border-radius:38px;background:color-mix(in srgb,var(--x-surface) 90%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);display:grid;place-items:center;flex:none}
+.dfab::before{content:"";width:42px;height:42px;border-radius:50%;background:radial-gradient(circle,var(--x-pink) 0 .9px,transparent 1.3px) 0 0/3.5px 3.5px,radial-gradient(circle,color-mix(in srgb,var(--x-pink) 55%,transparent),transparent 70%);-webkit-mask:radial-gradient(circle,var(--x-bg) 45%,transparent 71%);mask:radial-gradient(circle,var(--x-bg) 45%,transparent 71%);animation:afOrb 9s linear infinite}
+@keyframes afOrb{to{transform:rotate(360deg)}}
+/* resale: what a reseller makes over what they paid (price and review steps) */
+.rs-profit{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--x-sub);margin-bottom:8px}
+.rs-profit b{display:inline-flex;align-items:center;gap:3px;color:var(--x-green);font-weight:700}
+.rs-rows .rs-profit{margin:0}
+/* Resell tab: a listing card opens its booking */
+.rsl-cardb{flex:0 0 auto;display:flex;text-align:start;scroll-snap-align:start}
+.rsl-cardb .rsl-card{flex:0 0 342px}
+/* Resell lists: a listing a reseller just made in the app, and resale not open for the event (RLISTS st.closed) */
+.rll-tx em.rll-just{color:var(--x-pink)}
+.rll-closed h1{margin:0;font-size:24px;line-height:32px;font-weight:700}
+.rll-shut{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:20px;border-radius:16px;background:var(--rl-band)}
+.rll-shut b{font-size:17px;line-height:24px;font-weight:700}
+.rll-shut p{margin:0;font-size:14px;line-height:20px;color:var(--x-sub)}
+.rll-notify{margin-top:8px;height:40px;padding:0 20px;border-radius:999px;background:var(--x-white);color:var(--x-ink);font-size:14px;font-weight:600}
+.rll-notify.on{background:transparent;color:var(--x-text);box-shadow:inset 0 0 0 1px var(--x-line)}
+/* Bookings with nothing upcoming (noBookings in existing.js), after the live app: centred, links under a divider at the bottom */
+.bk-none{display:flex;flex-direction:column}
+.bk-none .empty{flex:1;justify-content:center;gap:12px;padding:40px 24px;border-bottom:1px solid var(--x-line)}
+.bk-empty .bk-tic{color:var(--x-text);transform:rotate(-45deg)}
+.bk-empty .bk-hole{fill:var(--x-bg)}
+.bk-empty b{font-size:24px;line-height:32px;font-weight:600}
+.empty .bk-refresh{margin-top:12px;height:44px;padding:0 22px;border:1.5px solid var(--x-text);border-radius:999px;color:var(--x-text);font-size:17px;font-weight:600}
+.bk-none .link:last-child{margin-bottom:24px}
+/* Event page: the blurred poster runs up under the status bar (no dark strip at the top), the bar sits on it.
+   Pulling down at the top keeps the blur pinned to the top edge and grows it (existing/js/resell.js, --pull) */
+#app:has(> .rll.edp)>.sb{position:absolute;inset:0 0 auto;z-index:7}
+.rll.edp{overscroll-behavior-y:none}
+.edp .edp-bar{height:121px;margin-bottom:-121px;padding-top:45px}
+.edp .edp-top{--pull:0px;padding-top:137px;margin-top:var(--pull);overflow:visible;clip-path:inset(calc(-1 * var(--pull)) 0 0 0)}
+.edp .edp-amb{top:calc(-1 * var(--pull));height:calc(100% + var(--pull))}
+.edp .edp-top.back,.edp .edp-top.back .edp-amb{transition:margin-top .3s ease,top .3s ease,height .3s ease,clip-path .3s ease}
+/* the bar now covers the status bar too, so it blurs as soon as the poster slides under it */
+.edp.scx .edp-bar{background:color-mix(in srgb,var(--x-bg) 78%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+/* the confirmation frame starts under the status bar: give the bar the page colour so the event page's blur doesn't show above it */
+body:has(.revcard.on) #app>.sb{background:var(--x-bg)}
+/* one-line headings (ticket view: the event name, then 1/3 under it) */
+.nav b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* sold ticket: the veil hides the ticket details under it, the buyer and the amount each sit on one line */
+.tk .veil.sold{background:color-mix(in srgb,var(--x-surface) 88%,transparent);color:var(--x-sub)}
+.tk .veil.sold b{font-size:14px;color:var(--x-text)}
+.tk .veil.sold small{font-size:12px;line-height:16px;white-space:nowrap}
+.tk .veil.sold small.amt{color:var(--x-text);font-weight:600}
+.tk .veil small svg{display:inline-block;vertical-align:-1px;margin-right:1px}
+/* Resell lists: the header's tinted, blurred band runs up behind the status bar (as on the event page) */
+#app:has(> .rll:not(.edp))>.sb{position:absolute;inset:0 0 auto;z-index:7}
+.rll:not(.edp) .rll-hdr{height:109px;padding-top:45px}
+/* Your listings: a sold listing gets a tag, so it reads apart from one still on sale */
+.rsl-cf em.sold{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 10px;border-radius:999px;background:color-mix(in srgb,var(--x-green) 18%,transparent);color:var(--x-green);font-size:12px;font-weight:600}
+.rsl-cf em.sold svg{width:14px;height:14px}
+/* resell demo: empty Bookings, as the DS3 phone (a ticket in a tile, title, line, Explore events) */
+.bk-none .rs-bknone,.empty.rs-bknone{gap:0}
+.rs-bknone .rs-bkic{display:grid;place-items:center;width:72px;height:72px;border-radius:20px;background:var(--x-surface);color:var(--x-sub)}
+.rs-bknone b{margin-top:16px;font-size:20px;line-height:28px}
+.rs-bknone p{margin:8px 0 0;font-size:15px;line-height:22px;color:var(--x-sub)}
+.rs-bknone .bk-refresh{margin-top:20px}
+/* Send's empty state when every ticket is listed (existing.js select): same block in the sheet, with side padding */
+.sheet .rs-bknone{padding:48px 24px 24px}
+.sheet .rs-bkic svg{width:32px;height:32px}
+/* Resale isn't open yet: Notify me / Alert on (existing/js/resell.js notifyBtns), bell before the label; Alert on: pink border, dark pink fill */
+.bs .btn.al-btn{display:flex;align-items:center;justify-content:center;gap:8px}
+.bs .btn.al-on{background:color-mix(in srgb,var(--x-pink) 22%,transparent);color:var(--x-text);border-color:var(--x-pink);box-shadow:inset 0 0 0 .5px var(--x-pink)}
+.bs p.al-line{margin-top:-8px}
+/* Elissa ticket banner: the poster is square, so crop to the faces (about a quarter down), not the middle */
+.etk .ban[src*="elissa"]{object-position:50% 27%}
+/* Bought on resale: "This ticket can't be resold" (resell.js V.rclosed). Centred like the other sheets: the list sits as one
+   centred block (bullets lined up inside it), same size and colour as the lines around it, even 12px steps between them */
+.bs.rs-bought p{margin:8px 24px 0}
+.bs.rs-bought ul.rs-why{display:table;margin:12px auto 0;padding-inline-start:20px;font-size:16px;line-height:24px;color:var(--x-sub)}
+.bs.rs-bought ul.rs-why li+li{margin-top:4px}
+.bs.rs-bought p.rs-still{margin:12px 24px 24px}
+/* the reasons: no bullets, centred like the rest of the sheet */
+.bs.rs-bought ul.rs-why{display:block;margin:12px 24px 0;padding:0;list-style:none;text-align:center}
+/* the reasons sit in a bordered box */
+.bs.rs-bought ul.rs-why{margin:16px 24px 0;padding:14px 16px;border:1px solid var(--x-line);border-radius:12px}
+.bs.rs-bought p.rs-still{margin-top:16px}
+/* inside the box: a bulleted list, lined up on the left so the bullets align */
+.bs.rs-bought ul.rs-why{list-style:disc;text-align:start;padding:14px 16px 14px 36px}
+
+/* event page rows (Card offers, Resell available): the line under the title stays on one line */
+.edp-perks .edp-row small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

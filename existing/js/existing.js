@@ -5,14 +5,18 @@
 // ?tp=1: the same screens for a booking whose tickets each come with a Tap & Play card.
 // The Figma file has no Tap & Play screens, so this variant is our own, drawn in the existing style.
 const TP = new URLSearchParams(location.search).get('tp') === '1';
-const EVENT = new URLSearchParams(location.search).get('up') === '1' ? { name: 'Counter-Strike 2 · EWC 26', when: 'Fri, Nov 27, 2026 at 4:00 PM', city: 'Riyadh, Saudi Arabia' } : TP ? { name: 'Boulevard World', when: 'Thu, Nov 26, 2026 at 6:00 PM', city: 'Riyadh, Saudi Arabia' } : { name: 'Night of the Samurai', when: 'Sat, Dec 27, 2025 at 12:00 PM', city: 'Riyadh, Saudi Arabia' };
-const POSTER = TP ? 'assets/blvd.png' : new URLSearchParams(location.search).get('up') === '1' ? 'assets/cs2.webp' : 'assets/poster.png', PRICE = TP ? '49' : '210.75';
+// ?rs=1 (Resell sub flow): the same event as the DS3 resell flow, Chris Brown & Usher Tribute Night
+const RS = new URLSearchParams(location.search).get('rs') === '1';
+const EVENT = RS ? { name: 'Chris Brown & Usher Tribute Night', when: 'Sun, Dec 20, 2026 at 9:00 PM', city: 'Riyadh, Saudi Arabia', cat: 'Music' } : new URLSearchParams(location.search).get('up') === '1' ? { name: 'Counter-Strike 2 · EWC 26', when: 'Fri, Nov 27, 2026 at 4:00 PM', city: 'Riyadh, Saudi Arabia' } : TP ? { name: 'Boulevard World', when: 'Thu, Nov 26, 2026 at 6:00 PM', city: 'Riyadh, Saudi Arabia' } : { name: 'Night of the Samurai', when: 'Sat, Dec 27, 2025 at 12:00 PM', city: 'Riyadh, Saudi Arabia' };
+let POSTER = RS ? '../assets/event-2-dec.png' : TP ? 'assets/blvd.png' : new URLSearchParams(location.search).get('up') === '1' ? 'assets/cs2.webp' : 'assets/poster.png';   // changes with the open booking (useBooking)
+const PRICE = TP ? '49' : '210.75';
 const CARDS = { 65: '5634', 66: '8924' };   // seat 67 is a ticket without a card (as in the DS3 booking: 3 tickets, 2 cards)
 // ?up=1: ticket upgrade (upgrade.js). Same booking and tickets as the revamped upgrade, so the two flows line up.
 const UP = new URLSearchParams(location.search).get('up') === '1';
 const UPT = [['t5', 3, 1, 'V', 'VIP', 1650, 0], ['t3', 8, 4, 'P', 'Premium', 950, 1], ['t1', 14, 12, 'GA1', 'GA1', 500, 1], ['t2', 15, 12, 'GA1', 'GA1', 500, 1], ['t4', 31, 20, 'GA1', 'GA1', 500, 0]]
   .map(([id, seat, row, blk, cat, price, up]) => ({ id, seat, row, blk, cat, price, up: !!up, st: 'ok' }));
 const catOf = t => (t && t.cat) || 'GA3';
+const catName = c => (S.tickets.find(t => catOf(t) === c) || {}).catName || c;   // a group's heading: the ticket type's full name when it has one
 const hasCard = seat => TP && CARDS[seat];
 // the sidebar setting "Send Tap & Play card": Optional (a switch per ticket) or Included (the card always goes)
 const CARD_OPTIONAL = (() => { try { return (JSON.parse(localStorage.getItem('wbk.tu.v1')) || {}).cardSend !== 'included'; } catch (e) { return true; } })();
@@ -77,21 +81,39 @@ const clock = () => {
 setInterval(() => document.querySelectorAll('.sb .t').forEach(e => { const t = clock(); if (e.textContent !== t) e.textContent = t; }), 10000);
 const sbar = () => `<div class="sb"><span class="t">${clock()}</span><i class="island"></i><span class="r"><svg width="19" height="12" viewBox="0 0 19.2 12.23" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M19.2 1.15C19.2.51 18.72 0 18.13 0h-1.06C16.48 0 16 .51 16 1.15v9.93c0 .63.48 1.15 1.07 1.15h1.06c.59 0 1.07-.52 1.07-1.15V1.15ZM11.77 2.45h1.06c.59 0 1.07.52 1.07 1.17v7.43c0 .65-.48 1.18-1.07 1.18h-1.06c-.59 0-1.07-.53-1.07-1.18V3.62c0-.65.48-1.17 1.07-1.17ZM7.43 5.09H6.37c-.59 0-1.07.54-1.07 1.19v4.76c0 .65.48 1.19 1.07 1.19h1.06c.59 0 1.07-.54 1.07-1.19V6.28c0-.65-.48-1.19-1.07-1.19ZM2.13 7.54H1.07C.48 7.54 0 8.06 0 8.71v2.34c0 .65.48 1.18 1.07 1.18h1.06c.59 0 1.07-.53 1.07-1.18V8.71c0-.65-.48-1.17-1.07-1.17Z"/></svg><svg width="17" height="12" viewBox="0 0 17.14 12.33" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.57 2.47c2.49 0 4.88.92 6.68 2.57.14.13.36.13.49 0l1.3-1.27c.06-.06.1-.15.1-.24 0-.1-.04-.18-.11-.25C12.3-1.09 4.84-1.09.11 3.28.04 3.35 0 3.43 0 3.53c0 .09.04.18.1.24l1.3 1.27c.14.13.35.13.49 0 1.8-1.65 4.19-2.57 6.68-2.57ZM8.57 6.69c1.36 0 2.66.51 3.67 1.43.14.13.35.13.48 0l1.29-1.32c.07-.07.11-.17.11-.26 0-.1-.04-.19-.1-.26-3.07-2.89-7.81-2.89-10.88 0-.07.07-.11.16-.11.26 0 .09.04.19.11.26l1.29 1.32c.13.13.34.13.48 0 1-.92 2.31-1.43 3.67-1.43ZM11.09 9.48c0 .11-.03.21-.1.28l-2.18 2.46a.33.33 0 0 1-.48 0L6.15 9.76a.4.4 0 0 1-.1-.28c0-.11.04-.21.11-.28 1.39-1.31 3.43-1.31 4.82 0 .07.07.11.17.11.28Z"/></svg><span class="bat"><i></i></span></span></div>`;
 const nav = (title, o = {}) => `<div class="nav${o.help ? ' wide' : ''}"><button class="ib" data-a="${o.act || 'back'}" aria-label="${o.close ? 'Close' : 'Back'}">${o.close ? ic.close : ic.back}</button><b>${title}</b>${o.help ? `<button class="help" data-a="noop">${ic.help}Help</button>` : o.more ? `<button class="ib" data-a="noop" aria-label="More">${ic.more}</button>` : '<span></span>'}</div>`;
+// ---- Bookings: details, the ticket view, Send and Resell are one template for any booking.
+// useBooking(key, make) puts a booking in it (its event, poster and tickets); each booking keeps its own tickets.
+// 'main' is this page's own booking (Tribute Night, BLVD World …). make() returns { event, poster, tickets } the first time.
+const BOOKS = {}, MAIN_EVENT = Object.assign({}, EVENT), MAIN_POSTER = POSTER; let BOOK = 'main';
+function useBooking(key, make) {
+  if (key === BOOK) return;
+  BOOKS[BOOK] = Object.assign(BOOKS[BOOK] || {}, { event: Object.assign({}, EVENT), poster: POSTER, tickets: S.tickets, sentDone: S.sentDone });
+  const b = BOOKS[key] || (BOOKS[key] = key === 'main' ? { event: MAIN_EVENT, poster: MAIN_POSTER, tickets: S.tickets } : make());
+  Object.keys(EVENT).forEach(k => delete EVENT[k]); Object.assign(EVENT, b.event); POSTER = b.poster;
+  S.tickets = b.tickets; S.sentDone = b.sentDone || []; BOOK = key;
+}
+// every booking, the open one included: [{ key, event, poster, tickets }]
+const allBookings = () => Object.keys(BOOKS).filter(k => k !== BOOK).map(k => Object.assign({ key: k }, BOOKS[k])).concat({ key: BOOK, event: EVENT, poster: POSTER, tickets: S.tickets });
+const resetBooks = () => { Object.keys(BOOKS).forEach(k => delete BOOKS[k]); Object.keys(EVENT).forEach(k => delete EVENT[k]); Object.assign(EVENT, MAIN_EVENT); POSTER = MAIN_POSTER; BOOK = 'main'; };
+
 const left = () => S.tickets.filter(t => t.st === 'ok' && !t.listed);   // listed for sale (resell.js): can't be sent
+const listedN = () => S.tickets.filter(t => t.st === 'ok' && t.listed).length;   // nothing left to send but these: Send explains why (select)
 
 function ticket(t, o = {}) {
   const off = t.st !== 'ok' && !o.plain, sel = o.pick && (o.picked !== undefined ? o.picked : S.sel.includes(t.seat));
   const veil = !off ? '' : t.st === 'accepted'
     ? `<span class="veil">${ic.checkBig}<b>Ticket sent</b><small>${t.to ? 'Accepted by ' + t.to[1] : 'Accepted via link'}</small></span>`
+    : t.sold
+    ? `<span class="veil sold">${ic.checkBig}<b>Sold on resale</b>${t.soldTo ? `<small>Bought by ${t.soldTo}</small>` : ''}<small class="amt">You get ${sar}${(+t.soldFor).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</small></span>`   // resell.js sales()
     : t.st === 'sent'
     ? `<span class="veil">${ic.pend}<b>Ticket sent via ${t.via === 'email' ? 'email' : 'link'}</b><small>Pending for the recipient acceptance</small><u>View transaction</u></span>`
     : `<span class="veil">${ic.canc}<b>Ticket cancelled</b><small>Refund request has been submitted</small><u>View refund request</u></span>`;
   const act = o.act ? o.act : o.pick ? 'pick' : o.plain ? 'noop' : t.st === 'sent' ? 'txn' : t.st === 'ok' ? 'open' : 'noop';
-  const date = UP ? ['27 Nov', '4:00 PM'] : TP ? ['26 Nov', '6:00 PM'] : o.date || (off ? ['15 OCT', '5:30 PM'] : ['27 Dec', '12:00 PM']);
+  const date = EVENT.d ? EVENT.d : UP ? ['27 Nov', '4:00 PM'] : RS ? ['20 Dec', '9:00 PM'] : TP ? ['26 Nov', '6:00 PM'] : o.date || (off ? ['15 OCT', '5:30 PM'] : ['27 Dec', '12:00 PM']);
   const html = `<button class="tk${sel ? ' sel' : ''}${off ? ' off' : ''}" data-a="${act}" data-seat="${t.seat}">
     <span class="main"><span class="no" style="display:block"><span>-</span>No. ***229398<span>-</span></span>${t.listed && !o.plain ? '<span class="lst">Listed for sale</span>' : ''}
       <span class="two"><span><label>Category</label><span class="tag" data-cat="${catOf(t)}">${TP ? 'ENTRY' : catOf(t)}</span></span><span style="text-align:end"><label>Price</label><span class="price">${sar}${o.price || (t.price ? t.price.toFixed(2) : PRICE)}</span></span></span>
-      <span class="three">${t.blk ? `<span><label>Block</label><b>${t.blk}</b></span><span><label>Row</label><b>${t.row}</b></span><span><label>Seat</label><b>${t.seat}</b></span>` : TP ? '<span><label>Gate</label><b>A</b></span><span><label>Admits</label><b>1</b></span><span><label>Zone</label><b>All</b></span>' : `<span><label>Gate</label><b>1</b></span><span><label>Section</label><b>B</b></span><span><label>Seat</label><b>${t.seat}</b></span>`}</span></span>
+      <span class="three">${t.blk ? `<span><label>Block</label><b>${t.blk}</b></span><span><label>Row</label><b>${t.row}</b></span><span><label>Seat</label><b>${t.seatNo || t.seat}</b></span>` : TP ? '<span><label>Gate</label><b>A</b></span><span><label>Admits</label><b>1</b></span><span><label>Zone</label><b>All</b></span>' : `<span><label>Gate</label><b>1</b></span><span><label>Section</label><b>B</b></span><span><label>Seat</label><b>${t.seat}</b></span>`}</span></span>
     <span class="side">${o.pick ? `<span class="pick">${sel ? ic.check : ''}</span>` : ''}<label>Date &amp; time</label><b>${date[0]}</b><b class="time">${date[1]}</b></span>
     <i class="n l"></i><i class="n r"></i><i class="n t"></i><i class="n b"></i>${veil}</button>`;
   if (!hasCard(t.seat) || (t.noCard && !o.pick)) return html;
@@ -118,7 +140,8 @@ const sendCardSum = () => {
     <div class="sxc-h"><h3>${seats.length} ${seats.length === 1 ? 'ticket' : 'tickets'}${withCard ? ` and ${withCard} ${withCard === 1 ? 'card' : 'cards'}` : ''}</h3><button data-a="select" aria-label="Change tickets and cards">Change</button></div>
     ${seats.map(row).join('')}</div></div>`;
 };
-const seatLines = (seats = S.sentSeats, kept = S.sentKept) => seats.map(s => TP ? tpLine(s, kept.includes(s)) : `<div class="seatline"><span class="g">${catOf(S.tickets.find(t => t.seat === s))}</span><div>Section: B - Seat: ${s}<small>Grandstand G3</small></div></div>`).join('');
+const seatLine = t => `<div class="seatline"><span class="g">${catOf(t)}</span><div>${t.blk ? `Block ${t.blk} · Row ${t.row} · Seat ${t.seatNo || t.seat}<small>${t.catName || catOf(t)}</small>` : `Section: B - Seat: ${t.seat}<small>Grandstand G3</small>`}</div></div>`;
+const seatLines = (seats = S.sentSeats, kept = S.sentKept) => seats.map(s => TP ? tpLine(s, kept.includes(s)) : seatLine(S.tickets.find(t => t.seat === s) || { seat: s })).join('');
 // what happens to the cards of a transfer, in one or two short sentences
 const cardNote = (seats, kept, who = 'the receiver') => {
   const c = cardsOf(seats, kept), k = cardsOf(seats) - c;
@@ -174,10 +197,10 @@ const eticket = (t, send) => {
   const pend = t.st === 'sent';
   const mine = !hasCard(t.seat) ? '' : !t.noCard ? cardRow(t.seat, { cls: 'light', open: !pend, eyebrow: pend ? 'Sent with this ticket' : '' })
     : '';
-  return `<div class="etk" data-seat="${t.seat}"><div class="hd"><img src="assets/logo.png" alt="webook"><img class="rs" src="assets/riyadh-season.svg" alt="Riyadh Season"></div><img class="ban" src="${TP ? POSTER : 'assets/banner.png'}" alt="" draggable="false"><div class="cat">${TP ? 'Entry ticket' : t.cat || 'General Admission 3 - GA3'}</div><h4>${EVENT.name}</h4>
+  return `<div class="etk" data-seat="${t.seat}"><div class="hd"><img src="assets/logo.png" alt="webook"><img class="rs" src="assets/riyadh-season.svg" alt="Riyadh Season"></div><img class="ban" src="${TP || RS || EVENT.own ? POSTER : 'assets/banner.png'}" alt="" draggable="false"><div class="cat">${TP ? 'Entry ticket' : t.catName || t.cat || 'General Admission 3 - GA3'}</div><h4>${EVENT.name}</h4>
     ${pend ? `<div class="mid">${ic.pend}<b>Ticket sent via ${t.via === 'email' ? 'email' : 'link'}</b><p>Pending for the recipient acceptance</p><button class="pk" data-a="txn">View or cancel transaction</button>${t.via === 'email' ? `<button class="sh" data-a="r-resend">${I('<rect x="3" y="5" width="18" height="14" rx="1"/><path d="m3.5 6.5 8.5 7 8.5-7"/>', 20)}Resend email</button>` : `<button class="sh" data-a="share">${ic.up}Share link again</button>`}<u>Need help?</u></div>` : `<div class="qrwrap">${qr}</div><div class="num">No. 3784132${29333 + t.seat}</div>`}
-    ${TP ? '<div class="seats two"><div><small>GATE</small><b>A</b></div><div><small>ADMITS</small><b>1</b></div></div>' : `<div class="seats"><div><small>GATE</small><b>1</b></div><div><small>BLOCK</small><b>B</b></div><div><small>SEAT</small><b>${t.seat}</b></div></div>`}
-    ${mine}<div class="meta"><div><small>Date</small><b>${TP ? 'Thu, 26 Nov 2026' : 'Sat, 27 Dec 2025'}</b></div><div><small>GATE OPENS</small><b>${TP ? '4:00 PM' : '6:30 AM'}</b></div><div><small>EVENT STARTS</small><b>${TP ? '6:00 PM' : '12:00 PM'}</b></div><div><small>VENUE</small><b class="pk">${TP ? EVENT.name : 'Boulevard City'}</b></div></div>
+    ${TP ? '<div class="seats two"><div><small>GATE</small><b>A</b></div><div><small>ADMITS</small><b>1</b></div></div>' : t.blk ? `<div class="seats"><div><small>BLOCK</small><b>${t.blk}</b></div><div><small>ROW</small><b>${t.row}</b></div><div><small>SEAT</small><b>${t.seatNo || t.seat}</b></div></div>` : `<div class="seats"><div><small>GATE</small><b>1</b></div><div><small>BLOCK</small><b>B</b></div><div><small>SEAT</small><b>${t.seat}</b></div></div>`}
+    ${mine}<div class="meta"><div><small>Date</small><b>${EVENT.long ? EVENT.long : TP ? 'Thu, 26 Nov 2026' : RS ? 'Sun, 20 Dec 2026' : 'Sat, 27 Dec 2025'}</b></div><div><small>GATE OPENS</small><b>${EVENT.opens ? EVENT.opens : TP ? '4:00 PM' : RS ? '7:30 PM' : '6:30 AM'}</b></div><div><small>EVENT STARTS</small><b>${EVENT.starts ? EVENT.starts : TP ? '6:00 PM' : RS ? '9:00 PM' : '12:00 PM'}</b></div><div><small>VENUE</small><b class="pk">${EVENT.venue ? EVENT.venue : TP ? EVENT.name : RS ? 'The Warehouse' : 'Boulevard City'}</b></div></div>
     ${pend ? '' : t.listed ? `<div class="acts listed"><p class="lst-l"><span class="lst">Listed for sale</span><b>${sar}${t.listed} each</b></p><button class="btn resell" data-a="rs-remove" data-seat="${t.seat}">Remove listing</button></div>`   // resell.js: on sale, so it can't be sent or listed again
       : `<div class="acts"><button class="btn pink send" data-a="${send}">Send ${ic.share}</button><button class="btn resell" data-a="resell" data-seat="${t.seat}">Resell ${I('<path d="m17 3 4 4-4 4M21 7H5v3M7 21l-4-4 4-4M3 17h16v-3"/>', 24, 2)}</button></div>`}</div>`;
 };
@@ -206,6 +229,8 @@ function wireCarousel() {
     setTimeout(() => car.classList.remove('dragging'), 400);
   };
 }
+// Bookings with nothing upcoming, as in the live app: the ticket, the line, Refresh; the links sit under a divider at the bottom
+const noBookings = () => `<div class="empty bk-empty"><svg class="bk-tic" width="56" height="56" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 7.500a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1V10a2 2 0 0 0 0 4v2.500a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V14a2 2 0 0 0 0-4z"/><circle class="bk-hole" cx="9" cy="9.300" r="1"/><circle class="bk-hole" cx="9" cy="12" r="1"/><circle class="bk-hole" cx="9" cy="14.700" r="1"/></svg><b>You don’t have any<br>upcoming bookings.</b><button class="bk-refresh" data-a="bk-refresh">Refresh</button></div>`;
 const noTickets = text => `<div class="empty">${I('<path d="M4 6h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z"/>', 32)}<b>${text}</b></div>`;
 const X_up = () => (window.EXISTING && window.EXISTING.upgradeBar ? window.EXISTING.upgradeBar() : '');
 const sendSum = () => {
@@ -213,17 +238,21 @@ const sendSum = () => {
   return `Send ${what(n, c)}${k ? `<small class="tpstay">${k === 1 ? '1 card stays' : k + ' cards stay'} with you</small>` : ''}`;
 };
 const sendHead = () => `<h3 aria-live="polite" aria-atomic="true">${sendSum()}</h3>`;
+// app bottom bar: Bookings and Resell are screens here; Discover and Me open in the sidebar shell (see the click listener below)
+// the bottom tab bar: the shared template (../js/tabbar.js), styled for this design in existing.css
+const appfoot = on => TABBAR(on, { attr: 'data-a', acts: { Discover: 'noop', Chat: 'noop', Resell: 'resales', Bookings: 'bookings', ai: 'noop' } });
 const V = {
   bookings() {
+    useBooking('main');   // the list always describes the page's own booking first
     const here = S.tickets.filter(t => t.st !== 'gone' && t.st !== 'cancelled'), n = here.length;
     // Tap & Play: cards kept after their ticket was accepted still belong to this booking
     const c = TP ? cardsOf(here.map(t => t.seat)) + S.walletCards.length : 0;
     const holds = n ? what(n, c) : c + (c === 1 ? ' card' : ' cards');
     return `<div class="top"><img class="pattern" src="assets/profile-pattern.png" alt=""><div class="brand"><img src="assets/logo-wbk.svg" alt="webook"><button class="kebab" data-a="noop" aria-label="More">${ic.more}</button></div><h1>Bookings</h1></div>
     <div class="tabs"><button class="on">Events</button><button data-a="noop">Seasons</button><button data-a="noop">Flights</button><button data-a="noop">Hotels</button></div>
-    <div class="scroll">${n || c ? `<div class="sec-l">Upcoming bookings</div><button class="bk" data-a="details"><img src="${POSTER}" alt=""><span>${window.EXISTING && window.EXISTING.upgradeLine ? window.EXISTING.upgradeLine() : ''}<b>${EVENT.name}</b><small>${EVENT.when}</small><em>${holds} ${ic.chev}</em></span></button>` : noTickets('You don’t have any<br>upcoming bookings')}
+    <div class="scroll${n || c ? '' : ' bk-none'}">${n || c ? `<div class="sec-l">Upcoming bookings</div><button class="bk" data-a="bkmain"><img src="${POSTER}" alt=""><span>${window.EXISTING && window.EXISTING.upgradeLine ? window.EXISTING.upgradeLine() : ''}<b>${EVENT.name}</b><small>${EVENT.when}</small><em>${holds} ${ic.chev}</em></span></button>` : noBookings()}
     <button class="link" data-a="noop">View past bookings</button><button class="link" data-a="noop">Can’t find your tickets?</button></div>
-    <div class="appfoot">${[['Discover', ic.home], ['Chat', ic.chat], ['Resell', ic.resell], ['Bookings', ic.ticketFill], ['Me', ic.me]].map(([l, i]) => `<button class="${l === 'Bookings' ? 'on' : ''}" data-a="${l === 'Bookings' ? 'bookings' : 'noop'}">${l === 'Bookings' ? '<svg class="wave" width="68" height="9" viewBox="0 0 68 9" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 7 8 2l7 5 7-5 7 5 7-5 7 5 7-5 7 5 7-5 3 3"/></svg>' : ''}${i}${l}</button>`).join('')}</div>`;
+    ${appfoot('Bookings')}`;
   },
   details() {
     if (!S.tickets.length) return `${nav(EVENT.name, { more: 1, act: 'bookings' })}<div class="scroll">${noTickets('Your tickets now belong<br>to the person you sent them to')}${keptBlock()}${S.sentDone.length ? `<div class="grp"><div class="tpsent"><div class="grp-h">Sent tickets</div>${S.sentDone.map(t => ticket(t)).join('')}</div></div>` : ''}<button class="link" style="margin-inline:auto" data-a="bookings">Back to bookings</button></div>`;
@@ -233,18 +262,21 @@ const V = {
     const mine = S.tickets.filter(t => !sent.includes(t)), cats = [...new Set(mine.map(catOf))];
     const list = parking
       ? [0, 1].map(() => `<div class="tk parking"><span class="main"><label>Price</label><span class="price">${sar}210.75</span></span><span class="side"></span><i class="n l"></i><i class="n r"></i><i class="n t"></i><i class="n b"></i></div>`).join('')
-      : cats.map((c, i) => (i ? `<div class="grp-h" style="margin-top:8px">${c}</div>` : '') + mine.filter(t => catOf(t) === c).map(t => ticket(t)).join('')).join('') + (TP || UP || S.tickets.some(t => t.st === 'cancelled') ? '' : ticket({ seat: 88, st: 'cancelled' }));
+      : cats.map((c, i) => (i ? `<div class="grp-h" style="margin-top:8px">${catName(c)}</div>` : '') + mine.filter(t => catOf(t) === c).map(t => ticket(t)).join('')).join('') + (TP || UP || EVENT.own || S.tickets.some(t => t.st === 'cancelled') ? '' : ticket({ seat: 88, st: 'cancelled' }));
     return `${nav(EVENT.name, { more: 1, act: 'bookings' })}
-    <div class="tabs pad"><button class="${parking ? '' : 'on'}" data-a="tab" data-k="tickets">Tickets (${n})</button>${TP || UP ? '' : `<button class="${parking ? 'on' : ''}" data-a="tab" data-k="parking">Parking Permits (2)</button>`}</div>
-    <div class="scroll"><div class="grp" style="padding-bottom:110px">${X_up()}${parking || cats.length ? `<div class="grp-h">${TP ? 'Entry ticket' : parking ? 'GA3' : cats[0]}</div>` : ''}${list}${keptBlock()}${sent.length ? `<div class="tpsent"><div class="grp-h">Sent tickets</div>${sent.map(t => ticket(t)).join('')}</div>` : ''}</div></div>
-    ${parking ? `<button class="fab" data-a="noop">Send permits ${ic.share}</button>` : left().length ? `<button class="fab" data-a="select">Send tickets ${ic.share}</button>` : ''}`;
+    <div class="tabs pad"><button class="${parking ? '' : 'on'}" data-a="tab" data-k="tickets">Tickets (${n})</button>${TP || UP || EVENT.own ? '' : `<button class="${parking ? 'on' : ''}" data-a="tab" data-k="parking">Parking Permits (2)</button>`}</div>
+    <div class="scroll"><div class="grp" style="padding-bottom:110px">${X_up()}${parking || cats.length ? `<div class="grp-h">${TP ? 'Entry ticket' : parking ? 'GA3' : catName(cats[0])}</div>` : ''}${list}${keptBlock()}${sent.length ? `<div class="tpsent"><div class="grp-h">Sent tickets</div>${sent.map(t => ticket(t)).join('')}</div>` : ''}</div></div>
+    ${parking ? `<button class="fab" data-a="noop">Send permits ${ic.share}</button>` : left().length || listedN() ? `<button class="fab" data-a="select">Send tickets ${ic.share}</button>` : ''}`;
   },
   preview() {
     const list = S.tickets.filter(t => t.st !== 'cancelled' && t.st !== 'gone');
     return carousel(list, S.tk, { close: 'details', send: 'select' });
   },
   select() {
-    const n = S.sel.length;
+    const n = S.sel.length, ln = listedN();
+    // every ticket left is listed for resale: say so, and lead to the listings (as the DS3 Send's empty state, js/resale-setup.js sendListed)
+    if (!left().length && ln) return `<div class="sheet"><div class="grab"></div>${nav('Select tickets', { close: 1, act: 'details' })}
+    <div class="scroll"><div class="empty bk-empty rs-bknone"><span class="rs-bkic" aria-hidden="true">${ic.share}</span><b>No tickets to send</b><p>${ln === 1 ? 'Your ticket is listed for resale. Remove the listing to send it.' : `Your ${ln} tickets are listed for resale. Remove a listing to send a ticket.`}</p><button class="bk-refresh" data-a="rs-mylist">Manage listings</button></div></div></div>`;
     return `<div class="sheet"><div class="grab"></div>${nav('Select tickets', { close: 1, act: 'details' })}
     <div class="scroll">${TP ? '<div class="tpnote">' + art() + '<p>Some tickets come with a Tap &amp; Play card. ' + (CARD_OPTIONAL ? 'Switch a card off to send its ticket only.' : 'Each card goes with its ticket.') + '</p></div>' : '<div class="parkwarn"><p>Tickets do not guarantee parking access. Consider sending a parking permit.</p><span><img src="assets/parking.png" alt=""></span></div>'}
     <div class="grp"><div class="grp-h">${TP ? 'Entry ticket' : 'GA3'}<button data-a="all">${n && n === left().length ? 'Deselect all' : 'Select all'}</button></div>${left().map(t => ticket(t, { pick: 1 })).join('')}</div></div>
@@ -356,7 +388,7 @@ function viewTransfer(t) {
 }
 // every screen can be opened directly from the sidebar, so each one gets the state it needs
 function jump(name) {
-  S = fresh();
+  resetBooks(); S = fresh();
   const pre = () => { S.sel = TP && PRESET.seats.length ? PRESET.seats.slice() : [65]; S.off = TP ? PRESET.nocard.filter(s => S.sel.includes(s)) : []; };
   if (name === 'select') pre();
   if (name === 'sendto') pre();
@@ -403,6 +435,8 @@ document.addEventListener('click', e => {
   else if (a === 'mycard') openRevampedCard(CARDS[seat]);
   else if (a === 'bookings') go('bookings');
   else if (a === 'details') go('details');
+  else if (a === 'bk-refresh') { draw(); toast('Bookings are up to date', ''); }
+  else if (a === 'bkmain') { useBooking('main'); go('details'); }
   else if (a === 'tab') { S.tab = el.dataset.k; draw(); }
   else if (a === 'open') go('preview', { tk: seat });
   else if (a === 'select') { if (S.screen === 'linkask' || (TP && S.screen === 'sendto')) go('select'); else go('select', { sel: S.screen === 'preview' ? [S.tk] : [], off: [] }); }   // back from "Send to" keeps the choices
@@ -445,8 +479,8 @@ document.addEventListener('keydown', e => {
 });
 // Bottom bar: Discover and Me live outside these screens, so the sidebar shell (design-switch.js) is asked to open them
 document.addEventListener('click', e => {
-  const b = e.target.closest('.appfoot button'); if (!b || window.parent === window) return;
-  const tab = b.textContent.trim();
+  const b = e.target.closest('.dsc-foot .dtab'); if (!b || window.parent === window) return;
+  const tab = b.dataset.m;
   if (tab === 'Discover' || tab === 'Me') window.parent.postMessage({ t: 'existing-tab', tab }, location.origin);
 });
 document.addEventListener('input', e => {
@@ -476,5 +510,5 @@ document.addEventListener('pointerdown', e => {
 // the click that follows a drag is not a second try
 window.addEventListener('click', e => { if (dragged && e.target.closest('#slide')) e.stopPropagation(); }, true);
 // receiver.js adds the receiver, reminder and edge-case screens, then starts the page
-window.EXISTING = { sar, left, evRowWhen, ET_BADGE, toAgree, bal, CARDS, UP, carousel, TP, POSTER, what, cardRow, CARD_ART, art, cardsOf, cardWord, pack, PRESET, viewTransfer, cardNote, qr, V, ON, HOOK, I, ic, sbar, nav, ticket, evRow, linkBlock, seatLines, EVENT, draw, go, jump, toast, get S() { return S; } };
+window.EXISTING = { noBookings, appfoot, sar, left, evRowWhen, ET_BADGE, toAgree, bal, CARDS, UP, carousel, TP, get POSTER() { return POSTER; }, useBooking, allBookings, catOf, what, cardRow, CARD_ART, art, cardsOf, cardWord, pack, PRESET, viewTransfer, cardNote, qr, V, ON, HOOK, I, ic, sbar, nav, ticket, evRow, linkBlock, seatLines, EVENT, draw, go, jump, toast, get S() { return S; } };
 })();

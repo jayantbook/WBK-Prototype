@@ -23,11 +23,5 @@ body[data-pdesign="existing"] #screen .u-hz.u-hz2 .ub-ev .ub-foot svg,body[data-
 body[data-pdesign="existing"] #screen .u-hz.u-hz2 .ub-ev .u3-peekrow{color:#18181b;border-top:1px solid #e4e4e7}
 body[data-pdesign="existing"] #screen .u-hz.u-hz2 .ub-ev .u3-peekrow .u3-c1{color:#18181b;font-weight:700}
 body[data-pdesign="existing"] #screen .u-hz.u-hz2 .ub-ev .u3-peekrow .u3-c2{color:#52525b}
-/* existing home page: the five-tab bar replaces the revamped floating bar
-   (the bookings screens' copy of this bar is .appfoot in existing.css; keep the two alike) */
-body[data-pdesign="existing"] #screen .dsc-foot{display:none}
-.xnav{position:absolute;left:0;right:0;bottom:0;z-index:20;height:96px;display:grid;grid-template-columns:repeat(5,1fr);align-items:start;padding:10px 8px 0;background:#09090b;border-top:1px solid #27272a;font-family:Figtree,system-ui,sans-serif}
-.xnav button{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:8px;font-size:12px;font-weight:500;color:#a1a1aa}
-.xnav button.on{color:#ff2c79;font-weight:600}
-/* the wave sits on the footer's top border and takes its place under the selected tab (button starts 11px below the line) */
-.xnav .wave{position:absolute;top:-15px;background:linear-gradient(transparent 4px,#09090b 4px)}
+/* bottom bar: every screen uses the shared template js/tabbar.js */
+body[data-pdesign="existing"] #screen:not(:has(.hsrch)):not(:has(.pfbody)) .dsc-foot{display:none}   /* never on the home page (.hsrch): it is always DS3; the profile bar is the shared template too (js/tabbar.js) */

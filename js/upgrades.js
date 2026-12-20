@@ -1230,6 +1230,12 @@ if (typeof eApply === 'function') {
     return r;
   };
 }
+// seats bought on an event page with a seat map (js/event-buy.js, Elissa) become a new event booking, marked New.
+// add(o) returns its index; open(i) shows its tickets
+window.UBOOK = {
+  add(o) { OEV.push(Object.assign({ isNew: true, off: 1 }, o)); const i = OEV.length - 1; OEV[i].tickets.forEach(t => (t.ev = i)); save(); return i; },
+  open(i) { if (!OEV[i]) return; U.evTab = 'tickets'; U.ev = i; U.from = 'ubook'; S.sheet = null; nav('uev'); }
+};
 // ----- Bookings tab (design from the user) -----
 SCREENS.ubook = function () {
   const nv = (ico, lbl, on, act, rawIc) => '<button class="ub-nv ' + (on ? 'on' : '') + '" data-act="' + act + '"' + (act === 'tabtoast' ? ' data-m="' + lbl + '"' : '') + (on ? ' aria-current="page"' : '') + '>' + (rawIc || ic(ico, 24)) + '<span>' + lbl + '</span></button>';

@@ -98,7 +98,7 @@ const webTop = `<div class="webtop"><img src="assets/logo-wbk.svg" alt="webook">
 const webBar = '<div class="webbar">webook.com</div>';
 
 const bkTop = () => `<div class="top"><img class="pattern" src="assets/profile-pattern.png" alt=""><div class="brand"><img src="assets/logo-wbk.svg" alt="webook"><button class="kebab" data-a="noop" aria-label="More">${ic.more}</button></div><h1>Bookings</h1></div><div class="tabs"><button class="on">Events</button><button data-a="noop">Seasons</button><button data-a="noop">Flights</button><button data-a="noop">Hotels</button></div>`;
-const foot = () => `<div class="appfoot">${[['Discover', X.I('<path d="m3 11 9-8 9 8v10h-6v-6H9v6H3z"/>')], ['Chat', X.I('<path d="M21 12a9 9 0 0 1-13 8l-5 1 1.500-4A9 9 0 1 1 21 12z"/>')], ['Resell', X.I('<path d="M4 9h15l-4-4M20 15H5l4 4"/>')], ['Bookings', X.ic.ticketFill], ['Me', X.I('<circle cx="12" cy="12" r="9.500"/><circle cx="12" cy="10" r="3"/><path d="M6 19c1.500-3 10.500-3 12 0"/>')]].map(([l, i]) => `<button class="${l === 'Bookings' ? 'on' : ''}" data-a="noop">${i}${l}</button>`).join('')}</div>`;
+const foot = () => X.appfoot('Bookings');   // the shared floating footer (existing.js)
 
 // "a ticket and a Tap & Play card", "2 tickets and 1 Tap & Play card", "3 tickets" (the same wording as the DS3 email)
 const offer = (n, c, ev = '') => (n === 1 ? `a ${ev}ticket` : `${n} ${ev}tickets`) + (!c ? '' : ` and ${n === 1 ? 'a' : c} Tap &amp; Play ${c === 1 ? 'card' : 'cards'}`);
