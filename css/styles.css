@@ -1478,6 +1478,8 @@ body[data-offer=white]{--oc:var(--bg-inverse);--ocbg:color-mix(in srgb, var(--bg
 html.mobile,body.mobile{background:var(--bg-primary);overflow:hidden;height:100%}
 body.mobile .shell{padding:0;display:block;min-height:0}
 body.mobile .stage{position:fixed!important;left:0!important;top:0!important;right:0;bottom:0;width:100%!important;height:100%;height:100dvh;transform:none!important;margin:0}
+/* opened from the iPhone home screen: iOS gives the page the screen height minus the status bar, which left a strip under the tab bar. index.html sets --app-h from the screen */
+html.ios-app body.mobile .stage{height:var(--app-h,100dvh)}
 body.mobile .phone{width:100%;height:100%;border-radius:0;box-shadow:none}
 /* fake system chrome goes away */
 body.mobile .island,body.mobile .status,body.mobile .home-bar,body.mobile .vcam .vc-home{display:none!important}
@@ -2010,7 +2012,11 @@ body.mobile .side-toggle{z-index:1002!important}
 .ev-edp .body{background:var(--bg-primary);overflow:auto}
 .ev-bar{position:absolute;z-index:5;top:62px;left:0;right:0;height:48px;padding:0 20px;display:flex;gap:10px;align-items:center}.ev-bar .sp{flex:1}
 .ev-bar::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:-62px;bottom:-8px;opacity:0;transition:opacity .2s;background:color-mix(in srgb, var(--bg-primary) 70%, transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
-.ev-edp.sc .ev-bar::before{opacity:1}
+.ev-edp.sc .ev-bar::before{opacity:1;visibility:visible}
+/* iPhone Safari drew the hidden blur band over the round buttons (dimmed icons, worse now the band sits under the real status bar):
+   hide it fully until the page scrolls, and keep the buttons on a layer above it */
+.ev-bar::before{visibility:hidden;transition:opacity .2s,visibility .2s}
+.ev-bar>.ev-rb{position:relative;z-index:1}
 .ev-rb{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb, var(--bg-secondary) 60%, transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--content-primary);border:0}
 .ev-top{position:relative;padding-top:122px}
 .ev-amb{position:absolute;left:0;right:0;top:0;width:100%;height:100%;object-fit:cover;filter:blur(60px);opacity:.45;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,black 40%,transparent);mask-image:linear-gradient(to bottom,black 40%,transparent)}
@@ -4371,7 +4377,10 @@ button.wallet-row{display:flex;align-items:center;gap:20px;width:100%;height:90p
 /* 5 stories fully in view and about 20% of the 6th, so the row reads as scrollable */
 .stories{gap:12px;padding:8px 0 8px 20px;overflow-x:auto;scrollbar-width:none}
 .stories::-webkit-scrollbar{display:none}
-.story{width:calc((100% - 60px) / 5.2);height:auto;aspect-ratio:1/1;border-radius:50%}
+/* width and height from the phone width, not % + aspect-ratio: iPhone Safari stretched the circles into ovals */
+.stories{align-items:flex-start}
+.story{--st:calc((390px - 80px) / 5.2);width:var(--st);height:var(--st);border-radius:50%}
+body.mobile .story{--st:calc((100vw - 80px) / 5.2)}
 /* same space above and below the text (22px), 44px tap height */
 .hfilters{display:flex;gap:24px;padding:4px 20px}
 .hfilters .fc{height:44px;padding:0;background:none;gap:6px;font-size:16px;font-weight:500}
