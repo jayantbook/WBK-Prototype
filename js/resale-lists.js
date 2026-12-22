@@ -103,6 +103,10 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-act=
     food: sv('<path d="M7 7h10l-1 13H8zM6 7h12M10 7V4h5"/>', 26), access: sv('<circle cx="12" cy="4.5" r="1.5"/><path d="M11 8v6h5l2 5M11 11h4M8.5 11.5a5 5 0 1 0 6.5 6.5"/>', 26),
     dress: sv('<path d="M8 4 4 7l2 4 2-1v10h8V10l2 1 2-4-4-3c-.5 1.5-2 2.5-4 2.5S8.5 5.5 8 4Z"/>', 26), paw: sv('<circle cx="6" cy="10" r="1.8"/><circle cx="9.5" cy="5.5" r="1.8"/><circle cx="14.5" cy="5.5" r="1.8"/><circle cx="18" cy="10" r="1.8"/><path d="M12 11c-3 0-5.5 4.5-4.5 7 .8 2 3 1 4.5 1s3.7 1 4.5-1c1-2.5-1.5-7-4.5-7Z"/>', 26),
   };
+  // general sale "from" price: the cheapest one not sold out on the seat map (js/event-buy.js)
+  const saleFrom = ev => (ev.edp && window.EBUY && EBUY.fromPrice()) || ev.sale;
+  // a ticket type sold out on the seat map: its row is grey, says Sold out, and a tap only says so
+  const typeGone = t => !!window.EBUY && EBUY.priceGone(t[3]);
   function edp(st, o) {
     const ev = EV[st.id] || EV.elissa, d = ev.edp, a = o.a, x = st.edp || {}, P = o.A + ev.poster;
     const row = (icon, t, sub, act, m) => `<button class="edp-row" ${a}="${act}"${m ? ` data-m="${m}"` : ''}>${icon}<span class="tx"><b>${t}</b><small>${sub}</small></span>${EI.chev}</button>`;
@@ -116,14 +120,14 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-act=
       <div class="edp-perks">${resellOn(st.id) ? row(`<span class="edp-ic">${EI.resell}</span>`, '<span class="edp-shine">Resell available</span>', 'Check resell tickets', 'rl_edpresell') : ''}${row(`<span class="edp-ic"><img src="${o.R}offers-tag.webp" alt="" width="48" height="48"></span>`, '<span class="edp-shine d2">Card offers available</span>', 'Save with an eligible card', 'rl_edpoffers')}</div>
       <h2 class="edp-h2">Venue</h2><button class="edp-venue" ${a}="rl_toast" data-m="Maps opens here">${EI.pin}<span class="tx"><b>${d.place}</b><small>${d.city}</small></span>${EI.chev}</button>
       <h2 class="edp-h2">The essentials</h2><div class="edp-ess">${d.times.map(t => `<div>${EI[t[0]]}<b>${t[1]}</b><small>${t[2]}</small></div>`).join('')}</div>
-      <h2 class="edp-h2">Ticket types</h2><div class="edp-types">${d.types.map(t => `<button class="edp-type" ${a}="rl_book">${tile(t[0], t[1])}<span class="tx"><b>${t[2]}</b><small>Regular</small></span><span class="edp-pr">${o.sar(num(t[3]))}</span></button>`).join('')}</div>
+      <h2 class="edp-h2">Ticket types</h2><div class="edp-types">${d.types.map(t => { const off = typeGone(t); return `<button class="edp-type${off ? ' off' : ''}" ${off ? `${a}="rl_toast" data-m="This ticket type is sold out"` : `${a}="rl_book"`}>${tile(t[0], t[1])}<span class="tx"><b>${t[2]}</b><small>${off ? 'Sold out' : 'Regular'}</small></span><span class="edp-pr">${o.sar(num(t[3]))}</span></button>`; }).join('')}</div>
       <button class="edp-all" ${a}="rl_toast" data-m="All ${d.typesAll} ticket types open here">Show all ${d.typesAll}</button>
       <h2 class="edp-h2">Things you need to know</h2><div class="edp-know">${d.know.map(k => k[3] ? `<button class="edp-k" ${a}="rl_toast" data-m="${k[1]} opens here">${EI[k[0]]}<span class="tx"><b>${k[1]}</b><small>${k[2]}</small></span>${EI.chev}</button>` : `<div class="edp-k">${EI[k[0]]}<span class="tx"><b>${k[1]}</b>${k[2] ? `<small>${k[2]}</small>` : ''}</span></div>`).join('')}</div>
       <h2 class="edp-h2">About the event</h2><div class="edp-about${x.about ? ' open' : ''}">${d.about.map(p => `<p>${p}</p>`).join('')}</div>
       <button class="edp-more" ${a}="rl_edpabout" aria-expanded="${!!x.about}">${x.about ? 'See less' : 'See more'}${EI.down}</button>
       <h2 class="edp-h2">Frequent Questions</h2><div class="edp-faq">${faq.map(q => `<button ${a}="rl_toast" data-m="The answer opens here"><span>${q}</span>${EI.down}</button>`).join('')}</div>
       ${x.faq ? '' : `<button class="edp-all" ${a}="rl_edpfaq">Show all ${d.faq.length}</button>`}</div>
-      <div class="edp-dock"><div><span class="edp-from">From ${o.sar(num(ev.sale))}</span><button class="edp-book" ${a}="rl_book">Book</button></div></div></div>`;
+      <div class="edp-dock"><div><span class="edp-from">From ${o.sar(num(saleFrom(ev)))}</span><button class="edp-book" ${a}="rl_book">Book</button></div></div></div>`;
   }
   // the event page bar fills in (blurred, with the event's name) once the poster scrolls away
   // sc: the mini title shows once the poster is gone; scx: the bar blurs as soon as the poster slides under it
@@ -162,7 +166,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-act=
       const p = c === 'off' ? 'The organiser doesn’t allow resale for this event.' : c === 'def' ? 'Resale opens when more tickets for this event sell. Check again later.' : 'The organiser hasn’t opened resale for this event. Get notified if they do.';
       return `<section class="rll-sec rll-closed"><h1>Resell lists</h1><div class="rll-shut"><b>${t}</b><p>${p}</p>${c === 'org' ? `<button class="rll-notify${st.alert ? ' on' : ''}" ${a}="rl_alert" aria-pressed="${!!st.alert}">${st.alert ? BELL_ON + 'Alert on' : BELL_OFF + 'Notify me'}</button>` : ''}</div></section>`; };
     // general sale is open too: point to the organiser's tickets (EDP Book)
-    const gen = ev.sale ? `<div class="rll-gen"><span><b>General sale is open</b><small>Organiser tickets from ${o.sar(num(ev.sale))}</small></span><button ${a}="rl_edpopen">Book tickets</button></div>` : '';
+    const gen = ev.sale ? `<div class="rll-gen"><span><b>General sale is open</b><small>Organiser tickets from ${o.sar(num(saleFrom(ev)))}</small></span><button ${a}="rl_edpopen">Book tickets</button></div>` : '';
     return `<div class="rll ${o.scroll}"${o.tint ? ` style="--ev-acc:${o.tint}"` : ''}>
       <div class="rll-hdr"><button class="rll-back" ${a}="${o.back}" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button></div>
       <div class="rll-ev"><img class="rll-poster" src="${o.A}${ev.poster}" alt="" onload="RLISTS.tint(this)"><span><b>${ev.name}</b><small>${ev.when}</small></span><button class="rll-share" ${a}="rl_toast" data-m="Share sheet opens here">Share</button></div>

@@ -20,12 +20,19 @@
   const ROWS = ['CC', 'DD', 'EE', 'FF', 'GG'], PER = 8, HOLD = 5 * 60;   // seats per row; 5 minutes to finish
   const secOf = id => SEC.find(s => s[0] === id);
   // stands with nothing left: greyed on the map, a tap only says so. How many follows the organiser's "Tickets sold"
-  // (resale setup rstage): under X% none, X% or more a few, sold out every stand
-  const FEW = ['VVIP', 'A7', 'A6', 'B6'];
+  // (resale setup rstage): under X% none, X% or more the cheapest stands (all of C, B Right & Left) and A8, sold out every stand.
+  // The cheaper seats go first, so at 65% the higher tiers (B Center, most of A, VIP, VVIP) still have seats.
+  const FEW = ['C8', 'C7', 'C6', 'C5', 'B8', 'B4', 'A8'];
   const stage = () => { let v = window.__uCtx && window.__uCtx().U.rstage;
     if (!v) { try { v = (JSON.parse(localStorage.getItem('wbk.tu.v1')) || {}).rstage; } catch (e) {} }
     return v || 'low'; };   // default: under 65% sold
   const isGone = id => { const v = stage(); return v === 'out' || (v === 'high' && FEW.includes(id)); };
+  // a price is sold out when every stand at that price is (its chip above the map turns grey)
+  const tierGone = k => SEC.filter(s => s[1] === k).every(s => isGone(s[0]));
+  // the cheapest price still on sale, for "From …" on the event page and the Resell lists; 0 when everything is sold out
+  const fromPrice = () => { const k = CHIPS.find(c => !tierGone(c)); return k ? T[k][2] : 0; };
+  // is the ticket type at this price sold out? (the Ticket types list on the event page)
+  const priceGone = price => { const k = CHIPS.find(c => T[c][2] === price); return !!k && tierGone(k); };
   // a few seats in every row are already sold (same every time)
   const sold = (sec, r, n) => ((sec.charCodeAt(1) || 7) * 7 + r * 5 + n * 3) % 5 === 0;
   const seatId = (sec, row, n) => sec + '|' + row + '|' + n;
@@ -109,7 +116,7 @@
     let body = '', foot = '';
     if (st.step === 1) {
       const pk = st.pick && seat(st.pick);
-      body = `<h1 class="eb-h1">Select tickets</h1><div class="eb-mapbox"><div class="eb-chips">${CHIPS.map(k => `<span class="eb-chip">${tile(k)}${o.sar(num(T[k][2]))}</span>`).join('')}</div>
+      body = `<h1 class="eb-h1">Select tickets</h1><div class="eb-mapbox"><div class="eb-chips">${CHIPS.map(k => tierGone(k) ? `<span class="eb-chip off">${tile(k)}${o.sar(num(T[k][2]))}<span class="eb-sr">, sold out</span></span>` : `<span class="eb-chip">${tile(k)}${o.sar(num(T[k][2]))}</span>`).join('')}</div>
         <p class="eb-hint">${st.zoom ? 'Tap a seat to choose it' : stage() === 'out' ? 'All tickets are sold out' : 'Tap a section to see its seats'}${stage() === 'out' && !st.zoom ? '' : I.hand}</p><div class="eb-stagebox">${map(st, a)}</div>
         ${pk ? `<div class="eb-pop t-${pk.t[3]}" role="dialog" aria-label="Seat ${pk.n}, row ${pk.row}"><div class="eb-pop-h"><span>Row ${pk.row}</span><span>Seat ${pk.n}</span><b>${o.sar(num(pk.t[2]))}</b></div><div class="eb-pop-b"><b>${pk.t[1]}</b><span>${pk.label}</span></div><div class="eb-pop-a"><button ${a}="eb_cancel">${sv('<path d="M7 7l10 10M17 7 7 17"/>', 14, 2.2)}Cancel</button><button class="go" ${a}="eb_select">${sv('<path d="m5 12.5 4.5 4.5L19 7.5"/>', 14, 2.4)}Select</button></div></div>` : ''}
         <div class="eb-tools">${st.zoom ? `<button ${a}="eb_out" aria-label="Back to the whole map">${I.zoomOut}</button>` : ''}<button ${a}="eb_toast" data-m="Colours show each ticket type and its price" aria-label="Map key">${I.info}</button></div>
@@ -191,5 +198,5 @@
     const no = 'WR' + String(Date.now()).slice(-7), tk = l.tk.map((t, j) => Object.assign({ id: no + '-' + j, tone: tone(t) }, t));
     return addOrder(ev, { no, tk, seats: tk.map(t => t.id), total: l.total, method: 'apple', at: Date.now(), resale: { from: l.from }, who: who || '' }); };
   const seenOrder = no => { const os = orders(); os.forEach(o => { if (o.no === no) o.seen = true; }); keep(os); };
-  window.EBUY = { resale, html, act, fresh, T, payWith, applePay, tickets, typeRows, orders, addOrder, addResale, seenOrder, OKEY };
+  window.EBUY = { resale, fromPrice, priceGone, html, act, fresh, T, payWith, applePay, tickets, typeRows, orders, addOrder, addResale, seenOrder, OKEY };
 })();

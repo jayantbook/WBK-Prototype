@@ -27,6 +27,10 @@
 .eb-mapbox{position:relative;flex:1 0 auto;display:flex;flex-direction:column;border-radius:22px;background:var(--eb-surf,var(--bg-secondary));overflow:hidden;min-height:470px}
 .eb-chips{display:flex;gap:14px;padding:12px 14px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--eb-line,var(--border-tertiary))}
 .eb-chip{flex:none;display:inline-flex;align-items:center;gap:8px;font-size:15px}
+/* a price with nothing left: grey tile and grey price, like the sold-out stands on the map */
+.eb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.eb-chip.off{color:var(--eb-sub,var(--content-secondary))}
+.eb-chip.off .eb-tile{background:var(--eb-surf,var(--bg-secondary));color:var(--eb-sub,var(--content-secondary));box-shadow:inset 0 0 0 1px var(--eb-line,var(--border-tertiary))}
 .eb-chip .sar,.eb-pr .sar,.eb-sum .sar,.eb-cart-t .sar,.eb-top .sar,.eb-main .sar,.eb-pop .sar,.eb-give .sar,.eb-vpm .vpm-pay .sar{display:inline-flex;align-items:center;gap:3px;vertical-align:-2px}
 .eb-hint{display:flex;align-items:center;justify-content:center;gap:6px;margin:10px 0 0;font-size:14px;color:var(--eb-sub,var(--content-secondary))}
 .eb-stagebox{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;padding:6px 8px 64px}

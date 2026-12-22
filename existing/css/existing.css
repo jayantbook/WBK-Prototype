@@ -747,6 +747,7 @@ html.sheetonly .sb{visibility:hidden}   /* the home indicator stays: the sheet c
 .edp-type b{font-size:16px;line-height:22px;font-weight:500;color:var(--x-white)}
 .edp-type small{font-size:14px;line-height:19px;color:var(--x-sub)}
 .edp-pr{font-size:16px;font-weight:500;color:var(--x-white)}
+.edp-type.off .edp-tile{background:var(--x-surface);color:var(--x-sub)}.edp-type.off b,.edp-type.off .edp-pr{color:var(--x-sub)}   /* sold out */
 .edp-pr .sar,.edp-from .sar{display:inline-flex;align-items:center;gap:4px}
 .edp-all{display:grid;place-items:center;width:100%;height:48px;margin-top:14px;border-radius:999px;border:1px solid var(--x-line);font-size:16px;font-weight:600;color:var(--x-white)}
 .edp-know{display:flex;flex-direction:column}
