@@ -10,8 +10,8 @@ const S = () => X.S;
 // Resale setup (sidebar, js/resale-setup.js): rtype = def / org / off (event type), rwhy = ev / gift / resale / refund
 // (ticket reason). URL params override the saved values.
 const QS = new URLSearchParams(location.search);
-const cfg = () => { let c = {}; try { c = JSON.parse(localStorage.getItem('wbk.tu.v1')) || {}; } catch (e) {} ['resale', 'rtype', 'rwhy', 'rstage'].forEach(k => { if (QS.get(k)) c[k] = QS.get(k); }); return c; };
-const RX = () => { const c = cfg(); return { t: c.rtype || 'def', why: c.rwhy || 'ev', on: c.resale === 'on' }; };
+const cfg = () => { let c = {}; try { c = JSON.parse(localStorage.getItem('wbk.tu.v1')) || {}; } catch (e) {} ['resale', 'rtype', 'rwhy', 'rstage', 'rsol'].forEach(k => { if (QS.get(k)) c[k] = QS.get(k); }); return c; };
+const RX = () => { const c = cfg(); return { t: c.rtype || 'def', why: c.rwhy || 'ev', on: c.resale === 'on', min: c.rsol === 'min' }; };   // min: the Minimum effort solution, one sheet with the possible reasons (sidebar Solution)
 // the ticket can be listed: resale is open for the event (type 1 past X% or type 2 turned on), never for type 3, and the
 // ticket was bought for the event (not a gift, a resale buy or under refund)
 const DEMO = QS.get('demo') === 'resell', BUYER = QS.get('who') === 'buyer';
@@ -121,10 +121,15 @@ const alertLine = p => alertOn() ? p + '</p><p class="al-line">Your alert is on.
 // the open booking was bought on resale (an Elissa order made on the Resell lists, o.resale)
 const boughtResale = () => { const k = ((X.allBookings().slice(-1)[0]) || {}).key || '', no = k.indexOf('eb:') === 0 ? k.slice(3) : '', o = no && EBUY.orders().find(d => d.no === no); return !!(o && o.resale); };
 // On the ticket, while resale can still open: the reason on the left and Notify me / Alert on on the right, in place of Submit for resell.
-// Never for this event: the same row says so, with no button (nothing to wait for or to open). A gift, bought on resale or under refund: the button stays and its sheet says why.
+// Never for this event: the same row says so for every ticket, in both solutions, with no button (nothing to wait for or to open). Otherwise a gift, bought on resale or under refund: the row says it can't be resold, and the i opens the sheet with the reasons.
 const evOnly = () => RX().why === 'ev' && !(DEMO && !/Elissa/.test(X.EVENT.name || '')) && !boughtResale();   // nothing about the ticket itself stops it
 const notYet = () => { const r = RX(); return r.t !== 'off' && !r.on && evOnly(); };
-X.resaleRow = () => { if (RX().t === 'off' && evOnly()) return '<div class="rs-ntf"><span><b>Resell isn’t available</b><small>The organiser doesn’t allow it for this event.</small></span></div>';
+const never = () => RX().t === 'off' && !(DEMO && !/Elissa/.test(X.EVENT.name || ''));   // the event's own setting, so it goes before the ticket's reason
+const blocked = () => boughtResale() || (RX().why !== 'ev' && !(DEMO && !/Elissa/.test(X.EVENT.name || '')));
+X.resaleRow = t => {
+  if (never()) return '<div class="rs-ntf"><span><b>Resell isn’t available</b><small>The organiser doesn’t allow it for this event.</small></span></div>';
+  const min = RX().min;   // minimum effort: the app only knows this ticket can't be resold, not why
+  if (blocked()) return `<div class="rs-ntf"><span><b>This ticket can’t be resold</b><small>${!min && !boughtResale() && RX().why === 'refund' ? 'Your refund is in progress.' : 'It’s still valid for entry.'}</small></span><button class="rs-i" data-a="resell" data-seat="${t.seat}" aria-label="Why this ticket can’t be resold">${ic.info}</button></div>`;
   if (!notYet()) return ''; const on = alertOn();
   return `<div class="rs-ntf"><span><b>Resell isn’t open yet</b><small>${RX().t === 'def' ? 'Opens when more tickets sell.' : 'The organiser hasn’t opened it.'}</small></span><button class="${on ? 'on' : ''}" data-a="rs-tknotify" aria-pressed="${on}">${on ? window.BELL_ON + 'Alert on' : window.BELL_OFF + 'Notify me'}</button></div>`; };
 // Notify me tapped (seller: on the ticket; buyer: seat map and Resell lists): the alert is on, how we will tell them, what they can do then.
@@ -136,16 +141,16 @@ const alertSheet = (when, next, close, off) => `<div class="dim"><div class="bs 
 const IF_ORG = 'If the organiser opens resell';
 V.ralert = () => V.preview() + (notYet() ? alertSheet(RX().t === 'def' ? 'When resell opens' : IF_ORG, 'Then you can list your ticket for resell.', 'rs-back', 'rs-alertoff') : '');
 V.rclosed = () => {
-  const r = RX();
-  // bought on resale: always this sheet, in every setup (the same as DS3, js/resale-setup.js resellSheet)
-  if (S().rsBought) return V.preview() + `<div class="dim"><div class="bs rs-bought" role="dialog" aria-labelledby="rsT">${grab}<div class="ico">${ic.warnBig}</div><h3 id="rsT">This ticket can’t be resold</h3><p>This can happen when:</p>
+  const r = RX(), why = S().rsBought ? 'resale' : r.why;
+  const one = (t, p, b) => V.preview() + bsheetL(t, p, b);
+  if (r.t === 'off') return one('Resell isn’t available', 'The organiser doesn’t allow resell for this event. Your ticket is still valid.', [GOT]);
+  // minimum effort: one sheet for every ticket that can't be resold (the same as DS3, js/resale-setup.js resellSheet)
+  if (r.min && why !== 'ev') return V.preview() + `<div class="dim"><div class="bs rs-bought" role="dialog" aria-labelledby="rsT">${grab}<div class="ico">${ic.warnBig}</div><h3 id="rsT">This ticket can’t be resold</h3><p>This can happen when:</p>
     <ul class="rs-why">${['It was a gift from the organiser', 'You bought it on resell', 'You’ve asked for a refund'].map(i => `<li>${i}</li>`).join('')}</ul><p class="rs-still">Your ticket is still valid for entry.</p>
     <div class="foot"><button class="btn light" data-a="rs-back">Back</button></div></div></div>`;
-  const one = (t, p, b) => V.preview() + bsheetL(t, p, b);
-  if (r.why === 'gift') return one('This ticket can’t be resold', 'It was a gift from the organiser, and gifts can’t be resold. Your ticket is still valid.', [GOT]);
-  if (r.why === 'resale') return one('This ticket can’t be resold', 'You bought it on resell, and the organiser doesn’t allow it to be resold again. Your ticket is still valid.', [GOT]);
-  if (r.why === 'refund') return one('Your refund is in progress', 'You can’t resell this ticket while your refund request is open.', [['rs-refund', 'View refund', 1], GOT]);
-  if (r.t === 'off') return one('Resell isn’t available', 'The organiser doesn’t allow resell for this event. Your ticket is still valid.', [GOT]);
+  if (why === 'gift') return one('This ticket can’t be resold', 'It was a gift from the organiser, and gifts can’t be resold. Your ticket is still valid.', [GOT]);
+  if (why === 'resale') return one('This ticket can’t be resold', 'You bought it on resell, and the organiser doesn’t allow it to be resold again. Your ticket is still valid.', [GOT]);
+  if (why === 'refund') return one('Your refund is in progress', 'You can’t resell this ticket while your refund request is open.', [['rs-refund', 'View refund', 1], GOT]);
   if (r.t === 'def') return one('Resell isn’t open yet', alertLine('Resell opens when more tickets for this event sell. Your ticket is still valid.'), notifyBtns(NOT_NOW));
   return one('Resell isn’t open yet', alertLine('The organiser hasn’t opened resell for this event. Your ticket is still valid.'), notifyBtns(NOT_NOW));
 };

@@ -78,8 +78,9 @@ function tnShut(e) {
 // the why and the one action that fits, under the tiers
 function tnPage(e, rows, head, off, alert, extra) {
   const top = true;   // the message always goes above the tiers
-  const r = rsx();
-  const msg = off ? 'Resell isn’t available for this event.' : alert ? (e.notify ? 'Your alert is on. We’ll tell you if resell opens.' : 'Resell may open for this event. Get notified if it does.') : '';
+  const r = rsx(), min = r.min;   // Minimum effort solution: nothing about resell when it never opens
+  if (min) off = false;
+  const msg = off ? 'Resell isn’t available for this event.' : alert ? (e.notify ? 'Your alert is on. We’ll tell you if resell opens.' : 'Get notified if resell opens.') : '';
   return '<div class="vq ev">' + hdr({ lead: 'back', two: 1, title: eEv(e).name, sub: eEv(e).range + ' · ' + eEv(e).venue })
     + '<div class="body pb" id="vbody"><div class="vsec vsec-d">Tickets</div>'
     + (head && top ? '<div class="ev-soldmsg ev-soldmsg--top" role="status"><b>' + head + '</b>' + (msg ? '<p>' + msg + '</p>' : '') + (extra || '') + '</div>' : '')

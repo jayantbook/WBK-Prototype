@@ -1,4 +1,5 @@
-// Resale availability and Notify me (Docs/resale-availability-spec.md): the Recommended version (the sheet gives only the real reason).
+// Resale availability and Notify me (Docs/resale-availability-spec.md, Docs/resale-pdfs/signoff-existing). Solution (rsol): rec = Recommended, only the real reason;
+// min = Minimum effort, the app doesn't know why, so one sheet lists the possible reasons.
 // Event types set by the organiser: def = resale opens by itself at X% sold, org = the organiser decides, off = never.
 // Ticket reason (rwhy): ev = nothing blocks this ticket, gift, resale (bought on resale), refund (refund requested).
 // Primary sale (rstage): low = under X% sold, high = X% or more sold (some tiers gone), out = sold out.
@@ -8,9 +9,9 @@
 // (js/events.js reads window.rsxCfg). URL params set the same values, so each state opens by link.
 (function () {
 'use strict';
-const KEY = 'wbk.tu.v1', QS = new URLSearchParams(location.search), PK = ['resale', 'rtype', 'rwhy', 'rstage'];
+const KEY = 'wbk.tu.v1', QS = new URLSearchParams(location.search), PK = ['resale', 'rtype', 'rwhy', 'rstage', 'rsol'];
 const U = () => (window.__uCtx ? window.__uCtx().U : {});
-const RX = () => { const u = U(); return { t: u.rtype || 'def', why: u.rwhy || 'ev', stage: u.rstage || 'low', on: u.resale === 'on', alert: !!u.resellAlert }; };
+const RX = () => { const u = U(); return { t: u.rtype || 'def', why: u.rwhy || 'ev', stage: u.rstage || 'low', on: u.resale === 'on', alert: !!u.resellAlert, min: u.rsol === 'min' }; };
 window.rsxCfg = RX;
 // the seller can list this ticket: resale open now, allowed for the event, nothing blocks the ticket
 const canSell = () => { const r = RX(); return r.on && r.t !== 'off' && r.why === 'ev'; };
@@ -35,11 +36,12 @@ function fromUrl() {
 
 // ---------- Sidebar: the Resale setup card and the This ticket row ----------
 const SEGS = {
+  rsol: ['Solution', [['rec', 'Recommended'], ['min', 'Minimum effort']]],
   rtype: ['Event type', [['def', 'Default X%'], ['org', 'Organiser'], ['off', 'Off']]],
   rstage: ['Primary sale', [['low', 'Under X%'], ['high', 'Over X%'], ['out', 'Sold out']]],
   rwhy: ['This ticket', [['ev', 'Fine'], ['gift', 'Gift'], ['resale', 'Resell'], ['refund', 'Refund']]],
 };
-const DEF = { rtype: 'def', rwhy: 'ev', rstage: 'low' };   // by default resell opens by itself, and under 65% is sold
+const DEF = { rsol: 'rec', rtype: 'def', rwhy: 'ev', rstage: 'low' };   // by default resell opens by itself, and under 65% is sold
 const segHtml = k => '<div class="in-sw rsx-row" data-rsx="' + k + '"><span class="in-k">' + SEGS[k][0] + '</span><div class="seg" data-k="' + k + '" role="group" aria-label="' + SEGS[k][0] + '">'
   + SEGS[k][1].map(([v, l]) => '<button data-v="' + v + '">' + l + '</button>').join('') + '</div></div>';
 // The organiser's Resale setup, as in the resell demo (existing/resell-demo.html #org): it stands in for the Event type,
@@ -69,7 +71,7 @@ function syncPanel() {
   const rs = document.querySelector('#uPanel .seg[data-k="resale"]'); if (!rs) return;
   const row = rs.closest('.in-sw'); if (!row) return;
   if (!document.querySelector('#uPanel .rsx-row')) {
-    row.insertAdjacentHTML('beforebegin', ORG_HTML + segHtml('rtype') + segHtml('rstage'));
+    row.insertAdjacentHTML('beforebegin', segHtml('rsol') + ORG_HTML + segHtml('rtype') + segHtml('rstage'));
     row.insertAdjacentHTML('afterend', segHtml('rwhy'));
     row.classList.add('rsx-res');
   }
@@ -90,10 +92,10 @@ function syncPanel() {
     setTxt(card.querySelector('.rso-sub'), r.on ? 'Resellers can list tickets now' : 'Resellers can’t list tickets yet');
     const [st, sp] = ORG_ST(open, r.t); setTxt(card.querySelector('.rso-st b'), st); setTxt(card.querySelector('.rso-st small'), sp);
   }
-  // only This ticket shows; Event type and Primary sale stay hidden (the card clicks them)
+  // only Solution and This ticket show (This ticket: not for Never, where it changes nothing); Event type and Primary sale stay hidden (the card clicks them)
   document.querySelectorAll('#uPanel .rsx-row').forEach(el => {
     const k = el.dataset.rsx, v = u[k] || DEF[k];
-    el.classList.toggle('rsx-hide', !shown || k !== 'rwhy');
+    el.classList.toggle('rsx-hide', !shown || !(k === 'rsol' || (k === 'rwhy' && r.t !== 'off')));
     el.querySelectorAll('button').forEach(b => { const on = b.dataset.v === v; if (b.classList.contains('on') !== on) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } });
   });
   // the prototype's own Can be resold row: replaced by This ticket above
@@ -149,7 +151,7 @@ function mt2More() {
   // resale can still open: the row says so, with Notify me / Alert on on the right (the same alert sheet). Never for this event: the row says so, with no button or arrow (nothing to wait for or to open). A gift, bought on resale
   // or under refund keep the plain row: waiting would not help, so its sheet says why
   const evOnly = ids => RX().why === 'ev' && !allBought(ids);   // nothing about the tickets themselves stops it
-  const notYet = ids => { const r = RX(); return r.t !== 'off' && !r.on && evOnly(ids); }, never = ids => RX().t === 'off' && evOnly(ids);
+  const notYet = ids => { const r = RX(); return r.t !== 'off' && !r.on && evOnly(ids); }, never = () => RX().t === 'off';   // the event's own setting, so it goes before the tickets' reasons
   const infoRow = (sub, end) => '<div class="li-row rs-wait"><div class="more-ic">' + ic('tresale', 24) + '</div><div class="rowtxt"><b>Resell tickets</b><small style="font-size:12px;line-height:16px">' + sub + '</small></div>' + end + '</div>';
   const neverRow = () => infoRow('Resell isn’t available for this event', '');
   const waitRow = () => { const on = RX().alert; return infoRow('Resell isn’t open yet', '<button class="rll-notify' + (on ? ' on' : '') + '" data-act="rs_rownotify" aria-pressed="' + on + '">' + (on ? BELL_ON + 'Alert on' : BELL_OFF + 'Notify me') + '</button>'); };
@@ -168,7 +170,7 @@ function mt2More() {
           c.setAttribute('aria-label', (c.getAttribute('aria-label') || 'Ticket') + '. View ticket details'); });
         const first = m.querySelector('.mt2-slide'), sent = window.__uCtx && window.__uCtx().evFrom;
         const rows = [acts.has('u_send') && row('u_send', SEND_IC, 'Send tickets', 'Give tickets to friends or family'),
-          acts.has('u_resell') && (notYet(slides.map(sl => sl.dataset.id)) ? waitRow() : never(slides.map(sl => sl.dataset.id)) ? neverRow() : row('u_resell', ic('tresale', 24), 'Resell tickets', 'List tickets you can’t use')),
+          acts.has('u_resell') && (notYet(slides.map(sl => sl.dataset.id)) ? waitRow() : never() ? neverRow() : row('u_resell', ic('tresale', 24), 'Resell tickets', 'List tickets you can’t use')),
           first && !sent && row('rs_ordinv" data-id="' + first.dataset.id, ic('doc', 24), 'Order and invoice', 'See your order and download the invoice')].filter(Boolean);
         if (rows.length) m.insertAdjacentHTML('afterend', '<div class="sec-blk mt2-more"><div class="h18" style="margin-bottom:16px">More actions</div><div class="moreacts">' + rows.join('<div class="divider"></div>') + '</div></div>');
       });
@@ -283,13 +285,14 @@ const allBought = ids => { const nos = ids.map(id => (/^el(.+)_\d+$/.exec(id) ||
 const boughtOnResale = el => allBought(el && el.dataset && el.dataset.id ? [el.dataset.id] : [...document.querySelectorAll('#screen .tp-card[data-id]')].map(c => c.dataset.id));
 function resellSheet() {
   const r = RX();
-  // bought on resale (u_resell): always this sheet, in every setup (the Existing design shows the same, existing/js/resell.js V.rclosed)
-  if (window.RS_WHY === 'resale') return sheet('This ticket can’t be resold', '<div class="rs-bought">' + p('This can happen when:') + ul(BOUGHT_WHY) + p('Your ticket is still valid for entry.', 1) + '</div>', btn('primary', 'sheetx', 'Back'));
+  // Minimum effort: one sheet for every ticket that can't be resold (the Existing design shows the same, existing/js/resell.js V.rclosed)
+  const why = window.RS_WHY || r.why;   // RS_WHY: this ticket really was bought on resale (u_resell)
   const got = btn('primary', 'sheetx', 'Got it');
-  if (r.why === 'gift') return sheet('This ticket can’t be resold', p('It was a gift from the organiser, and gifts can’t be resold. Your ticket is still valid.'), got);
-  if (r.why === 'resale') return sheet('This ticket can’t be resold', p('You bought it on resell, and the organiser doesn’t allow it to be resold again. Your ticket is still valid.'), got);
-  if (r.why === 'refund') return sheet('Your refund is in progress', p('You can’t resell this ticket while your refund request is open.'), btn('primary', 'rsx_refund', 'View refund') + btn('tertiary', 'sheetx', 'Got it'));
   if (r.t === 'off') return sheet('Resell isn’t available', p('The organiser doesn’t allow resell for this event. Your ticket is still valid.'), got);
+  if (r.min && why !== 'ev') return sheet('This ticket can’t be resold', '<div class="rs-bought">' + p('This can happen when:') + ul(BOUGHT_WHY) + p('Your ticket is still valid for entry.', 1) + '</div>', btn('primary', 'sheetx', 'Back'));
+  if (why === 'gift') return sheet('This ticket can’t be resold', p('It was a gift from the organiser, and gifts can’t be resold. Your ticket is still valid.'), got);
+  if (why === 'resale') return sheet('This ticket can’t be resold', p('You bought it on resell, and the organiser doesn’t allow it to be resold again. Your ticket is still valid.'), got);
+  if (why === 'refund') return sheet('Your refund is in progress', p('You can’t resell this ticket while your refund request is open.'), btn('primary', 'rsx_refund', 'View refund') + btn('tertiary', 'sheetx', 'Got it'));
   if (r.alert) return alertSheet('sell');   // Notify me was tapped: this sheet turns into "Your alert is on"
   return sheet('Resell isn’t open yet', p(r.t === 'def' ? 'Resell opens when more tickets for this event sell. Your ticket is still valid.' : 'The organiser hasn’t opened resell for this event. Your ticket is still valid.') + p('Get an alert when resell opens.', 1),
     btn('cta al-cta', 'u_resellnotify', BELL + 'Notify me', ' style="gap:var(--sp-2)" aria-pressed="false"') + btn('tertiary', 'sheetx', 'Not now'));
