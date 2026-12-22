@@ -97,7 +97,7 @@ window.UPG_COPY = {
   "ar": "متابعة"
  },
  "upg.select.ineligible.resale": {
-  "en": "Resale tickets can’t be upgraded",
+  "en": "Resell tickets can’t be upgraded",
   "ar": "لا يمكن ترقية تذاكر إعادة البيع"
  },
  "upg.select.ineligible.transferred": {

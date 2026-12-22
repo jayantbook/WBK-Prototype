@@ -35,10 +35,10 @@
     q('bar').style.width = { low: '40%', high: '80%', out: '100%' }[c.rstage] || '40%';
     q('openSw').setAttribute('aria-checked', c.resale === 'on');
     q('openSub').textContent = c.resale === 'on' ? 'Resellers can list tickets now' : 'Resellers can’t list tickets yet';
-    const [t, p] = open ? ['Resale is open', 'Resellers can list tickets. Buyers find them on the Resell tab.']
-      : c.rtype === 'def' ? ['Resale opens at 65% sold', 'Resellers and buyers see that it opens later.']
-      : c.rtype === 'org' ? ['Resale is closed', 'Resellers and buyers can ask to be notified.']
-      : ['No resale for this event', 'The Resell button explains that resale isn’t available.'];
+    const [t, p] = open ? ['Resell is open', 'Resellers can list tickets. Buyers find them on the Resell tab.']
+      : c.rtype === 'def' ? ['Resell opens at 65% sold', 'Resellers and buyers see that it opens later.']
+      : c.rtype === 'org' ? ['Resell is closed', (c.rstage || 'low') === 'low' ? 'Resellers can ask to be notified. Buyers can from 65% sold.' : 'Resellers and buyers can ask to be notified.']
+      : ['No resell for this event', 'Resellers see that resell isn’t available.'];
     q('st').classList.toggle('open', open); q('stT').textContent = t; q('stP').textContent = p;
   }
   q('org').addEventListener('click', e => {
@@ -47,7 +47,7 @@
     if (b.dataset.k) save({ [b.dataset.k]: b.dataset.v });
   });
   // the demo starts from a ticket bought for the event and resale not open yet (it opens by itself at 65% sold)
-  const START = { rwhy: 'ev', rtype: 'def', resale: 'off', rstage: 'low', resellAlert: false };   // Automatically, under 65% sold: resale is closed. resellAlert: the "Resale isn’t open yet" sheet starts on Notify me
+  const START = { rwhy: 'ev', rtype: 'def', resale: 'off', rstage: 'low', resellAlert: false, buyerAlert: false };   // Automatically, under 65% sold: resell is closed. resellAlert: the "Resell isn’t open yet" sheet starts on Notify me
 
   // ---------- phones ----------
   const fit = () => {

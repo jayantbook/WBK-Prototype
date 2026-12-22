@@ -165,7 +165,7 @@
         st.sumOpen = false; st.pick = null; return 'paid';
       case 'eb_close': return 'close';
       case 'eb_resell': return 'resell';
-      case 'eb_alert': st.alert = !st.alert; return { toast: st.alert ? 'We’ll tell you if resale opens' : 'Alert turned off' };
+      case 'eb_alert': st.alert = !st.alert; return { toast: st.alert ? 'We’ll tell you if resell opens' : 'Alert turned off' };
       case 'eb_toast': return { toast: el.dataset.m };
     }
     return null;
@@ -176,10 +176,11 @@
     if (!r) { let c = {}; try { c = JSON.parse(localStorage.getItem('wbk.tu.v1')) || {}; } catch (e) {} r = { t: c.rtype || 'def', on: c.resale === 'on' }; }
     return r.on && r.t !== 'off' ? 'open' : r.t; };
   // the bar under the seat map before tickets are picked: Check resell only while resale is open; Notify me while the
-  // organiser may still open it (spec: type 2); nothing when resale can't help (it opens by itself later, or never)
+  // organiser may still open it (spec: type 2) and 65% or more is sold (under that there are plenty of tickets); nothing when
+  // resale can't help (it opens by itself later, or never)
   const cantFind = (st, a) => { const r = resale();
     if (r === 'open') return `<div class="eb-cant"><span><b>Can’t find tickets?</b><small>100% secured and covered by webook.com</small></span><button ${a}="eb_resell">Check resell</button></div>`;
-    if (r === 'org') return `<div class="eb-cant"><span><b>Can’t find tickets?</b><small class="eb-note">Resale may open for this event. Get notified if it does.</small></span><button class="${st.alert ? 'on' : ''}" ${a}="eb_alert" aria-pressed="${!!st.alert}">${st.alert ? BELL_ON + 'Alert on' : BELL_OFF + 'Notify me'}</button></div>`;
+    if (r === 'org' && stage() !== 'low') return `<div class="eb-cant"><span><b>Can’t find tickets?</b><small class="eb-note">Resell may open for this event. Get notified if it does.</small></span><button class="${st.alert ? 'on' : ''}" ${a}="eb_alert" aria-pressed="${!!st.alert}">${st.alert ? BELL_ON + 'Alert on' : BELL_OFF + 'Notify me'}</button></div>`;
     return ''; };
   const fresh = () => ({ step: 1, zoom: null, pick: null, sel: [], ehsan: false, method: 'apple', credits: false, agree: false, err: false, t0: Date.now() });
   // the hold timer counts down on screen

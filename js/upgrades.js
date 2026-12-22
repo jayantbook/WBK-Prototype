@@ -717,7 +717,7 @@ SHEETS.u3tier = function () {
   const about = '<h3 class="u3-t-title-body u3-c1 u3-sheet__h">About</h3><p class="u3-t-body u3-c2">' + (src ? 'View from the ' + tname(to) + ' stand. ' : (DIST_TXT[to] || '') + '. ') + 'Illustrative. Your exact seats are assigned when you pay.</p>';
   const list = '<ul class="u3-checks u3-checks--all">' + keys.map(p => { const has = TIERS[to].inc.includes(p);
     return '<li class="' + (has ? '' : 'is-no') + '">' + wi(has ? 'checkmark-1' : 'minus-medium', 18) + '<span class="u3-t-body ' + (has ? 'u3-c1' : 'u3-c2') + '">' + pname(p) + (has ? '' : u3Sr(' not included')) + '</span></li>'; }).join('') + '</ul>';
-  const rules = ['You choose the tickets to upgrade, from one tier at a time.', 'You pay the extra per ticket and an upgrade fee of ' + RP(U3_FEE, 11) + ' per ticket. VAT is included.', 'Your new seats are assigned when you pay.', 'Your new QR codes replace the old ones straight away.', 'Resale tickets and tickets that are already upgraded can’t be upgraded.'];
+  const rules = ['You choose the tickets to upgrade, from one tier at a time.', 'You pay the extra per ticket and an upgrade fee of ' + RP(U3_FEE, 11) + ' per ticket. VAT is included.', 'Your new seats are assigned when you pay.', 'Your new QR codes replace the old ones straight away.', 'Resell tickets and tickets that are already upgraded can’t be upgraded.'];
   const details = '<h3 class="u3-t-title-body u3-c1 u3-sheet__h">Terms and conditions</h3><ul class="u3-tnc">' + rules.map(t => '<li>' + t + '</li>').join('') + '</ul>';
   const body = standView(to) + '<div class="u3-dtbody">' + tag + title + about + '<h3 class="u3-t-title-body u3-c1 u3-sheet__h">What you get</h3>' + list + details + '</div>';
   const r = (a, b, cls) => '<div class="u3-tf__row' + (cls ? ' ' + cls : '') + '"><span>' + a + '</span><span>' + b + '</span></div>';
@@ -730,7 +730,7 @@ SHEETS.u3sel = function () {
   const can = U.tickets.filter(t => upgradable(t) && canUp(t) && !t.upg), cant = U.tickets.filter(t => !can.includes(t));
   const cell = t => (nsOf(t) ? 'Gate ' + nsOf(t).gate : bookId() === 'cs' || isMine(bookId()) ? TUI[t.tier].loc.replace(' · ', ', ') : seatTxt0(t.seat));
   const row = t => { const on = U.sel.includes(t.id); return '<button class="u3-selrow" role="checkbox" aria-checked="' + on + '" data-act="u_u3tog" data-id="' + t.id + '"><span class="u3-row__mark">' + u3Badge(t.tier) + '</span><span class="u3-row__text"><span class="u3-t-body u3-c1">' + tname(t.tier) + ' · ' + cell(t) + '</span><span class="u3-t-body-s u3-c2">No. ' + t.num.slice(-6) + '</span></span><span class="u3-check' + (on ? ' is-on' : '') + '" aria-hidden="true">' + (on ? wi('checkmark-1-filled', 14) : '') + '</span></button>'; };
-  const why0 = t => (t.kind === 'resale' ? 'Resale tickets can’t be upgraded' : t.upg ? 'Upgraded already' : TIERS[t.tier].rank >= 3 ? 'Already the top tier' : !canUp(t) ? 'Higher tiers are sold out' : 'Can’t be upgraded');
+  const why0 = t => (t.kind === 'resale' ? 'Resell tickets can’t be upgraded' : t.upg ? 'Upgraded already' : TIERS[t.tier].rank >= 3 ? 'Already the top tier' : !canUp(t) ? 'Higher tiers are sold out' : 'Can’t be upgraded');
   const body = '<p class="u3-t-body-bold u3-c1 u3-sheet__h">Can be upgraded</p>' + can.map(row).join('<hr class="u3-row__rule">')
     + (cant.length ? '<p class="u3-t-body-bold u3-c1 u3-sheet__h">Can’t be upgraded</p>' + cant.map(t => '<div class="u3-selrow is-info"><span class="u3-row__mark">' + u3Badge(t.tier) + '</span><span class="u3-row__text"><span class="u3-t-body u3-c1">' + tname(t.tier) + ' · ' + cell(t) + '</span><span class="u3-t-body-s u3-c2">' + why0(t) + '</span></span></div>').join('<hr class="u3-row__rule">') : '');
   const foot = U.sel.length ? '<button class="u3-btn u3-btn--primary u3-btn--l u3-btn--full" data-act="sheetx">Done</button>' : '<span class="u3-dock__block">Choose at least 1 ticket</span>';
@@ -767,12 +767,12 @@ SCREENS.upick = function () {
   const can = eligNow(), cant = U.tickets.filter(t => !can.includes(t)), on = pickedTier();
   const cell = t => (nsOf(t) ? 'Gate ' + nsOf(t).gate : seatTxt0(t.seat));
   const row = t => { const sel = U.sel.includes(t.id); return '<button class="u3-selrow" role="checkbox" aria-checked="' + sel + '" data-act="u_pk" data-id="' + t.id + '"><span class="u3-row__mark">' + u3Badge(t.tier) + '</span><span class="u3-row__text"><span class="u3-t-body u3-c1">' + cell(t) + '</span><span class="u3-t-body-s u3-c2">No. ' + t.num.slice(-6) + '</span></span><span class="u3-check' + (sel ? ' is-on' : '') + '" aria-hidden="true">' + (sel ? wi('checkmark-1-filled', 14) : '') + '</span></button>'; };
-  const why0 = t => (t.kind === 'resale' ? 'Resale tickets can’t be upgraded' : t.upg ? 'Upgraded already' : TIERS[t.tier].rank >= 3 ? 'Already the top tier' : !canUp(t) ? 'Higher tiers are sold out' : 'Can’t be upgraded');
+  const why0 = t => (t.kind === 'resale' ? 'Resell tickets can’t be upgraded' : t.upg ? 'Upgraded already' : TIERS[t.tier].rank >= 3 ? 'Already the top tier' : !canUp(t) ? 'Higher tiers are sold out' : 'Can’t be upgraded');
   const group = f => { const ts = can.filter(t => t.tier === f), all = ts.every(t => U.sel.includes(t.id));
     return '<section class="u3-pick' + (on && on !== f ? ' is-other' : '') + '" aria-label="' + tname(f) + ' tickets"><header class="u3-pick__head"><h2 class="u3-t-body-l-bold u3-c1">' + tname(f) + ' · ' + tixW(ts.length) + '</h2><button class="u3-inlinelink u3-t-body-s-bold" data-act="u_pkall" data-t="' + f + '">' + (all ? 'Clear' : 'Select all') + '</button></header><div class="u3-pick__list">' + ts.map(row).join('<hr class="u3-row__rule">') + '</div></section>'; };
   const body = '<div class="u3 u3-pagetitle"><h1 class="u3-t-title-screen u3-c1">Choose tickets</h1><p class="u3-t-body u3-c2">' + (eligTiers().length > 1 ? 'Pick tickets from one tier at a time.' : 'Choose which tickets to upgrade.') + '</p></div><div class="u3">'
     + eligTiers().map(group).join('')
-    + (cant.length ? '<section class="u3-pick is-cant" aria-label="Can’t be upgraded"><header class="u3-pick__head"><h2 class="u3-t-body-l-bold u3-c1">Can’t be upgraded</h2></header><p class="u3-pick__sub u3-t-body-s u3-c2">Resale tickets and tickets that are already upgraded can’t be upgraded.</p><div class="u3-pick__list">' + cant.map(t => '<div class="u3-selrow is-info"><span class="u3-row__mark">' + u3Badge(t.tier) + '</span><span class="u3-row__text"><span class="u3-t-body u3-c1">' + tname(t.tier) + ' · ' + cell(t) + '</span><span class="u3-t-body-s u3-c2">' + why0(t) + '</span></span></div>').join('<hr class="u3-row__rule">') + '</div></section>' : '') + '</div>';
+    + (cant.length ? '<section class="u3-pick is-cant" aria-label="Can’t be upgraded"><header class="u3-pick__head"><h2 class="u3-t-body-l-bold u3-c1">Can’t be upgraded</h2></header><p class="u3-pick__sub u3-t-body-s u3-c2">Resell tickets and tickets that are already upgraded can’t be upgraded.</p><div class="u3-pick__list">' + cant.map(t => '<div class="u3-selrow is-info"><span class="u3-row__mark">' + u3Badge(t.tier) + '</span><span class="u3-row__text"><span class="u3-t-body u3-c1">' + tname(t.tier) + ' · ' + cell(t) + '</span><span class="u3-t-body-s u3-c2">' + why0(t) + '</span></span></div>').join('<hr class="u3-row__rule">') + '</div></section>' : '') + '</div>';
   const n = U.sel.length;
   return u3FlowTop(true, EV().short, EV().dm + ' · ' + EV().time) + '<div class="body u-body u3-pickbody" id="ubody">' + body + '</div>'
     + '<div class="dock solid u-dock u3-pickdock"><div class="u3">' + (n ? '<p class="u3-t-body-bold u3-c1 u3-pickdock__n" aria-live="polite">' + n + ' ' + tname(on) + (n === 1 ? ' ticket' : ' tickets') + ' selected</p>' : '')
@@ -864,7 +864,7 @@ const xCardTxt = (c, bk) => '<span class="tps-xt">Tap &amp; Play card ' + ltr('(
 function xJoin(stub, rows, cls) { return rows ? '<div class="xtk-w' + (cls || '') + '">' + stub + rows + '</div>' : stub; }
 function xTicket(t) {
   const ci = isCI(t) && !t.upg, c = cardOf(t), b = bandOf(t);
-  const flag = t.rep ? 'Replaced' : ci ? 'Checked in' : t.upg ? C('upg.tickets.upgraded') : t.kind === 'resale' ? 'Resale' : t.gift ? 'Gift' : '';
+  const flag = t.rep ? 'Replaced' : ci ? 'Checked in' : t.upg ? C('upg.tickets.upgraded') : t.kind === 'resale' ? 'Resell' :t.gift ? 'Gift' : '';
   const stub = xStub(t, '', (t.rep ? ' aria-disabled="true"' : ' role="button" tabindex="0" data-act="u_qr" data-id="' + t.id + '"') + ' aria-label="' + tLabel(t) + (flag ? ', ' + flag : '') + (t.rep ? '' : ci ? '. View ticket' : '. Show QR') + '"', flag ? '<span class="xtk-flag">' + flag + '</span>' : '');
   return xJoin(stub, (c ? xtkRow('card', xCardTxt(c, 1), ' role="button" tabindex="0" data-act="u_mycard" data-last4="' + c + '" aria-label="Tap and Play card ending ' + c + tpPkSay(c) + ', linked to this ticket. View card"', undefined, c) : '')
     + (b ? xtkRow('band', 'Wristband · collect at the venue', ' role="button" tabindex="0" data-act="u_wband" data-id="' + t.id + '" aria-label="Wristband, linked to this ticket. View wristband pass"') : ''));
@@ -941,7 +941,7 @@ function xPick(t, ok, on) {
 function tcard(t) {
   if (xWhite()) return xTicket(t);
   const ci = isCI(t);
-  const tags = (!t.rep && ci && !t.upg ? pill('Checked in', 'ci') : '') + (t.upg ? pill(C('upg.tickets.upgraded'), 'new') : '') + (t.kind === 'resale' ? pill('Resale', 'mute') : '') + (t.gift ? pill('Gift', 'mute') : '') + (rsListed(t.id) ? pill('Listed', 'ci') : '');
+  const tags = (!t.rep && ci && !t.upg ? pill('Checked in', 'ci') : '') + (t.upg ? pill(C('upg.tickets.upgraded'), 'new') : '') + (t.kind === 'resale' ? pill('Resell', 'mute') : '') + (t.gift ? pill('Gift', 'mute') : '') + (rsListed(t.id) ? pill('Listed', 'ci') : '');
   const cell = (k, v) => '<div><b>' + ltr(v) + '</b><small>' + k + '</small></div>';
   const icon = { vip: 'gem', prem: 'crown', ga1: 'users' }[t.tier];
   const main = '<div class="tp-card' + (t.rep ? ' tp-rep' : '') + '" data-tier="' + t.tier + '"' + (t.rep ? ' aria-disabled="true"' : ' role="button" tabindex="0" data-act="u_qr" data-id="' + t.id + '"') + ' aria-label="' + (t.tn || tname(t.tier)) + ' ticket, ' + tLabel(t) + '. ' + (ci && !t.upg ? 'View ticket' : 'Show QR') + '">'
@@ -955,8 +955,8 @@ function tcard(t) {
 }
 // a linked card or wristband sits outside the ticket, under it, joined by a link icon (shared by the V1 card and the V2 QR card)
 function tLinks(t, main) {
-  const rl = rsOf(t.id);   // listed for resale: a row under the ticket with its asking price; tap to manage
-  if (rl) return '<div class="tp-grp" data-tier="' + t.tier + '">' + main + '<div class="tp-lc tp-lc-first rs-lc" role="button" tabindex="0" data-act="u_rmanage" data-id="' + t.id + '" aria-label="Listed for sale at ' + rsEach(t, rl.p) + ' riyals. Manage listing"><span class="sm-tile uc-art tp-lc-ic rs-lc-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + HM_ITEMS[1][2] + '</svg></span><span class="tp-lc-tx"><b>Listed for sale</b><small>' + money(rsEach(t, rl.p), 12) + ' · Waiting for a buyer</small></span>' + lu('chevron-right', 16) + '</div></div>';
+  const rl = rsOf(t.id);   // listed for resell: a row under the ticket with its asking price; tap to manage
+  if (rl) return '<div class="tp-grp" data-tier="' + t.tier + '">' + main + '<div class="tp-lc tp-lc-first rs-lc" role="button" tabindex="0" data-act="u_rmanage" data-id="' + t.id + '" aria-label="Listed for resell at ' + rsEach(t, rl.p) + ' riyals. Manage listing"><span class="sm-tile uc-art tp-lc-ic rs-lc-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + HM_ITEMS[1][2] + '</svg></span><span class="tp-lc-tx"><b>Listed for resell</b><small>' + money(rsEach(t, rl.p), 12) + ' · Waiting for a buyer</small></span>' + lu('chevron-right', 16) + '</div></div>';
   const lc = (cardOf(t) ? '<div class="tp-lc tp-lc-first tps-lc" role="button" tabindex="0" data-act="u_mycard" data-last4="' + cardOf(t) + '" aria-label="Tap and Play card ending ' + cardOf(t) + tpPkSay(cardOf(t)) + ', linked to this ticket. View card">' + tpThumb('', cardOf(t)) + tpText(cardOf(t), 1) + lu('chevron-right', 16) + '</div>' : '') + (bandOf(t) ? '<div class="tp-lc' + (cardOf(t) ? '' : ' tp-lc-first') + '" role="button" tabindex="0" data-act="u_wband" data-id="' + t.id + '" aria-label="Wristband, linked to this ticket. View wristband pass"><span class="sm-tile uc-art prem tp-lc-ic" aria-hidden="true">' + wbIc(24) + '</span><span class="tp-lc-tx"><b>Wristband</b><small>Collect at the venue</small></span>' + lu('chevron-right', 16) + '</div>' : '');
   return lc ? '<div class="tp-grp" data-tier="' + t.tier + '">' + main + lc + '</div>' : main;
 }
@@ -977,7 +977,7 @@ function mtvCashless() {
 }
 function tcardQr(t) {
   const ci = isCI(t);
-  const tags = (!t.rep && ci && !t.upg ? pill('Checked in', 'ci') : '') + (t.upg ? pill(C('upg.tickets.upgraded'), 'new') : '') + (t.kind === 'resale' ? pill('Resale', 'mute') : '') + (t.gift ? pill('Gift', 'mute') : '') + (rsListed(t.id) ? pill('Listed', 'ci') : '');
+  const tags = (!t.rep && ci && !t.upg ? pill('Checked in', 'ci') : '') + (t.upg ? pill(C('upg.tickets.upgraded'), 'new') : '') + (t.kind === 'resale' ? pill('Resell', 'mute') : '') + (t.gift ? pill('Gift', 'mute') : '') + (rsListed(t.id) ? pill('Listed', 'ci') : '');
   const cell = (k, v) => '<div><b>' + ltr(v) + '</b><small>' + k + '</small></div>';
   const rs = document.body.dataset.flow === 'cashless' || curSub() === 'resell';   // Resell: the Bookings resale sub flow and Cashless
   const main = '<div class="tp-card mt2-card" data-tier="' + t.tier + '" aria-label="' + (t.tn || tname(t.tier)) + ' ticket, ' + tLabel(t) + '">'
@@ -1214,7 +1214,7 @@ if (typeof eApply === 'function') {
       });
       save();
     } else if (S.screen === 'etproc' && typeof eTn === 'function' && eTn(e)) {
-      // resale tickets bought on the Tribute Night page are a new booking of their own, marked Resale
+      // resell tickets bought on the Tribute Night page are a new booking of their own, marked Resale
       const n = (U.tnBuys || 0) + 1, id = 'tnr' + n, base = n * 20; U.tnBuys = n; U.tnLast = id; tnReg(id);
       withBook(id, () => {
         const rows = { ga1: ['GA1', 2, 40], prem: ['P', 4, 10], vip: ['V', 1, 3] };
@@ -1631,7 +1631,7 @@ SHEETS.usel = function () {
     const ok = upgradable(t), on = U.sel.includes(t.id), icon = { vip: 'gem', prem: 'crown', ga1: 'users' }[t.tier];
     const cell = (k, v) => '<div><b>' + ltr(v) + '</b><small>' + k + '</small></div>';
     return '<div class="tp-card us-card' + (on ? ' on' : '') + (ok ? '' : ' dis') + '" data-tier="' + t.tier + '" role="checkbox" aria-checked="' + on + '" aria-disabled="' + !ok + '" aria-label="' + C('upg.select.a11y.checkbox', { seat: tLabel(t) }) + '" tabindex="0" ' + (ok ? 'data-act="u_pick"' : 'data-act="u_nopick"') + ' data-id="' + t.id + '"' + '>'
-      + '<div class="tp-band"><b>' + tpName(t, tname(t.tier)) + '</b>' + (t.kind === 'resale' || t.gift ? '<span class="tp-tags">' + pill(t.kind === 'resale' ? 'Resale' : 'Gift', 'mute') + '</span>' : '') + '<span class="tp-no"><span class="nolbl">No. </span>***' + ltr(t.num.slice(-6)) + '</span></div>'
+      + '<div class="tp-band"><b>' + tpName(t, tname(t.tier)) + '</b>' + (t.kind === 'resale' || t.gift ? '<span class="tp-tags">' + pill(t.kind === 'resale' ? 'Resell' :'Gift', 'mute') + '</span>' : '') + '<span class="tp-no"><span class="nolbl">No. </span>***' + ltr(t.num.slice(-6)) + '</span></div>'
       + '<div class="tp-grid' + (nsOf(t) && !nsOf(t).fcfs ? ' two' : '') + '">' + (nsOf(t) ? (nsOf(t).fcfs ? cell('Entry gate', nsOf(t).gate) + cell('Inner gate', nsOf(t).inner) + cell('Block', t.seat.blk) : cell('Entry gate', nsOf(t).gate) + cell('Admits', '1')) : cell('Block', t.seat.blk) + cell('Row', t.seat.row) + cell('Seat', t.seat.seat)) + '</div>'
       + '<div class="tp-cut" aria-hidden="true"><i></i><i></i></div>'
       + '<div class="tp-ft"><span class="tp-price">' + money(t.paid, 18) + '</span>' + (ok ? '<span class="btn sm sec tp-qr us-cta' + (on ? ' on' : '') + '" aria-hidden="true"><span class="us-ico"><i class="pl">' + lu('plus', 20) + '</i><i class="ck">' + lu('check', 20) + '</i></span><span class="us-lbl"><span class="a">Select</span><span class="b">Selected</span></span></span>' : '<span class="us-rad off" aria-hidden="true"></span>') + '</div></div>';
@@ -1719,7 +1719,7 @@ SHEETS.uintro = function () {
     + step(2, 'Get your new ticket', 'You get a new seat and QR right after you pay. Your old QR stops working.'))
     + '</ol>'
     + '<h3 class="iv-h">What you get when you move up</h3><ul class="iv-ben">' + [['armchair', 'Better seats, up to the front row'], ['zap', 'Fast-track entry and lounge access'], ['shopping-bag', 'Add parking, food or merch too']].map((b, i) => '<li style="--i:' + i + '"><span>' + luP(b[0], 18) + '</span>' + b[1] + '</li>').join('') + '</ul>'
-    + '<div class="vinfo2 iv-info"><span class="vi-ic">' + ic('info', 20) + '</span><span><b>Please note</b><small>Resale and transferred tickets can\u2019t be upgraded. Seats are limited in each tier.</small></span></div>'
+    + '<div class="vinfo2 iv-info"><span class="vi-ic">' + ic('info', 20) + '</span><span><b>Please note</b><small>Resell and transferred tickets can\u2019t be upgraded. Seats are limited in each tier.</small></span></div>'
     + '</div><div class="u-foot in-foot"><button class="btn cta u-full" data-act="u_intro_go">' + upCta() + '</button></div></div>';
 };
 // DS3 exit confirm: Continue (safe) first, then Leave
@@ -1736,17 +1736,17 @@ const rsBlocked = () => U.resale === 'on' && U.rsBlock === 'yes';
 // sample tags for state 2: the first Tribute Night ticket was a gift, the second was bought on resale
 const rsBlockApply = () => withBook('same', () => U.tickets.forEach(t => { if (/^s\d/.test(t.id)) { const b = rsBlocked(); t.gift = b && t.id === 's1'; t.kind = b && t.id === 's2' ? 'resale' : 'primary'; } }));
 SHEETS.uresell = function () {
-  if (U.resale === 'on') return u3Sheet('This ticket can’t be resold', '', '<p class="u3-t-body u3-c2">This can happen when:</p><ul class="rs-why u3-t-body u3-c2"><li>It was a gift from the organiser</li><li>You bought it on resale</li><li>You’ve asked for a refund</li></ul><p class="u3-t-body u3-c2">Your ticket is still valid for entry.</p>',
+  if (U.resale === 'on') return u3Sheet('This ticket can’t be resold', '', '<p class="u3-t-body u3-c2">This can happen when:</p><ul class="rs-why u3-t-body u3-c2"><li>It was a gift from the organiser</li><li>You bought it on resell</li><li>You’ve asked for a refund</li></ul><p class="u3-t-body u3-c2">Your ticket is still valid for entry.</p>',
     '<button class="u3-btn u3-btn--primary u3-btn--l u3-btn--full" data-act="sheetx">Back</button>');
   const on = !!U.resellAlert;
-  const body = '<p class="u3-t-body u3-c2">The organiser hasn’t opened resale for this event. Your ticket is still valid.</p>'
-    + '<p class="u3-t-body u3-c2" style="margin-top:var(--sp-3)">' + (on ? 'Your alert is on. We’ll tell you if resale opens.' : 'Get an alert when resale opens.') + '</p>';
+  const body = '<p class="u3-t-body u3-c2">The organiser hasn’t opened resell for this event. Your ticket is still valid.</p>'
+    + '<p class="u3-t-body u3-c2" style="margin-top:var(--sp-3)">' + (on ? 'Your alert is on. We’ll tell you if resell opens.' : 'Get an alert when resell opens.') + '</p>';
   const foot = on ? '<button class="u3-btn u3-btn--primary u3-btn--l u3-btn--full" data-act="sheetx">Done</button><button class="u3-btn u3-btn--tertiary u3-btn--l u3-btn--full" data-act="u_resellnotify">Turn off alert</button>'
     : '<button class="u3-btn u3-btn--cta u3-btn--l u3-btn--full" data-act="u_resellnotify" style="gap:var(--sp-2)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.27 21a2 2 0 0 0 3.46 0"/><path d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"/></svg>Notify me</button><button class="u3-btn u3-btn--tertiary u3-btn--l u3-btn--full" data-act="sheetx">Not now</button>';
-  return u3Sheet('Resale isn’t open yet', '', body, foot);
+  return u3Sheet('Resell isn’t open yet', '', body, foot);
 };
 // ---------- Resell tickets, resale open (sidebar Resale: Enabled). Based on the Resell tickets Figma (LIVE VERSION), rebuilt in DS3 ----------
-// Choose tickets -> Set your price -> Review your listing (slide) -> Listing -> Listed for sale. Listed tickets stay in My Tickets with a Listed tag.
+// Choose tickets -> Set your price -> Review your listing (slide) -> Listing -> Listed for resell. Listed tickets stay in My Tickets with a Listed tag.
 const RS_PRICES = [['same', 1, 'Same price', 'Sells fastest'], ['x125', 1.25, '25% more', ''], ['x15', 1.5, '50% more', 'Highest allowed']];
 let RS = { ids: [], p: 'same' };
 const rsOf = id => (U.rlist || []).find(l => l.ids.includes(id));
@@ -1762,7 +1762,7 @@ const rsCard = () => { const ts = rsSel(), o = SND.src === 'ev' && OEV[SND.ev]; 
     + '<div class="sx-h">' + tixW(ts.length) + '</div>'
     + ts.map(t => '<div class="sx-row"><span class="sx-rt">' + tierTile(t.tier) + '</span><div class="sx-rx"><b>' + sndGroup(t) + ' ' + ltr('***' + t.num.slice(-6)) + '</b><small>' + rsSub(t) + '</small></div><span class="sx-rp">' + money(rsEach(t), 14) + '</span></div>').join('') + '</div>'; };
 // step 1: the Send tickets picker, worded for resale (tickets already listed or checked in are left out)
-SCREENS.rsel = () => pageFromSheet('ssel', '').replace('Choose tickets to send', 'Choose tickets to resell').replace(' you can send</p>', ' you can resell. One ticket type per listing.</p>').replace('No tickets to send', 'No tickets to resell').replace('All your tickets have already been sent or can’t be transferred.', 'Your tickets are already listed for sale, or can’t be resold.').replace(/data-act="u_scont"/g, 'data-act="u_rcont"');
+SCREENS.rsel = () => pageFromSheet('ssel', '').replace('Choose tickets to send', 'Choose tickets to resell').replace(' you can send</p>', ' you can resell. One ticket type per listing.</p>').replace('No tickets to send', 'No tickets to resell').replace('All your tickets have already been sent or can’t be transferred.', 'Your tickets are already listed for resell, or can’t be resold.').replace(/data-act="u_scont"/g, 'data-act="u_rcont"');
 // step 2: price per ticket, from the price paid up to 1.5x
 SCREENS.rprice = function () {
   const ts = rsSel(), paid = ts.length ? ts[0].paid : 0;
@@ -1779,14 +1779,14 @@ SCREENS.rrev = function () {
   return hdr({ lead: 'back', title: 'Review your listing', center: true }) + '<div class="body pb rs-pg" style="padding-top:0"><p class="rs-p">Check your listing before you confirm.</p>' + rsCard()
     + '<div class="sx-card rs-get"><div class="rs-getr"><span>When they sell, you get</span><b>' + money(rsTotal(), 18) + '</b></div><p>The money goes to your wallet 3 days after the event.</p></div>'
     + '<p class="rs-p rs-note">You can remove the listing any time before the tickets sell. Until then they stay yours and you can still use them.</p></div>'
-    + '<div class="fslw"><p>By sliding you agree to the resale terms</p><div class="fslide ready" id="fsl" role="button" tabindex="0" data-act="u_rslide" aria-label="Slide to list"><span class="fk">' + FI.fwd + '</span><b>Slide to List</b></div></div>';
+    + '<div class="fslw"><p>By sliding you agree to the resell terms</p><div class="fslide ready" id="fsl" role="button" tabindex="0" data-act="u_rslide" aria-label="Slide to list"><span class="fk">' + FI.fwd + '</span><b>Slide to List</b></div></div>';
 };
 SCREENS.rproc = () => sStatus('Listing your tickets', 'This takes a few seconds.', '<div class="fspin" aria-hidden="true"></div>', rsCard(), '<div class="dock"><button class="btn sec" data-act="u_rcancel">Cancel</button></div>');
 // step 4: listed. Progress: Listed (done) -> Sold -> Paid out
 SCREENS.rdone = function () {
   const n = rsSel().length, st = (l, on) => '<li class="' + (on ? 'on' : '') + '"><i aria-hidden="true">' + (on ? lu('check', 12) : '') + '</i><span>' + l + '</span></li>';
-  return hdr({ lead: 'close', title: '' }) + '<div class="body pb sx" style="padding-top:0">' + sxOk + '<h1 class="sx-t">' + (n === 1 ? 'Ticket listed for sale' : n + ' tickets listed for sale') + '</h1><p class="sx-s">We’ll tell you when ' + (n === 1 ? 'it sells' : 'they sell') + '.</p>'
-    + '<ol class="rs-steps" aria-label="Resale progress">' + st('Listed', 1) + st('Sold', 0) + st('Paid out', 0) + '</ol>' + rsCard()
+  return hdr({ lead: 'close', title: '' }) + '<div class="body pb sx" style="padding-top:0">' + sxOk + '<h1 class="sx-t">' + (n === 1 ? 'Ticket listed for resell' : n + ' tickets listed for resell') + '</h1><p class="sx-s">We’ll tell you when ' + (n === 1 ? 'it sells' : 'they sell') + '.</p>'
+    + '<ol class="rs-steps" aria-label="Resell progress">' + st('Listed', 1) + st('Sold', 0) + st('Paid out', 0) + '</ol>' + rsCard()
     + '<p class="sx-n">' + (n === 1 ? 'It stays' : 'They stay') + ' in My Tickets with a Listed tag. You can remove the listing any time before ' + (n === 1 ? 'it sells' : 'they sell') + '.</p></div>'
     + '<div class="dock sx-dock"><button class="btn wh" data-act="u_rshare">' + FI.share + ' Share listing</button><button class="btn tert" data-act="u_rdone">Back to booking</button></div>';
 };
@@ -1795,7 +1795,7 @@ SHEETS.rmanage = function () {
   const l = rsOf(U.rsMng) || { ids: [], p: 'same' }, n = l.ids.length, t = tk(l.ids[0]);
   const body = '<p class="u3-t-body u3-c2">' + tixW(n) + ' listed at ' + money(t ? rsEach(t, l.p) : 0, 14) + ' each. Nobody has bought ' + (n === 1 ? 'it' : 'them') + ' yet.</p><p class="u3-t-body u3-c2" style="margin-top:var(--sp-3)">If you remove the listing, ' + (n === 1 ? 'the ticket comes' : 'the tickets come') + ' off sale and ' + (n === 1 ? 'stays' : 'stay') + ' yours.</p>';
   const foot = '<button class="u3-btn u3-btn--primary u3-btn--l u3-btn--full" data-act="sheetx">Keep listing</button><button class="u3-btn u3-btn--tertiary u3-btn--l u3-btn--full" data-act="u_rremove">Remove listing</button>';
-  return u3Sheet('Listed for sale', '', body, foot);
+  return u3Sheet('Listed for resell', '', body, foot);
 };
 function rsConfirm() {
   clearTimeout(window.__st); nav('rproc');
@@ -2547,7 +2547,7 @@ SHEETS.uqr = function () {
     +   '<div class="pq-two"><div><small>' + (nsOf(t) ? 'Valid on' : 'Entry') + '</small><b>' + (nsOf(t) ? nsOf(t).date + ' ' + new Date().getFullYear() : ui.entry) + '</b></div><div><small>Price paid</small><b>' + money(t.paid, 14) + '</b></div></div>'
     +   (inc.length ? '<div class="pq-perf pq-perf-inc" aria-hidden="true"><i></i><i></i></div><div class="pq-incl">Includes</div><ul class="pq-inc">' + inc.map(k => '<li><span class="pq-ii">' + luP(({ entry: 'ticket', stand: 'users', seat: 'armchair', fan: 'gamepad-2', hall: 'trophy', lounge: 'sofa', fast: 'zap', meal: 'utensils', front: 'eye', gift: 'gift', snack: 'cup-soda', park: 'car', parkv: 'car', jersey: 'shirt', cap: 'shopping-bag' })[k] || 'ticket', 18) + '</span><span class="pq-it">' + pname(k) + (t.extras.includes(k) ? '<em>Added extra</em>' : '') + '</span></li>').join('') + '</ul>' : '')
     + '</div>'
-    + (!t.rep && sndOk(t) && (t.ev !== undefined ? !(OEV[t.ev] && OEV[t.ev].sentBy) : t.kind === 'primary') ? (rsCta => '<div class="mt2-act pq-act' + (rsCta ? '' : ' one') + '">' + (rsCta ? '<button class="btn sec" data-act="u_resell" data-id="' + t.id + '">Resell</button>' : '') + '<button class="btn cta" data-act="u_send" data-id="' + t.id + '">Send</button></div>')(document.body.dataset.flow === 'cashless' || curSub() === 'resell') : '')   // Resell and Send for this ticket, as on the V2 card
+    // no Resell or Send here: the tickets page behind has them (V2 More actions, V1 bottom buttons)
     + (t.rep ? '<div class="pq-note"><span class="pq-ni" aria-hidden="true">' + lu('info', 18) + '</span><div><b>This ticket was replaced</b><p>Replaced by your upgrade to ' + tname(t.to || 'prem') + '. Use your upgraded ticket.</p></div></div>' : '') + (t.upg ? '<div class="pq-note"><span class="pq-ni" aria-hidden="true">' + lu('info', 18) + '</span><div><b>This is your upgraded ticket</b><p>Your QR will be scanned at the ' + tname(t.tier) + ' zone entry gate.</p></div></div>' : '')
     + (t.ev !== undefined && OEV[t.ev] && OEV[t.ev].sentBy ? '<div class="rown uq-by"><img src="assets/avatar.webp" alt=""><div><b>' + OEV[t.ev].sentBy + '</b><small>Ticket owner</small></div></div>' : '<button class="uq-sum uq-sum2" ' + (t.ev !== undefined ? 'data-act="u_origsum" data-ev="' + t.ev + '"' : t.upg && U.orders.length ? 'data-act="u_ordsum" data-id="' + U.orders[U.orders.length - 1].id + '"' : 'data-act="u_origsum"') + '>' + lu('receipt-text', 22) + '<span><b>Order and invoice</b><small>Order <bdi dir="ltr">' + (t.upg && U.orders.length ? U.orders[U.orders.length - 1].id : EV().order) + '</bdi></small></span>' + lu('chevron-right', 18) + '</button>')
     + '</div></div>';
@@ -3222,8 +3222,9 @@ window.venueIntercept = function (a, el) {
 };
 
 // ---------- Resale messages (Resell tickets sub flow): push on the lock screen and email, for buyers and sellers ----------
-// Same chrome as the upgrade messages (lockWrap, lockNt, Mail app). Config > Messages picks one; Notify me sends its confirmation email at once.
-const RSM = [['b_alert', 'Buyer · Alert on (Notify me)'], ['b_open', 'Buyer · Resale is open'], ['b_paid', 'Buyer · Tickets bought'], ['s_alert', 'Seller · Alert on (Notify me)'], ['s_open', 'Seller · Resale is open'], ['s_listed', 'Seller · Tickets listed'], ['s_sold', 'Seller · Tickets sold']];
+// Same chrome as the upgrade messages (lockWrap, lockNt, Mail app). Config > Messages picks one.
+// They go out only once resale is open: turning an alert on or off sends no email, the app's own sheet confirms it.
+const RSM = [['b_open', 'Buyer · Resell is open'], ['b_paid', 'Buyer · Tickets bought'],['s_open', 'Seller · Resell is open'], ['s_listed', 'Seller · Tickets listed'], ['s_sold', 'Seller · Tickets sold']];
 const rsM = () => (RSM.some(m => m[0] === U.rsM) ? U.rsM : 'b_open');
 const RS_EV = { name: 'Chris Brown & Usher Tribute Night', short: 'Tribute Night', when: 'Fri 18 Dec · 9:00 PM', venue: 'The Warehouse, JAX District, Riyadh', img: 'event-2-dec.png' };
 const RS_FROM = [['ga1', 200, 3], ['prem', 500, 2], ['vip', 950, 1]];   // lowest resale price and tickets left per tier (same as the event page)
@@ -3238,12 +3239,10 @@ function rsMsgContent(m) {
   const S0 = rsMsgListing(), sG = rsGroup(S0), sTot = S0.reduce((a, x) => a + x.each, 0);
   const B0 = rsMsgBought(), bG = rsGroup(B0), bTot = B0.reduce((a, x) => a + x.each, 0), mine = bookTickets('same').filter(t => t.kind !== 'resale').length;
   const C = {
-    // one term per thing: "resale" for the feature, "list" to put tickets on sale, "sell" when a fan buys, "resale alert" for Notify me
-    b_alert: { t: 'Your resale alert is on', b: 'We’ll email you if fans start selling tickets for ' + RS_EV.short + '.', cta: ['View event', 'evt'], push: false, why: 'You’re getting this because you asked for a resale alert.' },
-    b_open: { t: 'Resale tickets for ' + RS_EV.short, b: 'Fans are selling tickets from ' + nwp(RP(200, 13)) + ' Each one is verified.', cta: ['See resale tickets', 'evt'], why: 'You’re getting this because you asked for a resale alert.' },
-    b_paid: { t: 'Your resale tickets are ready', b: rsTierTxt(bG) + ' for ' + RS_EV.short + ' ' + (B0.length === 1 ? 'is' : 'are') + ' in Bookings.', cta: ['View tickets', 'tix'], why: 'You’re getting this because you bought tickets on webook.' },
-    s_alert: { t: 'Your resale alert is on', b: 'We’ll email you if resale opens for ' + RS_EV.short + '.', cta: ['View tickets', 'tix'], push: false, why: 'You’re getting this because you asked for a resale alert.' },
-    s_open: { t: 'You can now resell tickets', b: 'Resale is open for ' + RS_EV.short + '. List your ' + (mine === 1 ? 'ticket' : mine + ' tickets') + ' in a few steps.', cta: ['Resell tickets', 'rsel'], why: 'You’re getting this because you asked for a resale alert.' },
+    // one term per thing: "resell" for the feature (the owner's choice, 22 Dec: "resell" in every label, never "resale"), "list" to put tickets on sale, "sell" when a fan buys, "resell alert" for Notify me
+    b_open: { t: 'Resell tickets for ' + RS_EV.short, b: 'Fans are selling tickets from ' + nwp(RP(200, 13)) + ' Each one is verified.', cta: ['See resell tickets', 'evt'], why: 'You’re getting this because you asked for a resell alert.' },
+    b_paid: { t: 'Your resell tickets are ready', b: rsTierTxt(bG) + ' for ' + RS_EV.short + ' ' + (B0.length === 1 ? 'is' : 'are') + ' in Bookings.', cta: ['View tickets', 'tix'], why: 'You’re getting this because you bought tickets on webook.' },
+    s_open: { t: 'You can now resell tickets', b: 'Resell is open for ' + RS_EV.short + '. List your ' + (mine === 1 ? 'ticket' : mine + ' tickets') + ' in a few steps.', cta: ['Resell tickets', 'rsel'], why: 'You’re getting this because you asked for a resell alert.' },
     s_listed: { t: 'Your tickets are on sale', b: rsTierTxt(sG) + ' at ' + sG.map(g => RP(g.each, 13)).join(' and ') + ' each. We’ll tell you when they sell.', cta: ['View listing', 'tix'], why: 'You’re getting this because you listed tickets on webook.' },
     s_sold: { t: 'Your tickets sold', b: rsTierTxt(sG) + ' for ' + RS_EV.short + ' sold for ' + nwp(RP(sTot, 13)), cta: ['View booking', 'tix'], why: 'You’re getting this because you listed tickets on webook.' },
   };
@@ -3252,7 +3251,7 @@ function rsMsgContent(m) {
 SCREENS.rslock = function () {
   const c = rsMsgContent(rsM());
   if (c.none) return lockWrap('<div class="u3-nt u3-nt--note">' + wi('circle-info', 20) + '<span class="u3-t-body-s">' + c.none + '</span></div>');
-  return lockWrap((c.push === false ? '' : lockNt('r_msgopen', c.cta[1], WBK_ICON, 'webook', 'now', c.t, c.b)) + lockNt('r_msgmail', '', MAIL_IC, 'Mail', c.push === false ? 'now' : '1m ago', 'webook', c.t));
+  return lockWrap(lockNt('r_msgopen', c.cta[1], WBK_ICON, 'webook', 'now', c.t, c.b) + lockNt('r_msgmail', '', MAIL_IC, 'Mail', '1m ago', 'webook', c.t));
 };
 SCREENS.rsmail = function () {
   const m = rsM(), c = rsMsgContent(m);
@@ -3266,17 +3265,15 @@ SCREENS.rsmail = function () {
   const note = t => '<p class="u3-t-body-s u3-c2">' + t + '</p>';
   const tierRow = ([k, p, n]) => '<section class="u3-mail__tier"><div class="u3-mail__tiertop">' + u3Badge(k) + '<div class="u3-mail__tiername"><b class="u3-t-body-l-bold u3-c1">' + tname(k) + '</b><span class="u3-t-body-s u3-c2">' + (n === 1 ? '1 ticket left' : n + ' tickets left') + '</span></div><span class="u3-pricecol"><span class="u3-pricecol__now u3-t-body-l-bold u3-c1"><span class="u3-pricecol__from u3-t-body-l">From</span>' + RP(p, 15) + '</span><span class="u3-pricecol__unit">per ticket</span></span></div></section>';
   const H = {
-    b_alert: ['Your resale alert is on', RS_EV.short + ' is sold out. We’ll email you if fans start selling tickets.', '', 'You can stop the alert on the event page.'],
-    b_open: ['Resale tickets are on sale', 'Fans are selling tickets for ' + RS_EV.name + '. Each ticket is verified before it’s yours.', RS_FROM.map(tierRow).join(''), 'Fans set the prices. Tickets sell in the order people pay.'],
-    b_paid: ['Your resale tickets are ready', c.b, lines(c.bG || [], 'Total paid', c.bTot || 0), 'We verified your tickets and added them to your account. Show the QR code at the gate.'],
-    s_alert: ['Your resale alert is on', 'Resale isn’t open for ' + RS_EV.short + ' yet. Your tickets are still valid.', '', 'We’ll email you if resale opens.'],
-    s_open: ['Resale is open', 'Choose your tickets and set your price.', '', 'Your tickets stay valid until someone buys them.'],
+    b_open: ['Resell tickets are on sale', 'Fans are selling tickets for ' + RS_EV.name + '. Each ticket is verified before it’s yours.', RS_FROM.map(tierRow).join(''), 'Fans set the prices. Tickets sell in the order people pay.'],
+    b_paid: ['Your resell tickets are ready', c.b, lines(c.bG || [], 'Total paid', c.bTot || 0), 'We verified your tickets and added them to your account. Show the QR code at the gate.'],
+    s_open: ['Resell is open', 'Choose your tickets and set your price.', '', 'Your tickets stay valid until someone buys them.'],
     s_listed: ['Your tickets are on sale', rsTierTxt(c.sG) + ' for ' + RS_EV.short + (c.sG.reduce((a, g) => a + g.n, 0) === 1 ? ' is listed. You can remove it before it sells.' : ' are listed. You can remove them before they sell.'), lines(c.sG, 'When they sell, you get', c.sTot), 'We’ll tell you when they sell.'],
     s_sold: ['Your tickets sold', 'A fan bought your tickets. They no longer work for entry.', lines(c.sG, 'You get', c.sTot), 'We’ll email you when your payout is sent.'],
   }[m];
   const body = '<h1 class="u3-t-display-xs u3-c1">' + H[0] + '</h1><p class="u3-t-body-l u3-c1">' + H[1] + '</p>' + evLine + H[2] + cta + note(H[3]);
   return chrome(head + '<article class="u3-mail__body"><img class="u3-mail__logo" src="existing/assets/logo-wbk.svg" alt="webook" height="20"><img class="u3-mail__poster" src="assets/' + RS_EV.img + '" alt="">' + body
-    + '<footer class="u3-mail__foot u3-t-caption-1 u3-c2"><p>' + c.why + '</p>' + (/alert|open/.test(m) ? '<p><button class="u3-inlinelink" data-act="r_msgstop">Stop resale alerts</button> · <button class="u3-inlinelink" data-act="u_privacy">Privacy</button></p>' : '') + '<p>webook.com, Riyadh, Saudi Arabia</p></footer></article>');
+    + '<footer class="u3-mail__foot u3-t-caption-1 u3-c2"><p>' + c.why + '</p>' + (/open/.test(m) ? '<p><button class="u3-inlinelink" data-act="r_msgstop">Stop resell alerts</button> · <button class="u3-inlinelink" data-act="u_privacy">Privacy</button></p>' : '') + '<p>webook.com, Riyadh, Saudi Arabia</p></footer></article>');
 };
 USCR.push('rslock', 'rsmail');
 // an email arriving while the app is open: a Mail banner slides down from the top of the phone; tap it to read
@@ -3293,14 +3290,12 @@ window.rsMailBanner = function (m) {
 const _vi4 = window.venueIntercept;
 window.venueIntercept = function (a, el) {
   const d = (el && el.dataset) || {};
-  if (a === 'enotify') { const r = _vi4 ? _vi4(a, el) : false; if (S.e && S.e.notify) setTimeout(() => { if (S.screen === 'eedp' && S.e.notify) rsMailBanner('b_alert'); }, 1800); return r; }
-  if (a === 'u_resellnotify') { const r = _vi4 ? _vi4(a, el) : false; if (U.resellAlert) setTimeout(() => { if (U.resellAlert) rsMailBanner('s_alert'); }, 900); return r; }
   switch (a) {
     case 'u_mt2go': { const car = document.querySelector('#screen .mt2-car'); if (car && car._go) car._go(+d.i); return true; }   // My tickets V2 dots
     case 'r_msgmail': RS_BACK = null; nav('rsmail'); return true;
     case 'r_msgban': document.querySelectorAll('.rs-ban').forEach(n => n.remove()); U.rsM = d.k; save(); RS_BACK = { screen: S.screen }; S.sheet = null; if (USCR.includes(S.screen)) nav('rsmail'); else { S.screen = 'rsmail'; draw(); } return true;
     case 'r_msgback': if (RS_BACK) { const b = RS_BACK; RS_BACK = null; if (USCR.includes(b.screen)) nav(b.screen); else { S.screen = b.screen; draw(); } return true; } nav('rslock'); return true;
-    case 'r_msgstop': U.resellAlert = false; if (S.e) S.e.notify = false; save(); draw(); toast('Resale alerts stopped', ''); return true;
+    case 'r_msgstop': U.resellAlert = false; if (S.e) S.e.notify = false; save(); draw(); toast('Resell alerts stopped', ''); return true;
     case 'r_msgopen':   // a message opens the exact place in the app
       RS_BACK = null; S.sheet = null;
       if (d.k === 'evt') { S.e = eNew(); S.e.zone = 'tn'; S.efrom = 'uhome'; S.screen = 'eedp'; draw(); return true; }
@@ -3589,10 +3584,10 @@ function buildPanel() {
   // grouped by what you are testing: the event moment, the tickets, the payment, then tools
   // same two groups as the Cashless sidebar: Event setup (the scenario) and Settings (design and tools, closed by default)
   el.innerHTML = acc('ustate', seg('cfgv', 'Upgrade page layout', [['v2', 'Horizontal'], ['v1', 'Vertical']]) + seg('tdet', 'Tier details', [['list', 'List'], ['para', 'Paragraph']]) + phase + stock + pay + msgSel)
-    + acc('uresale', seg('resale', 'Resale', [['off', 'Disabled'], ['on', 'Enabled']])
+    + acc('uresale', seg('resale', 'Resell',[['off', 'Disabled'], ['on', 'Enabled']])
       + seg('rsBlock', 'This ticket', [['no', 'Can be resold'], ['yes', 'Can’t be resold']])   // Enabled only
       + seg('mtv', 'Tickets page', [['v1', 'V1'], ['v2', 'V2 · QR first']])   // also in the Design card; the Resell sub flow has none
-      + '<div class="in-sw"><span class="in-k">Messages</span><select id="rsMsg" aria-label="Resale messages"><option value="">Pick a message</option>' + RSM.map(o => '<option value="' + o[0] + '">' + o[1] + '</option>').join('') + '</select></div>')   // Resell tickets sub flow only: has the organiser opened resale?
+      + '<div class="in-sw"><span class="in-k">Messages</span><select id="rsMsg" aria-label="Resell messages"><option value="">Pick a message</option>' + RSM.map(o => '<option value="' + o[0] + '">' + o[1] + '</option>').join('') + '</select></div>')   // Resell tickets sub flow only: has the organiser opened resale?
     + acc('utools', seg('cardSend', 'Send Tap & Play card', [['optional', 'Optional'], ['included', 'Included']]) + seg('sendIntro', 'Send intro sheet', [['once', 'Once'], ['show', 'Always'], ['hide', 'Hide']]) + seg('upIntro', 'Upgrade intro sheet', [['once', 'Once'], ['show', 'Always'], ['hide', 'Hide']]));
   // how the tickets look: design-switch.js moves this block into the Design card
   const look = document.createElement('div'); look.id = 'uLook';

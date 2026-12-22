@@ -7,8 +7,8 @@
 window.BELL_OFF = '<svg class="al-bell-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.27 21a2 2 0 0 0 3.46 0"/><path d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"/></svg>';
 window.BELL_ON = '<svg class="al-bell" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2a6 6 0 0 0-6 6c0 4.5-1.41 5.96-2.74 7.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8a6 6 0 0 0-6-6z"/><path d="M10.27 21a2 2 0 0 0 3.46 0" fill="none" stroke-width="2" stroke-linecap="round"/></svg>';
 // Notify me / Alert on taps (eb_alert, rl_alert): the page redraws the button, so mark the new one to play the tap animation (.al-tap, css/event-buy.css)
-document.addEventListener('click', e => { const b = e.target.closest('[data-act="eb_alert"],[data-a="eb_alert"],[data-act="rl_alert"],[data-a="rl_alert"],[data-act="enotify"],[data-act="u_resellnotify"],[data-a="rs-notify"]'); if (!b) return;
-  const k = b.dataset.a === 'rs-notify' ? '.bs [data-a="rs-notify"]' : b.dataset.act === 'u_resellnotify' ? '.drawer [data-act="u_resellnotify"]' : b.closest('.eb-cant') ? '.eb-cant button' : b.dataset.act === 'enotify' ? '.dock [data-act="enotify"]' : '.rll-notify';
+document.addEventListener('click', e => { const b = e.target.closest('[data-act="eb_alert"],[data-a="eb_alert"],[data-act="rl_alert"],[data-a="rl_alert"],[data-act="enotify"],[data-act="u_resellnotify"],[data-a="rs-notify"],[data-a="rs-tknotify"]'); if (!b) return;
+  const k = b.dataset.a === 'rs-tknotify' ? `.etk[data-seat="${b.closest('.etk').dataset.seat}"] .rs-ntf button` : b.dataset.a === 'rs-notify' ? '.bs [data-a="rs-notify"]' : b.dataset.act === 'u_resellnotify' ? '.drawer [data-act="u_resellnotify"]' : b.closest('.eb-cant') ? '.eb-cant button' : b.dataset.act === 'enotify' ? '.dock [data-act="enotify"]' : '.rll-notify';
   setTimeout(() => { const n = document.querySelector(k); if (!n) return; n.classList.remove('al-tap'); void n.offsetWidth; n.classList.add('al-tap'); setTimeout(() => n.classList.remove('al-tap'), 900); }, 0); }, true);   // after the page's own click handler has redrawn
 (function () {
   const ZONE = { a: 'zA', b: 'zB', c: 'zC' };
@@ -162,8 +162,8 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-act=
     const tab = (k, l) => `<button role="tab" aria-selected="${st.tab === k}" class="${st.tab === k ? 'on' : ''}" ${a}="rl_tab" data-t="${k}">${l}</button>`;
     // resale not open for this event (the organiser's setup): def opens by itself when more tickets sell, org is the organiser's call
     // (Notify me), off never opens
-    const closed = () => { const c = st.closed, t = c === 'off' ? 'Resale isn’t available' : 'Resale isn’t open yet';
-      const p = c === 'off' ? 'The organiser doesn’t allow resale for this event.' : c === 'def' ? 'Resale opens when more tickets for this event sell. Check again later.' : 'The organiser hasn’t opened resale for this event. Get notified if they do.';
+    const closed = () => { const c = st.closed, t = c === 'off' ? 'Resell isn’t available' : 'Resell isn’t open yet';
+      const p = c === 'off' ? 'The organiser doesn’t allow resell for this event.' : c === 'def' ? 'Resell opens when more tickets for this event sell. Check again later.' : 'The organiser hasn’t opened resell for this event. Get notified if they do.';
       return `<section class="rll-sec rll-closed"><h1>Resell lists</h1><div class="rll-shut"><b>${t}</b><p>${p}</p>${c === 'org' ? `<button class="rll-notify${st.alert ? ' on' : ''}" ${a}="rl_alert" aria-pressed="${!!st.alert}">${st.alert ? BELL_ON + 'Alert on' : BELL_OFF + 'Notify me'}</button>` : ''}</div></section>`; };
     // general sale is open too: point to the organiser's tickets (EDP Book)
     const gen = ev.sale ? `<div class="rll-gen"><span><b>General sale is open</b><small>Organiser tickets from ${o.sar(num(saleFrom(ev)))}</small></span><button ${a}="rl_edpopen">Book tickets</button></div>` : '';

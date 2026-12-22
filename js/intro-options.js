@@ -26,8 +26,8 @@
       title: 'Upgrade your tickets', sub: 'Pay only the price difference', go: 'u_intro_go', cta: d.cta, compare: true, art: 'assets/upgrade-step-up.webp', artCls: ' up',
       steps: [['up', 'Pick a higher tier', 'Better seats, fast-track entry and lounge access.'], ['pay', 'Pay the difference', 'Never the full price. Fee: ' + d.fee + ' per ticket.'], ['qr', 'Get your new ticket', 'New seat and QR. Your old QR stops working.']],
       points: ['Better seats, up to the front row', 'Fast-track entry and lounge access', 'Add parking, food or merch too'],
-      note: 'Resale and transferred tickets can’t be upgraded. Seats are limited in each tier.',
-      foot: 'Fee: ' + d.fee + ' per ticket. Resale and transferred tickets can’t be upgraded.',
+      note: 'Resell and transferred tickets can’t be upgraded. Seats are limited in each tier.',
+      foot: 'Fee: ' + d.fee + ' per ticket. Resell and transferred tickets can’t be upgraded.',
     };
   }
 

@@ -151,7 +151,7 @@ svg{display:block;flex:none}
 
 /* success */
 .ok{width:48px;height:48px;border-radius:50%;border:3px solid var(--x-green);color:var(--x-green);display:grid;place-items:center;margin:20px auto 0}
-.title{margin-top:18px;text-align:center;font-size:32px;font-weight:800;text-transform:uppercase;line-height:38px}
+.title{margin-top:18px;padding-inline:24px;text-wrap:balance;text-align:center;font-size:32px;font-weight:800;text-transform:uppercase;line-height:38px}
 .subt{margin:8px 24px 0;text-align:center;font-size:18px;font-weight:500;line-height:24px}
 .card{margin:16px 24px 0;border-radius:12px;background:var(--x-surface);padding:16px}
 .card+.card{margin-top:1px}
@@ -332,7 +332,13 @@ svg{display:block;flex:none}
 .car{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 24px;padding:0 24px 24px;scrollbar-width:none;overscroll-behavior-x:contain;cursor:grab;align-items:flex-start}
 .car::-webkit-scrollbar{display:none}
 .car.dragging{scroll-snap-type:none;cursor:grabbing;user-select:none}
-.car>.etk{flex:0 0 342px;margin:0;scroll-snap-align:start;scroll-snap-stop:always}
+.car>.etkw{flex:0 0 342px;scroll-snap-align:start;scroll-snap-stop:always}
+.etkw>.etk{margin:0}
+/* ticket information under the card (existing.js tkInfo): label left, value right, 20px between rows */
+.tkinfo{display:flex;flex-direction:column;gap:20px;margin:0;padding:24px 16px 0;font-size:16px;line-height:20px;color:var(--x-white)}   /* 16px in: in line with the card's text, and the next ticket's text stays out of sight */
+.tkinfo>div{display:flex;justify-content:space-between;gap:16px}
+.tkinfo dt{flex:none}.tkinfo dd{margin:0;text-align:end;text-wrap:pretty}
+.tkinfo .pr{display:inline-flex;align-items:center;gap:4px}.tkinfo .pr svg{width:13px;height:14px}
 .car.one{cursor:default}
 .car:focus-visible{outline:2px solid var(--x-white);outline-offset:-2px}
 .etk img{-webkit-user-drag:none}
@@ -370,9 +376,14 @@ svg{display:block;flex:none}
 .u-ub-tx em{font-style:normal;font-size:14px;line-height:20px}
 @keyframes ubShimmer{0%{background-position:100% 0}65%,100%{background-position:0 0}}
 @media (prefers-reduced-motion:reduce){.u-ub-tx b{animation:none}}
-.qrwrap{width:178px;height:178px;margin:19px auto 0;padding:8px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='178' height='178' fill='none' stroke='%23ff2c79' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M91 2h85M2 2v85M176 91v85M2 176h85'/%3E%3C/svg%3E") no-repeat}
+/* pink frame around the QR: four lines, each half a side, that run clockwise around it (one loop moves them one side, 174px, so the start and end look the same) */
+.qrwrap{position:relative;width:178px;height:178px;margin:0 auto;padding:8px}
+.qr-run{position:absolute;inset:0;width:178px;height:178px;overflow:visible;fill:none;stroke:var(--x-pink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.qr-run rect{stroke-dasharray:85 89;stroke-dashoffset:-89;animation:qrRun 1s linear infinite}
+@keyframes qrRun{to{stroke-dashoffset:-263}}
+@media (prefers-reduced-motion:reduce){.qr-run rect{animation:none}}
 .etk .qr{display:block;width:162px;height:162px}
-.etk .num{text-align:center;font-size:14px;line-height:20px;padding:8px 0 19px}
+.etk .num{text-align:center;font-size:14px;line-height:20px;padding:8px 0}
 .etk .seats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:8px 16px}
 .etk .seats.two{grid-template-columns:1fr 1fr}
 .etk .seats small{display:block;font-size:14px;line-height:20px;font-weight:700}
@@ -381,11 +392,19 @@ svg{display:block;flex:none}
 .etk .meta small{display:block;font-size:12px;line-height:16px;font-weight:700}
 .etk .meta b{display:block;font-size:14px;line-height:20px;font-weight:700}
 .etk .meta b.pk{color:#ff2c79;font-weight:600;text-decoration:underline}
-.etk .acts{display:flex;flex-direction:row;gap:8px;border-top:1px solid #dcdce0;padding:12px}
-.etk .acts .btn{flex:1 1 0;min-width:0;width:auto;height:52px;margin:0;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:18px;font-weight:700}
+/* two pill buttons, one above the other: Send tickets (main), then Submit for resell */
+.etk .acts{display:flex;flex-direction:column;gap:8px;border-top:1px solid #dcdce0;padding:12px}
+.etk .acts .btn{flex:none;width:100%;height:52px;margin:0;border-radius:100px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:18px;font-weight:700}
 .etk .acts .btn svg{width:24px;height:24px}
-.etk .acts .resell{order:-1;   /* side by side: Resell left, Send (main action) right, as in V2 */
-background:transparent;color:#18181b;border:1px solid #d4d4d8}
+.etk .acts .resell{background:transparent;color:#18181b;border:1px solid #d4d4d8}
+/* one row, text left and a small button right, same 52px as the button it replaces: resale not open yet with Notify me (resell.js resaleRow), and a listed ticket with Remove listing */
+.etk .rs-ntf{display:flex;align-items:center;gap:12px;min-height:52px;padding-left:4px}
+.etk .rs-ntf>span{flex:1;min-width:0}
+.etk .rs-ntf b{display:block;font-size:14px;line-height:20px;font-weight:700;color:var(--x-ink)}
+.etk .rs-ntf small{display:block;font-size:12px;line-height:16px;color:color-mix(in srgb,var(--x-ink) 72%,var(--x-light))}
+.etk .rs-ntf small svg{display:inline-block;vertical-align:-1px;margin-right:3px}
+.etk .rs-ntf button{flex:none;width:132px;height:44px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:100px;font-size:16px;font-weight:700;color:var(--x-ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--x-ink) 20%,var(--x-light))}
+.etk .rs-ntf button.on{background:color-mix(in srgb,var(--x-pink) 12%,transparent);box-shadow:inset 0 0 0 1.5px var(--x-pink)}
 
 /* "Upgrade your tickets" sheet (V.upintro in upgrade.js): the existing confirm sheet (.bs) with a short note */
 .bs.xi h3{margin-top:28px}
@@ -506,11 +525,7 @@ html.sheetonly .sb{visibility:hidden}   /* the home indicator stays: the sheet c
 
 /* Resell (js/resell.js) */
 .lst{display:inline-block;font-size:12px;font-weight:700;line-height:20px;padding:0 8px;border-radius:100px;background:var(--x-ink);color:var(--x-white);white-space:nowrap}
-.tk .lst{position:absolute;top:8px;right:8px;z-index:1}
-.etk .acts.listed{flex-direction:column;align-items:stretch}
-.etk .acts.listed .btn{flex:none;width:100%}
-.etk .lst-l{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:16px;color:var(--x-ink);padding:0 4px 4px}
-.etk .lst-l b{display:inline-flex;align-items:center;gap:3px}
+.tk .lst{position:absolute;top:8px;right:6px;padding:0 6px;z-index:1}   /* centred in the ticket's right part, clear of the dashed line */
 .rs-intro{margin:12px 24px 0;font-size:14px;line-height:20px;color:var(--x-sub)}
 .rs-sub{margin:-8px 0 20px;font-size:16px;line-height:24px;color:var(--x-sub)}
 .rs-opts{display:flex;flex-direction:column;gap:12px}
@@ -529,15 +544,8 @@ html.sheetonly .sb{visibility:hidden}   /* the home indicator stays: the sheet c
 .rs-rows b{display:inline-flex;align-items:center;gap:3px;color:var(--x-text);font-weight:600}
 .rs-rows .rs-get b{font-size:18px}
 .rs-m{display:inline-flex;align-items:center;gap:2px;white-space:nowrap;vertical-align:baseline}
-.etk .acts.listed .resell{order:0}
-/* Ticket screen fills the space under the header, no page scroll: the banner gives way on short screens, spare space sits above the buttons */
-.scroll.fit{display:flex;flex-direction:column;overflow:hidden}
-.scroll.fit>.car{flex:1;min-height:0;align-items:stretch;padding-bottom:16px}
-.scroll.fit .etk{display:flex;flex-direction:column;min-height:0;overflow-y:auto;scrollbar-width:none}
-.scroll.fit .etk::-webkit-scrollbar{display:none}
-.scroll.fit .etk>*{flex:none}
-.scroll.fit .etk>.ban{flex:0 1 114px;min-height:56px;height:auto}
-.scroll.fit .etk>.acts{margin-top:auto;position:sticky;bottom:0;background:inherit}
+/* Ticket screen: each ticket is as tall as its content, with the full banner; when it is taller than the phone the page scrolls under the header */
+.scroll.fit>.car{padding-bottom:40px}
 /* Resell, bought on resale "This ticket can't be resold" (V.rclosed in js/resell.js): the reasons as a list (.rs-bought below) */
 .bs ul.rs-why{margin:4px 24px 18px;padding-inline-start:20px;text-align:start;font-size:15px;line-height:22px;color:var(--x-sub)}
 .bs ul.rs-why li+li{margin-top:6px}
@@ -860,9 +868,10 @@ html.sheetonly .sb{visibility:hidden}   /* the home indicator stays: the sheet c
 /* Event page: the blurred poster runs up under the status bar (no dark strip at the top), the bar sits on it.
    Pulling down at the top keeps the blur pinned to the top edge and grows it (existing/js/resell.js, --pull) */
 #app:has(> .rll.edp)>.sb{position:absolute;inset:0 0 auto;z-index:7}
-.rll.edp{overscroll-behavior-y:none}
+/* the blurred poster is scaled up past both sides: clip it there (up and down stay open for the pull), or the whole page scrolls sideways */
+.rll.edp{overscroll-behavior-y:none;overflow-x:hidden}
 .edp .edp-bar{height:calc(var(--sb-h,45px) + 76px);margin-bottom:calc(-76px - var(--sb-h,45px));padding-top:var(--sb-h,45px)}
-.edp .edp-top{--pull:0px;padding-top:137px;margin-top:var(--pull);overflow:visible;clip-path:inset(calc(-1 * var(--pull)) 0 0 0)}
+.edp .edp-top{--pull:0px;padding-top:137px;margin-top:var(--pull);overflow-x:clip;overflow-y:visible;clip-path:inset(calc(-1 * var(--pull)) 0 0 0)}
 .edp .edp-amb{top:calc(-1 * var(--pull));height:calc(100% + var(--pull))}
 .edp .edp-top.back,.edp .edp-top.back .edp-amb{transition:margin-top .3s ease,top .3s ease,height .3s ease,clip-path .3s ease}
 /* the bar now covers the status bar too, so it blurs as soon as the poster slides under it */
@@ -896,8 +905,15 @@ body:has(.revcard.on) #app>.sb{background:var(--x-bg)}
 .bs .btn.al-btn{display:flex;align-items:center;justify-content:center;gap:8px}
 .bs .btn.al-on{background:color-mix(in srgb,var(--x-pink) 22%,transparent);color:var(--x-text);border-color:var(--x-pink);box-shadow:inset 0 0 0 .5px var(--x-pink)}
 .bs p.al-line{margin-top:-8px}
+/* "Your alert is on" (V.ralert in js/resell.js): the pink bell in a circle, it rings once as the sheet opens */
+.rs-bell{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:color-mix(in srgb,var(--x-pink) 18%,transparent)}
+.rs-bell svg{width:36px;height:36px;transform-origin:50% 10%;animation:alRing .7s ease-in-out .3s}
+.bs.rs-alert{position:relative}.rs-x{position:absolute;top:12px;right:12px}
+.bs.rs-alert p{margin:10px 24px 0}.bs.rs-alert p+p{margin:4px 24px 20px}
+@media (prefers-reduced-motion:reduce){.rs-bell svg{animation:none}}
 /* Elissa ticket banner: the poster is square, so crop to the faces (about a quarter down), not the middle */
 .etk .ban[src*="elissa"]{object-position:50% 27%}
+.etk .ban[src*="event-2-dec"]{object-position:50% -138px}   /* Tribute Night: starts just below the poster's title, so both artists show whatever the banner's height */
 /* Bought on resale: "This ticket can't be resold" (resell.js V.rclosed). Centred like the other sheets: the list sits as one
    centred block (bullets lined up inside it), same size and colour as the lines around it, even 12px steps between them */
 .bs.rs-bought p{margin:8px 24px 0}

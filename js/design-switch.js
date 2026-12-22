@@ -151,16 +151,16 @@
     const tab = b.dataset.m === 'Resell' ? 'Resell' : b.dataset.m === 'Bookings' || b.dataset.act === 'u_bookings' ? 'Bookings' : null; if (!tab) return;
     e.preventDefault(); e.stopPropagation(); openTab(tab);
   }, true);
-  // Resell demo: the home page's Elissa card opens the event page in the Existing design, so the buy journey ends in
-  // the existing confirmation and Bookings; Back on that event page comes home again (existing/js/resell.js, edp=)
+  // Resell, Existing design: the home page's Elissa card opens the event page in the Existing design (not the DS3 one), so the buy
+  // journey stays there; Back on that event page comes home again (existing/js/resell.js, edp=)
+  phone.addEventListener('click', e => {
+    if (design !== 'existing' || !(DEMO || (isBk() && sub === 'resell')) || typeof S === 'undefined' || S.screen !== 'discover') return;
+    const b = e.target.closest('[data-act="rl_edphome"]'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    bkHome = false; exScreen = 'resales&edp=' + (b.dataset.id || 'elissa'); apply(wanted); if (frame) frame.src = exSrc(); exScreen = 'details';
+  }, true);
+  window.WBK_HOME = () => { bkHome = true; apply(wanted); goHome(); };
   if (DEMO) {
-    phone.addEventListener('click', e => {
-      if (design !== 'existing' || typeof S === 'undefined' || S.screen !== 'discover') return;
-      const b = e.target.closest('[data-act="rl_edphome"]'); if (!b) return;
-      e.preventDefault(); e.stopPropagation();
-      bkHome = false; exScreen = 'resales&edp=' + (b.dataset.id || 'elissa'); apply(wanted); if (frame) frame.src = exSrc(); exScreen = 'details';
-    }, true);
-    window.WBK_HOME = () => { bkHome = true; apply(wanted); goHome(); };
     // the lock screen's notifications (js/resale-setup.js rsopen): the event page, or the Resell tab
     // DS3 phones (resell demo ?design=ds3): the same places in the DS3 screens (js/resale-setup.js rsl, rll; upgrades.js ubook)
     const dsOpen = to => { S.stack = []; S.sheet = null; S.e = null; S.eb = null;
