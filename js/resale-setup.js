@@ -168,6 +168,7 @@ function mt2More() {
         m.querySelectorAll('.mt2-slide').forEach(sl => { const c = sl.querySelector('.mt2-card'); if (!c || c.closest('.tp-rep')) return;
           c.setAttribute('role', 'button'); c.tabIndex = 0; c.dataset.act = 'u_qr'; c.dataset.id = sl.dataset.id;
           c.setAttribute('aria-label', (c.getAttribute('aria-label') || 'Ticket') + '. View ticket details'); });
+        const car = m.querySelector('.mt2-car'); if (n > 1 && car && window.TicketDeck) TicketDeck.setup(car);   // 2 or more: a deck of playing cards (js/ticket-deck.js)
         const first = m.querySelector('.mt2-slide'), sent = window.__uCtx && window.__uCtx().evFrom;
         const rows = [acts.has('u_send') && row('u_send', SEND_IC, 'Send tickets', 'Give tickets to friends or family'),
           acts.has('u_resell') && (notYet(slides.map(sl => sl.dataset.id)) ? waitRow() : never() ? neverRow() : row('u_resell', ic('tresale', 24), 'Resell tickets', 'List tickets you can’t use')),
