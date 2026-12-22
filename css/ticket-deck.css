@@ -1,0 +1,13 @@
+/* Ticket deck (js/ticket-deck.js): several tickets as a deck of playing cards on the DS3 tickets page V2. The front ticket is flat, the ones behind tilt out */
+.mt2:has(>.tk-deck){overflow-x:clip;padding:14px 0 6px;margin-top:0}   /* room for the tilted corners; a card swiped away is cut at the phone's edge */
+.tk-deck.v2-car{display:grid;overflow:visible;padding:0 36px;isolation:isolate;touch-action:pan-y;user-select:none;-webkit-user-select:none;scroll-snap-type:none}
+.tk-deck.mt2-car>.mt2-slide{grid-area:1/1;min-width:0;transform-origin:50% 100%;will-change:transform;border-radius:var(--r-l);cursor:grab}
+.tk-deck.is-dragging,.tk-deck.is-dragging .mt2-slide{cursor:grabbing}
+/* behind: 4 degrees, a little smaller and darker. The same numbers as TILT, SMALL and DIM in js/ticket-deck.js */
+.tk-deck>[data-pos="front"]{z-index:3}
+.tk-deck>[data-pos="next"]{z-index:2;transform:rotate(4deg) scale(.96);filter:brightness(.72);cursor:pointer}
+.tk-deck>[data-pos="prev"]{z-index:1;transform:rotate(-4deg) scale(.96);filter:brightness(.72);cursor:pointer}
+.tk-deck>[data-pos="back"]{z-index:0;transform:scale(.92);visibility:hidden}
+.tk-deck.is-moving>.mt2-slide{transition:transform .21s cubic-bezier(.3,.1,.5,1),filter .21s ease-out}
+.tk-deck.is-moving.is-tucking>.mt2-slide,.tk-deck.is-moving>[data-pos="next"],.tk-deck.is-moving>[data-pos="prev"]{transition-duration:.3s;transition-timing-function:cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion:reduce){.tk-deck.is-moving>.mt2-slide{transition:none}}
