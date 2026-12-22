@@ -66,13 +66,23 @@ document.addEventListener('click', e => {
   const hit = b.classList.contains('rso-sw') ? '.seg[data-k="resale"] button[data-v="' + (RX().on ? 'off' : 'on') + '"]' : '.rsx-row .seg[data-k="' + b.dataset.k + '"] button[data-v="' + b.dataset.v + '"]';
   const t = document.querySelector('#uPanel ' + hit); if (t) t.click();
 });
+// Resell status: Not listed / Listed / Resold (upgrades.js RS_SET does it). DS3 only. Listed and Resold need resell to be open and a ticket that can be resold
+const ST_OPT = [['none', 'Not listed'], ['on', 'Listed'], ['sold', 'Resold']];
+const SOLD_HTML = '<div class="in-sw rsx-row rsx-sold" data-rsx="rsold"><span class="in-k">Resell status</span><div class="seg" role="group" aria-label="Resell status">' + ST_OPT.map(([v, l]) => '<button type="button" data-rsold="' + v + '">' + l + '</button>').join('') + '</div><small class="rsx-note"></small></div>';
+function syncSold() {
+  const el = document.querySelector('#uPanel .rsx-sold'); if (!el) return;
+  const ls = U().rlist || [], v = !ls.length ? 'none' : ls.every(l => l.sold) ? 'sold' : 'on', off = !ls.length && !canSell();
+  el.querySelectorAll('button').forEach(b => { const on = b.dataset.rsold === v, no = off && b.dataset.rsold !== 'none'; if (b.classList.contains('on') !== on) b.classList.toggle('on', on); setAttr(b, 'aria-pressed', on); if (b.disabled !== no) b.disabled = no; });
+  setAttr(el, 'data-none', off ? 1 : 0); setTxt(el.querySelector('.rsx-note'), !off ? '' : RX().on && RX().t !== 'off' ? 'Set This ticket to Fine to use Listed and Resold.' : 'Open resell to use Listed and Resold.');
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#uPanel [data-rsold]'); if (!b || !window.RS_SET) return; e.stopPropagation(); RS_SET(b.dataset.rsold); }, true);
 let rbReset = false;
 function syncPanel() {
   const rs = document.querySelector('#uPanel .seg[data-k="resale"]'); if (!rs) return;
   const row = rs.closest('.in-sw'); if (!row) return;
   if (!document.querySelector('#uPanel .rsx-row')) {
     row.insertAdjacentHTML('beforebegin', segHtml('rsol') + ORG_HTML + segHtml('rtype') + segHtml('rstage'));
-    row.insertAdjacentHTML('afterend', segHtml('rwhy'));
+    row.insertAdjacentHTML('afterend', segHtml('rwhy') + SOLD_HTML);
     row.classList.add('rsx-res');
   }
   const u = U(), r = RX(), shown = row.style.display !== 'none' && !row.hidden;
@@ -95,11 +105,13 @@ function syncPanel() {
   // only Solution and This ticket show (This ticket: not for Never, where it changes nothing); Event type and Primary sale stay hidden (the card clicks them)
   document.querySelectorAll('#uPanel .rsx-row').forEach(el => {
     const k = el.dataset.rsx, v = u[k] || DEF[k];
+    if (k === 'rsold') { el.classList.toggle('rsx-hide', !shown || DEMO || document.body.dataset.design === 'existing'); return; }   // the demo has a real buyer
     el.classList.toggle('rsx-hide', !shown || !(k === 'rsol' || (k === 'rwhy' && r.t !== 'off')));
     el.querySelectorAll('button').forEach(b => { const on = b.dataset.v === v; if (b.classList.contains('on') !== on) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } });
   });
   // the prototype's own Can be resold row: replaced by This ticket above
   document.querySelectorAll('#uPanel .seg[data-k="rsBlock"]').forEach(sg => { const r0 = sg.closest('.in-sw'); if (r0 && !r0.classList.contains('rsx-row')) r0.classList.add('rsx-hide'); });
+  syncSold();
   // the prototype's Resale switch stays hidden: the card's Resale open switch clicks it
   row.classList.add('rsx-hide');
 }
@@ -164,6 +176,8 @@ function mt2More() {
         // ticket count: no dots under the cards; each card says which ticket it is (1/2, 2/2) in a pill at the band's end
         m.querySelectorAll('.mt2-pg').forEach(a => a.remove());
         const slides = [...m.querySelectorAll('.mt2-slide')], n = slides.length;
+        // a listed ticket has its Listed tag, and Resell tickets below says how many are listed and opens the listing: no row under the ticket. The same once it is sold (the ticket says what you earned), so every card in the deck is the same height
+        slides.forEach(sl => { const lc = sl.querySelector('.rs-lc'); if (!lc) return; const g = lc.closest('.tp-grp'); lc.remove(); if (g && g.children.length === 1) g.replaceWith(g.firstElementChild); });
         if (n > 1) slides.forEach((sl, i) => { const b = sl.querySelector('.tp-band'); if (b) b.insertAdjacentHTML('beforeend', '<span class="tag l u-pill mute mt2-n" aria-label="Ticket ' + (i + 1) + ' of ' + n + '">' + (i + 1) + '/' + n + '</span>'); });
         m.querySelectorAll('.mt2-slide').forEach(sl => { const c = sl.querySelector('.mt2-card'); if (!c || c.closest('.tp-rep')) return;
           c.setAttribute('role', 'button'); c.tabIndex = 0; c.dataset.act = 'u_qr'; c.dataset.id = sl.dataset.id;
@@ -171,7 +185,7 @@ function mt2More() {
         const car = m.querySelector('.mt2-car'); if (n > 1 && car && window.TicketDeck) TicketDeck.setup(car);   // 2 or more: a deck of playing cards (js/ticket-deck.js)
         const first = m.querySelector('.mt2-slide'), sent = window.__uCtx && window.__uCtx().evFrom;
         const rows = [acts.has('u_send') && row('u_send', SEND_IC, 'Send tickets', 'Give tickets to friends or family'),
-          acts.has('u_resell') && (notYet(slides.map(sl => sl.dataset.id)) ? waitRow() : never() ? neverRow() : row('u_resell', ic('tresale', 24), 'Resell tickets', 'List tickets you can’t use')),
+          acts.has('u_resell') && (notYet(slides.map(sl => sl.dataset.id)) ? waitRow() : never() ? neverRow() : row('u_resell', ic('tresale', 24), 'Resell tickets', (window.RS_LINE && RS_LINE(slides.map(sl => sl.dataset.id))) || 'List tickets you can’t use')),
           first && !sent && row('rs_ordinv" data-id="' + first.dataset.id, ic('doc', 24), 'Order and invoice', 'See your order and download the invoice')].filter(Boolean);
         if (rows.length) m.insertAdjacentHTML('afterend', '<div class="sec-blk mt2-more"><div class="h18" style="margin-bottom:16px">More actions</div><div class="moreacts">' + rows.join('<div class="divider"></div>') + '</div></div>');
       });
@@ -184,6 +198,33 @@ function mt2More() {
     window.__uCtx().U.qrSel = b.dataset.id; S.sheet = 'uqr'; draw();
     const o = document.querySelector('.uq-sum[data-act]'); if (o) o.dispatchEvent(new MouseEvent('click', { bubbles: true })); }, true);
 }
+let demoSold = () => ({});   // the demo's own sales, by ticket id (demoDs3)
+// The seller never sees who bought a ticket, only what they earned.
+// Sold tickets, after each draw (the two-phone demo's buyer, or the sidebar's Resell status switch): the "Listed for resale" row under the ticket becomes "Sold on resale" (added there when the row is gone after a
+// reload), the Listed tag reads Sold, and Send tickets goes once every ticket in the booking is sold
+const soldView = () => { const cards = [...document.querySelectorAll('#screen .tp-card[data-id]')]; if (!cards.length) { document.body.classList.remove('rs-allsold'); return; }
+  const s = Object.assign(window.RS_SOLDMAP ? RS_SOLDMAP() : {}, demoSold()), fmt = v => sar(v.toLocaleString('en', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }));
+  // a listing's tickets sit in one .tp-grp with their row; an unlisted ticket (after a reload) is a card on its own
+  const groups = new Map(); cards.filter(c => s[c.dataset.id]).forEach(c => { const k = c.closest('.tp-grp') || 'loose'; groups.set(k, (groups.get(k) || []).concat(c)); });
+  groups.forEach((sold, g) => {
+    if (g !== 'loose' && g.querySelector('.rs-lc-sold')) return;
+    // a sold ticket is no longer the reseller's: no QR (the button goes, and the card no longer opens it)
+    sold.forEach(c => { c.classList.add('rs-sold'); c.querySelectorAll('.tp-qr').forEach(q => q.remove()); ['data-act', 'role', 'tabindex'].forEach(k => c.removeAttribute(k)); c.setAttribute('aria-label', c.getAttribute('aria-label').replace(/\. Show QR$/, '. Sold on resell')); const tag = '<span class="tag l u-pill rs-soldtag">Sold</span>', tg = c.querySelector('.tp-tags');
+      if (!tg) c.querySelector('.tp-no, .mt2-n, .mt2-pr').insertAdjacentHTML('beforebegin', '<span class="tp-tags">' + tag + '</span>'); else tg.innerHTML = tag; });
+    // tickets page V2: no row under the ticket (mt2More); the ticket itself says it, in the QR's place and at its size, so the deck keeps one height
+    if (sold[0].closest('.mt2')) { sold.forEach(c => { const q = c.querySelector('.mt2-qrbox'), x = s[c.dataset.id]; if (!q || q.classList.contains('rs-soldbox')) return;
+      q.classList.add('rs-soldbox'); q.removeAttribute('role'); q.removeAttribute('aria-label');
+      q.innerHTML = '<span class="rs-soldbox-ic" aria-hidden="true">' + ic('check', 32) + '</span><small>Sold on resell</small><b>You earned ' + fmt(x.each) + '</b><p>Will be added to your SAR&nbsp;wallet 3 days after the event</p>'; }); return; }
+    const x = s[sold[0].dataset.id], row = '<span class="sm-tile uc-art tp-lc-ic rs-lc-ic" aria-hidden="true">' + ic('check', 20) + '</span><span class="tp-lc-tx"><b>Sold on resell</b><small>You earned ' + fmt(Math.round(x.each * sold.length * 100) / 100) + '</small></span>';
+    let lc = g !== 'loose' ? g.querySelector('.tp-lc') : null;
+    // no row (the listing isn't in this phone's memory): group the card with a new row, as a listed ticket is
+    if (!lc) { const last = sold[sold.length - 1], grp = last.closest('.tp-grp') || (() => { const d = document.createElement('div'); d.className = 'tp-grp'; d.dataset.tier = last.dataset.tier || ''; last.before(d); sold.forEach(c => d.appendChild(c)); return d; })();
+      grp.insertAdjacentHTML('beforeend', '<div class="tp-lc"></div>'); lc = grp.lastElementChild; }
+    lc.className = 'tp-lc tp-lc-first rs-lc rs-lc-sold'; ['role', 'tabindex', 'data-act', 'data-id'].forEach(k => lc.removeAttribute(k));
+    lc.setAttribute('aria-label', 'Sold on resell. You earned ' + Math.round(x.each * sold.length * 100) / 100 + ' riyals'); lc.innerHTML = row; });
+  // nothing left to send (css/resale-setup.css)
+  const all = cards.every(c => s[c.dataset.id]); document.body.classList.toggle('rs-allsold', all);
+  document.querySelectorAll('.u-sendbar').forEach(b => { if (all) { b.style.setProperty('display', 'none', 'important'); b.dataset.rsSold = '1'; } else if (b.dataset.rsSold) { b.style.removeProperty('display'); delete b.dataset.rsSold; } }); };
 function demoDs3() {
   if (!DEMO || !window.SCREENS || !window.UBOOK) return;
   const MULT = { same: 1, x125: 1.25, x15: 1.5 };
@@ -203,20 +244,12 @@ function demoDs3() {
     return t.innerHTML;
   };
   // Resell tickets flow: a booking's bar offers Resell (secondary, left) next to Send tickets (primary, pink), as the main booking's bar does (upgrades.js sendBar)
-  window.RS_BOOK = window.RS_BOOK || [];
   const RS_IC = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-15-6.7L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15 6.7L21 16"/><path d="M21 21v-5h-5"/></svg>';
   const sendBar2 = () => { if (document.body.dataset.sub !== 'resell') return; document.querySelectorAll('#screen .dock.u-sendbar').forEach(bar => {
     const send = bar.querySelector('[data-act="u_send"]'); if (!send) return;
     if (!bar.querySelector('[data-act="u_resell"]')) { send.insertAdjacentHTML('beforebegin', '<button class="btn sec u-send" data-act="u_resell">Resell tickets ' + RS_IC + '</button>'); bar.classList.add('u-sendbar--two'); }
     send.classList.add('rs-sendpri'); }); };
-  // Send has nothing to offer because the booking's tickets are listed for resale: say so (upgrades.js only knows checked in or sent)
-  const sendListed = () => { const box = document.querySelector('.us-empty'); if (!box || box.dataset.rs || !window.RS_BOOK.length || !window.__uCtx) return;
-    const U = window.__uCtx().U, on = new Set((U.rlist || []).flatMap(l => l.ids || [])), n = window.RS_BOOK.filter(id => on.has(id)).length; if (!n) return;
-    const p = box.querySelector('p'), all = n === window.RS_BOOK.length;
-    p.textContent = all ? (n === 1 ? 'Your ticket is listed for resell. Remove the listing to send it.' : 'Your ' + n + ' tickets are listed for resell. Remove a listing to send a ticket.')
-      : (n === 1 ? '1 ticket is listed for resell.' : n + ' tickets are listed for resell.') + ' The others are checked in. Remove a listing to send a ticket.';
-    p.insertAdjacentHTML('afterend', '<button class="u3-btn u3-btn--tertiary u3-btn--m us-rsbtn" data-act="rs_mylist">Manage listings</button>'); box.dataset.rs = '1'; };
-  const d00 = window.draw; window.draw = function () { const r = d00.apply(this, arguments); try { sendBar2(); } catch (e) {} try { sendListed(); } catch (e) {} try { document.querySelectorAll('#screen .tp-card .tp-tags .tag').forEach(t => { if (t.textContent === 'Resell') t.textContent = 'Bought on resell'; }); } catch (e) {} return r; };   // the buyer's resell tickets
+  const d00 = window.draw; window.draw = function () { const r = d00.apply(this, arguments); try { sendBar2(); } catch (e) {} try { document.querySelectorAll('#screen .tp-card .tp-tags .tag').forEach(t => { if (t.textContent === 'Resell') t.textContent = 'Bought on resell'; }); } catch (e) {} return r; };   // the buyer's resell tickets
   if (WHO !== 'seller') return;
   // a DS3 ticket id (ebBook: el<order>_<n>) -> its order and ticket
   const ticketOf = id => { const m = /^el(.+)_(\d+)$/.exec(id); if (!m) return null; const o = EBUY.orders().find(x => x.no === m[1]); return o ? { o, t: EBUY.tickets(o)[+m[2]] } : null; };
@@ -236,34 +269,11 @@ function demoDs3() {
     if (keep.length !== m.length) { try { localStorage.setItem(RLISTS.MKEY, JSON.stringify(keep)); } catch (e) {} }
     return changed;
   };
-  // sold tickets: the "Listed for resale" row under the ticket becomes "Sold on resale" (added there when the row is gone after a
-  // reload), the Listed tag reads Sold, and Send tickets goes once every ticket in the booking is sold
   // sold tickets, by seat and row in the listing's order (holds after a reload, as existing/js/resell.js withListings does)
-  const soldOf = () => { const s = {}; RLISTS.market().filter(x => x.seller === SELLER && x.sold).forEach(x => { const o = EBUY.orders().find(y => y.no === x.book); if (!o) return;
+  demoSold = () => { const s = {}; RLISTS.market().filter(x => x.seller === SELLER && x.sold).forEach(x => { const o = EBUY.orders().find(y => y.no === x.book); if (!o) return;
     EBUY.tickets(o).forEach((t, j) => { if ((x.tk || []).some(k => String(k.seat) === String(t.seat) && String(k.row) === String(t.row))) s['el' + o.no + '_' + j] = x; }); }); return s; };
-  const veil = () => { const cards = [...document.querySelectorAll('#screen .tp-card[data-id]')]; if (!cards.length) { document.body.classList.remove('rs-allsold'); return; }
-    // tickets bought from a fan: the app's Resale tag says it in full
-    cards.forEach(c => c.querySelectorAll('.tp-tags .tag').forEach(t => { if (t.textContent === 'Resell') t.textContent = 'Bought on resell'; }));
-    const s = soldOf(), fmt = v => sar(v.toLocaleString('en', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }));
-    // a listing's tickets sit in one .tp-grp with their row; an unlisted ticket (after a reload) is a card on its own
-    const groups = new Map(); cards.filter(c => s[c.dataset.id]).forEach(c => { const k = c.closest('.tp-grp') || 'loose'; groups.set(k, (groups.get(k) || []).concat(c)); });
-    groups.forEach((sold, g) => {
-      if (g !== 'loose' && g.querySelector('.rs-lc-sold')) return;
-      // a sold ticket is no longer the reseller's: no QR (the button goes, and the card no longer opens it)
-      sold.forEach(c => { c.classList.add('rs-sold'); c.querySelectorAll('.tp-qr').forEach(q => q.remove()); ['data-act', 'role', 'tabindex'].forEach(k => c.removeAttribute(k)); c.setAttribute('aria-label', c.getAttribute('aria-label').replace(/\. Show QR$/, '. Sold on resell')); const tag = '<span class="tag l u-pill rs-soldtag">Sold</span>', tg = c.querySelector('.tp-tags');
-        if (!tg) c.querySelector('.tp-no').insertAdjacentHTML('beforebegin', '<span class="tp-tags">' + tag + '</span>'); else tg.innerHTML = tag; });
-      const x = s[sold[0].dataset.id], row = '<span class="sm-tile uc-art tp-lc-ic rs-lc-ic" aria-hidden="true">' + ic('check', 20) + '</span><span class="tp-lc-tx"><b>Sold on resell</b><small>Bought by ' + (x.buyer || 'a fan') + ' · You get ' + fmt(Math.round(x.each * sold.length * 100) / 100) + '</small></span>';
-      let lc = g !== 'loose' ? g.querySelector('.tp-lc') : null;
-      // no row (the listing isn't in this phone's memory): group the card with a new row, as a listed ticket is
-      if (!lc) { const last = sold[sold.length - 1], grp = last.closest('.tp-grp') || (() => { const d = document.createElement('div'); d.className = 'tp-grp'; d.dataset.tier = last.dataset.tier || ''; last.before(d); sold.forEach(c => d.appendChild(c)); return d; })();
-        grp.insertAdjacentHTML('beforeend', '<div class="tp-lc"></div>'); lc = grp.lastElementChild; }
-      lc.className = 'tp-lc tp-lc-first rs-lc rs-lc-sold'; ['role', 'tabindex', 'data-act', 'data-id'].forEach(k => lc.removeAttribute(k));
-      lc.setAttribute('aria-label', 'Sold on resell to ' + (x.buyer || 'a fan')); lc.innerHTML = row; });
-    // nothing left to send (css/resale-setup.css)
-    const all = cards.every(c => s[c.dataset.id]); document.body.classList.toggle('rs-allsold', all);
-    document.querySelectorAll('.u-sendbar').forEach(b => { if (all) b.style.setProperty('display', 'none', 'important'); else b.style.removeProperty('display'); }); };
   const d0 = window.draw;
-  window.draw = function () { const r = d0.apply(this, arguments); try { if (syncListings() && typeof save === 'function') save(); } catch (e) { console.warn('resell demo listings', e); } try { veil(); } catch (e) { console.warn('resell demo sold', e); } return r; };
+  window.draw = function () { const r = d0.apply(this, arguments); try { if (syncListings() && typeof save === 'function') save(); } catch (e) { console.warn('resell demo listings', e); } try { soldView(); } catch (e) { console.warn('resell demo sold', e); } return r; };
   window.addEventListener('storage', e => { if (e.key === RLISTS.MKEY && ['rsl', 'uev', 'ubook', 'uxtk'].includes(S.screen)) draw(); });
 }
 setTimeout(ebSync, 0);   // after upgrades.js has made UBOOK
@@ -346,6 +356,7 @@ function init() {
   SHEETS.uresell = resellSheet;
   SHEETS.rsbell = () => alertSheet(S.bell);
   elSummary(); mt2More();
+  { const d = window.draw; window.draw = function () { const r = d.apply(this, arguments); try { soldView(); } catch (e) { console.warn('sold tickets', e); } try { syncSold(); } catch (e) {} return r; }; }
   setTimeout(demoDs3, 0);   // after ebSync has run
   // Resell demo: when the organiser opens resale, the phone locks and shows a webook push and an email (the iOS lock screen
   // of the other flows: .vno.fnl, .fnt). Reseller: list your tickets; buyer: find tickets. A tap opens the app there.
@@ -384,11 +395,10 @@ function init() {
   window.RSLOCK = () => { if (window.WBK_HOME) window.WBK_HOME(); setTimeout(() => { S.stack = []; S.sheet = null; S.screen = 'rsopen'; draw(); }, 150); };
   const prev = window.venueIntercept;
   window.venueIntercept = function (a, el) {
-    if (a === 'u_send') { const cards = [...document.querySelectorAll('#screen .tp-card[data-id]')]; window.RS_BOOK = cards.map(c => c.dataset.id);   // the booking Send was opened from (sendListed)
+    if (a === 'u_send') { const cards = [...document.querySelectorAll('#screen .tp-card[data-id]')]; 
       // nothing in it can be sent (every ticket listed or sold): skip the Send intro, straight to Choose tickets to send and why
       const U = window.__uCtx && window.__uCtx().U, on = new Set(((U && U.rlist) || []).flatMap(l => l.ids || []));
       if (U && cards.length && !(el && el.dataset.id) && cards.every(c => on.has(c.dataset.id) || c.classList.contains('rs-sold'))) { const was = U.sendIntro; U.sendIntro = 'hide'; setTimeout(() => { U.sendIntro = was; }, 0); } }
-    if (a === 'rs_mylist') { S.sheet = null; S.stack = []; S.screen = 'rsl'; draw(); return true; }   // Send's empty state: the Resell page, Your listings
     // the floating tab bar's Resell button opens the Resell page
     if (a === 'tabtoast' && el && el.classList.contains('dtab') && el.dataset.m === 'Resell') { if (S.screen !== 'rsl') S.rslFrom = S.screen; S.sheet = null; S.screen = 'rsl'; draw(); return true; }
     if (a === 'rs_lockmail') { S.screen = 'rsopenmail'; draw(); return true; }

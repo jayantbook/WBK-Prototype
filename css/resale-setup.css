@@ -15,6 +15,9 @@
 #uPanel .rsx-row .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
 #uPanel .rsx-row .seg button{width:100%;min-width:0;padding-inline:4px}
 
+#uPanel .rsx-sold .seg button:disabled{opacity:.45;cursor:default}
+#uPanel .rsx-note{display:none;margin-top:6px;font-size:12px;line-height:16px;color:var(--content-secondary)}
+#uPanel .rsx-sold[data-none="1"] .rsx-note{display:block}
 /* seller sheet: the reasons list keeps its bullets (bought on resale) */
 .u3-sheet .rs-why{margin:var(--sp-2) 0 0;padding-inline-start:20px;list-style:disc}
 .u3-sheet .rs-why li+li{margin-top:var(--sp-2)}
@@ -310,6 +313,16 @@ html.rs-buyer .avatar{background-image:url(../assets/sara.png)}
 .rs-lc-sold{cursor:default}
 .rs-lc-sold .rs-lc-ic{color:var(--content-positive)}
 .rs-soldtag{color:var(--content-positive)}
+/* Tickets page V2, a listed ticket's tag: the short text on small phones, so a long ticket name (Gold Circle, Entry ticket) still fits beside it */
+.rs-ts{display:none}
+@media (max-width:380px){.rs-tl{display:none}.rs-ts{display:inline}}
+/* Tickets page V2, sold on resell: this takes the QR's place on the ticket (the QR is the buyer's now). currentColor, so it works on the light and the dark tickets */
+#phone .mt2-qr .u-qrbig.rs-soldbox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-1);padding:var(--sp-4);text-align:center;background:color-mix(in srgb,currentColor 6%,transparent)}
+.rs-soldbox-ic{display:grid;place-items:center;width:72px;height:72px;margin-bottom:var(--sp-3);border-radius:50%;background:color-mix(in srgb,var(--content-positive) 18%,transparent);color:var(--content-positive)}
+.rs-soldbox small{font-size:14px;line-height:20px;color:color-mix(in srgb,currentColor 72%,transparent)}
+.rs-soldbox b{font-size:24px;line-height:32px;font-weight:var(--fw-semibold)}
+.rs-soldbox p{margin:0;max-width:240px;font-size:14px;line-height:20px;text-wrap:balance;color:color-mix(in srgb,currentColor 72%,transparent)}
+.rs-soldbox .sar{vertical-align:bottom}
 .rs-lc-sold .rs-lc-ic{background:color-mix(in srgb,var(--content-positive) 18%,transparent)}
 /* every ticket in the booking sold on resale: nothing left to send */
 body.rs-allsold .u-sendbar{display:none!important}
@@ -321,8 +334,13 @@ body.rs-allsold .u-sendbar{display:none!important}
 .ub-none .u3-btn{margin-top:16px;padding:0 20px}
 /* Resell tickets flow: Send tickets is the bar's primary action (pink CTA); Resell tickets stays secondary on its left */
 #screen .dock.u-sendbar .btn.u-send.rs-sendpri{background:var(--btn-cta-bg);color:var(--btn-cta-content)}
-/* Send, nothing to send because the tickets are listed: a way to the listings */
-.us-empty .us-rsbtn{margin-top:20px;padding:0 20px}
+/* Resell and Send pickers, every ticket listed: the listings under the message (upgrades.js pickListed). Same rows as More actions */
+.us-lst{margin-top:var(--sp-4)}
+.us-g+.us-lst{margin-top:var(--sp-8,32px)}   /* some still to pick: the listings are a section of their own, under the tickets */
+.us-lst .h18{margin-bottom:var(--sp-4)}
+.us-lst .li-row{width:100%;text-align:start}
+.us-lst .rowtxt small{font-size:12px;line-height:16px}
+.us-lst .sar{vertical-align:bottom}   /* the amount sits on the text's line */
 /* Resale isn't open yet, alert on: one button, so less room under the text (the shared rule leaves room for two). Same 24px gap as with two */
 .drawer:has(.u-foot > .al-cta:only-of-type) .db{padding-bottom:calc(var(--sp-6) + 84px)!important}   /* the shared rule in upgrades.css is !important */
 /* Bought on resale: "This ticket can't be resold" (resellSheet). The same steps as the Existing sheet: 12px between the intro,
@@ -385,9 +403,20 @@ body:has(#uLook .seg[data-k="mtv"]) #uPanel .in-sw:has(> .seg[data-k="mtv"]){dis
 @media (prefers-reduced-motion:reduce){#sheet-wrap .rs-bellsh .u-cf-ic svg{animation:none}}
 /* Tickets page V2, More actions: Resell tickets while resale isn't open yet, Notify me on the right (js/resale-setup.js waitRow) */
 .rs-wait .rll-notify{flex:none;margin:0;width:124px}
-/* Tickets page V2, Neutral ticket style: two soft round neutral glows, top left and bottom right, behind the content */
-#phone .u-tneutral .mt2-card[data-tier]{isolation:isolate}
-#phone .u-tneutral .mt2-card[data-tier]:not(.rep)::after{content:""!important;display:block!important;position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;--gl:var(--bg-inverse);
-  background:radial-gradient(circle 210px at 0 0,color-mix(in srgb,var(--gl) 20%,transparent) 0,color-mix(in srgb,var(--gl) 11%,transparent) 38%,color-mix(in srgb,var(--gl) 3%,transparent) 72%,transparent 100%),
-    radial-gradient(circle 230px at 100% 100%,color-mix(in srgb,var(--gl) 20%,transparent) 0,color-mix(in srgb,var(--gl) 11%,transparent) 38%,color-mix(in srgb,var(--gl) 3%,transparent) 72%,transparent 100%)}
-#phone .u-tneutral .mt2-card[data-tier]:not(.rep) .tp-grid small{color:color-mix(in srgb,var(--content-primary) 86%,transparent)}   /* the labels sit on the glow: lighter, so they stay readable */
+/* Tickets page V2: no line between the ticket name and the QR */
+#phone .mt2-card.tp-card .tp-band::after{content:none}
+/* Tickets page V2 and the tickets you pick from (send, resell): seat details read label first, value under it, like the date row at the top of the tickets page */
+#phone .mt2-card.tp-card .tp-grid>div,#phone .us-card.tp-card .tp-grid>div{display:flex;flex-direction:column-reverse}
+/* Neutral ticket style, tickets page V2 and the tickets you pick from (send, resell): two soft round neutral glows, top left and bottom right, behind the content */
+#phone .u-tneutral .mt2-card[data-tier],#phone .u-tneutral .us-card[data-tier]{isolation:isolate}
+#phone .u-tneutral .us-card[data-tier]{--g1:150px;--g2:170px;--g3:12%;--g4:6.5%;--g5:2%}   /* a short card: smaller and softer, or the two glows run together */
+#phone .u-tneutral .mt2-card[data-tier]:not(.rep)::after,#phone .u-tneutral .us-card[data-tier]::after{content:""!important;display:block!important;position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;--gl:var(--bg-inverse);
+  background:radial-gradient(circle var(--g1,210px) at 0 0,color-mix(in srgb,var(--gl) var(--g3,20%),transparent) 0,color-mix(in srgb,var(--gl) var(--g4,11%),transparent) 38%,color-mix(in srgb,var(--gl) var(--g5,3%),transparent) 72%,transparent 100%),
+    radial-gradient(circle var(--g2,230px) at 100% 100%,color-mix(in srgb,var(--gl) var(--g3,20%),transparent) 0,color-mix(in srgb,var(--gl) var(--g4,11%),transparent) 38%,color-mix(in srgb,var(--gl) var(--g5,3%),transparent) 72%,transparent 100%)}
+#phone .u-tneutral .mt2-card[data-tier]:not(.rep) .tp-grid small,#phone .u-tneutral .us-card[data-tier] .tp-grid small{color:color-mix(in srgb,var(--content-primary) 86%,transparent)}   /* the labels sit on the glow: lighter, so they stay readable */
+/* Add-ons tab, empty: no single word left on the last line; not available: one icon, as in the other empty states (.us-empty-ic) */
+.uo-empty p{text-wrap:balance}
+.uo-empty--none .us-empty-ic{margin-bottom:var(--sp-1)}
+/* Ticket details sheet (and the wristband pass, the same card): the QR fills the card, 16px from its sides, as on the tickets page V2 */
+#sheet-wrap .pq-card .pq-qr{margin-inline:var(--sp-4)}
+#sheet-wrap .pq-card .pq-qr .u-qrbig{width:100%;height:auto;aspect-ratio:1;border-radius:var(--r-l)}

@@ -7,7 +7,10 @@
 .tk-deck>[data-pos="front"]{z-index:3}
 .tk-deck>[data-pos="next"]{z-index:2;transform:rotate(4deg) scale(.96);filter:brightness(.72);cursor:pointer}
 .tk-deck>[data-pos="prev"]{z-index:1;transform:rotate(-4deg) scale(.96);filter:brightness(.72);cursor:pointer}
-.tk-deck>[data-pos="back"]{z-index:0;transform:scale(.92);visibility:hidden}
-.tk-deck.is-moving>.mt2-slide{transition:transform .21s cubic-bezier(.3,.1,.5,1),filter .21s ease-out}
-.tk-deck.is-moving.is-tucking>.mt2-slide,.tk-deck.is-moving>[data-pos="next"],.tk-deck.is-moving>[data-pos="prev"]{transition-duration:.3s;transition-timing-function:cubic-bezier(.2,.8,.2,1)}
+.tk-deck>[data-pos="back"]{z-index:0;transform:scale(.92);opacity:0;pointer-events:none}
+/* a swipe: the front card leaves (--out, 280ms or faster when thrown), then slides under the deck (440ms); the others change places meanwhile.
+   The rising card goes a hair past its size and settles, like a card put on top. The times are OUT and TUCK in js/ticket-deck.js */
+.tk-deck.is-moving>.mt2-slide{transition:transform .44s cubic-bezier(.2,.8,.2,1),filter .3s ease-out,opacity .3s ease-out}
+.tk-deck.is-moving>.is-up{transition-timing-function:cubic-bezier(.3,1.3,.5,1),ease-out,ease-out}
+.tk-deck.is-moving:not(.is-tucking)>.is-out{transition-duration:var(--out,.28s);transition-timing-function:cubic-bezier(.3,.3,.6,1),ease-out,ease-out}
 @media (prefers-reduced-motion:reduce){.tk-deck.is-moving>.mt2-slide{transition:none}}
