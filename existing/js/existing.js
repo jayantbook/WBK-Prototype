@@ -62,6 +62,7 @@ const ic = {
   share: I('<path d="M13 5v4C6 9 4 14 3 19c2.5-3.5 5-5 10-5v4l8-6.5z"/>', 20), up: I('<path d="M12 15V4M8 8l4-4 4 4M5 12v8h14v-8"/>', 20),
   check: I('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 16, 3), checkBig: I('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 24, 2.6),
   help: I('<circle cx="12" cy="12" r="9.5"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 17h.01"/>', 18),
+  info: I('<circle cx="12" cy="12" r="9.5"/><path d="M12 11.5V17M12 7.500h.01"/>', 24, 2),
   link: I('<path d="M10 14a4 4 0 0 0 6 .5l2.5-2.5a4 4 0 0 0-5.7-5.7L11.5 7.6M14 10a4 4 0 0 0-6-.5L5.5 12a4 4 0 0 0 5.700 5.7l1.2-1.2"/>'),
   mail: I('<rect x="3" y="5" width="18" height="14" rx="1"/><path d="m3.500 6.500 8.500 7 8.500-7"/>'), book: I('<path d="M5 3h14v18H5zM8 17c1-3 7-3 8 0"/><circle cx="12" cy="10" r="2.500"/>'),
   warn: I('<path d="M12 4 2.500 20h19zM12 10v4M12 17.500h.01"/>', 24), warnBig: I('<path d="M12 4 2.500 20h19zM12 10v4M12 17.500h.01"/>', 48, 1.3),
@@ -69,7 +70,7 @@ const ic = {
   pend: '<svg width="22" height="20" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3h19v5a3 3 0 0 0-2 .3M2 3v5a3 3 0 0 1 0 6v5h10"/><circle cx="18" cy="16" r="4.500" stroke="#fcc800"/><path d="M18 14v2.300h1.700" stroke="#fcc800"/></svg>',
   canc: '<svg width="22" height="20" viewBox="0 0 24 22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3h19v5a3 3 0 0 0-2 .3M2 3v5a3 3 0 0 1 0 6v5h10"/><path d="m15 13 6 6m0-6-6 6" stroke="#ef4444"/></svg>'
 };
-const sar = '<svg width="9" height="10" viewBox="0 0 9 9" fill="currentColor"><path d="M3.800 0v4.4l.9-.2V1.300c.3-.3.6-.6 1-.8v3.500l2.3-.5-.3 1-2 .5v.9l2.3-.5-.3 1-3 .7V5.100l-.9.2v1.300l-.8 1L0 8.300l.3-1 2.5-.5V5.500L.5 6 .8 5l2-.5V.800z"/></svg>';
+const sar = '<svg class="sarg" width="9" height="10" viewBox="0 0 9 9" fill="currentColor"><path d="M3.800 0v4.4l.9-.2V1.300c.3-.3.6-.6 1-.8v3.500l2.3-.5-.3 1-2 .5v.9l2.3-.5-.3 1-3 .7V5.100l-.9.2v1.300l-.8 1L0 8.300l.3-1 2.5-.5V5.500L.5 6 .8 5l2-.5V.800z"/></svg>';
 const qr = (() => { let r = '', n = 7; for (let y = 0; y < 25; y++) for (let x = 0; x < 25; x++) { n = (n * 73 + 41 + x * 7 + y * 13) % 997; if ((x < 8 && y < 8) || (x > 16 && y < 8) || (x < 8 && y > 16)) continue; if (n % 2) r += `<rect x="${x}" y="${y}" width="1" height="1"/>`; }
   const eye = (x, y) => `<path fill-rule="evenodd" d="M${x} ${y}h7v7h-7zM${x + 1} ${y + 1}v5h5v-5z"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3"/>`; return `<svg class="qr" viewBox="0 0 25 25" fill="#000">${r}${eye(0, 0)}${eye(18, 0)}${eye(0, 18)}</svg>`; })();
 
@@ -242,7 +243,7 @@ function wireCarousel() {
 // Bookings with nothing upcoming, as in the live app: the ticket, the line, Refresh; the links sit under a divider at the bottom
 const noBookings = () => `<div class="empty bk-empty"><svg class="bk-tic" width="56" height="56" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 7.500a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1V10a2 2 0 0 0 0 4v2.500a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V14a2 2 0 0 0 0-4z"/><circle class="bk-hole" cx="9" cy="9.300" r="1"/><circle class="bk-hole" cx="9" cy="12" r="1"/><circle class="bk-hole" cx="9" cy="14.700" r="1"/></svg><b>You don’t have any<br>upcoming bookings.</b><button class="bk-refresh" data-a="bk-refresh">Refresh</button></div>`;
 const noTickets = text => `<div class="empty">${I('<path d="M4 6h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z"/>', 32)}<b>${text}</b></div>`;
-const X_resale = t => (window.EXISTING && window.EXISTING.resaleRow ? window.EXISTING.resaleRow(t) : '');   // resell.js: Notify me while resell isn't open yet
+const X_resale = t => (window.EXISTING && window.EXISTING.resaleRow ? window.EXISTING.resaleRow(t) : '');   // resell.js: Notify me while resell isn't open yet, or why this ticket can't be resold
 const X_up = () => (window.EXISTING && window.EXISTING.upgradeBar ? window.EXISTING.upgradeBar() : '');
 const sendSum = () => {
   const n = S.sel.length, c = cardsOf(S.sel, S.off), k = cardsOf(S.sel) - c;

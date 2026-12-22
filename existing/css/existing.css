@@ -73,7 +73,7 @@ svg{display:block;flex:none}
 .tk .two>div:last-child{text-align:end}
 .tk label{display:block;font-size:10px;font-weight:700;line-height:14px;text-transform:uppercase}
 .tk .tag{display:inline-block;background:var(--x-yellow);font-size:14px;font-weight:700;padding:0 4px;line-height:20px;margin-top:2px;border-radius:2px;color:var(--x-bg)}
-.tk .price{display:flex;align-items:center;gap:5px;justify-content:flex-end;font-size:14px;font-weight:700;line-height:20px;margin-top:2px}
+.tk .price{display:flex;align-items:center;gap:2px;justify-content:flex-end;font-size:14px;font-weight:700;line-height:20px;margin-top:2px}
 .tk .three{display:grid;grid-template-columns:repeat(3,1fr);padding-top:7px}
 .tk .three b{display:block;font-size:14px;line-height:20px}
 .tk .side b{font-size:16px;line-height:22px}
@@ -338,7 +338,7 @@ svg{display:block;flex:none}
 .tkinfo{display:flex;flex-direction:column;gap:20px;margin:0;padding:24px 16px 0;font-size:16px;line-height:20px;color:var(--x-white)}   /* 16px in: in line with the card's text, and the next ticket's text stays out of sight */
 .tkinfo>div{display:flex;justify-content:space-between;gap:16px}
 .tkinfo dt{flex:none}.tkinfo dd{margin:0;text-align:end;text-wrap:pretty}
-.tkinfo .pr{display:inline-flex;align-items:center;gap:4px}.tkinfo .pr svg{width:13px;height:14px}
+.tkinfo .pr{display:inline-flex;align-items:center;gap:2px}
 .car.one{cursor:default}
 .car:focus-visible{outline:2px solid var(--x-white);outline-offset:-2px}
 .etk img{-webkit-user-drag:none}
@@ -402,8 +402,9 @@ svg{display:block;flex:none}
 .etk .rs-ntf>span{flex:1;min-width:0}
 .etk .rs-ntf b{display:block;font-size:14px;line-height:20px;font-weight:700;color:var(--x-ink)}
 .etk .rs-ntf small{display:block;font-size:12px;line-height:16px;color:color-mix(in srgb,var(--x-ink) 72%,var(--x-light))}
-.etk .rs-ntf small svg{display:inline-block;vertical-align:-1px;margin-right:3px}
+.etk .rs-ntf small svg{margin-right:2px}
 .etk .rs-ntf button{flex:none;width:132px;height:44px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:100px;font-size:16px;font-weight:700;color:var(--x-ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--x-ink) 20%,var(--x-light))}
+.etk .rs-ntf button.rs-i{width:44px;box-shadow:none}
 .etk .rs-ntf button.on{background:color-mix(in srgb,var(--x-pink) 12%,transparent);box-shadow:inset 0 0 0 1.5px var(--x-pink)}
 
 /* "Upgrade your tickets" sheet (V.upintro in upgrade.js): the existing confirm sheet (.bs) with a short note */
@@ -543,7 +544,9 @@ html.sheetonly .sb{visibility:hidden}   /* the home indicator stays: the sheet c
 .rs-rows>div{display:flex;justify-content:space-between;align-items:center}
 .rs-rows b{display:inline-flex;align-items:center;gap:3px;color:var(--x-text);font-weight:600}
 .rs-rows .rs-get b{font-size:18px}
-.rs-m{display:inline-flex;align-items:center;gap:2px;white-space:nowrap;vertical-align:baseline}
+/* the riyal sign (existing.js sar): as tall as the digits next to it at any text size, centred on them. Its box adds a little space on its right */
+.sarg{display:inline-block;width:.82em;height:.88em;flex:none;vertical-align:-.09em}
+.rs-m{white-space:nowrap}.rs-m .sarg{margin-right:2px}
 /* Ticket screen: each ticket is as tall as its content, with the full banner; when it is taller than the phone the page scrolls under the header */
 .scroll.fit>.car{padding-bottom:40px}
 /* Resell, bought on resale "This ticket can't be resold" (V.rclosed in js/resell.js): the reasons as a list (.rs-bought below) */
@@ -635,8 +638,7 @@ html.sheetonly .sb{visibility:hidden}   /* the home indicator stays: the sheet c
 .rll-qty{display:inline-flex;align-items:center;gap:6px;width:max-content;font-size:13px;line-height:22px;color:var(--x-sub)}
 .rll-tx em{font-style:normal;font-size:12px;line-height:18px;color:var(--x-green)}
 .rll-pr{align-self:center;font-size:16px;font-weight:600;white-space:nowrap}
-.rll-pr .sar{display:inline-flex;align-items:center;gap:4px}
-.rll-pr .sar svg{width:13px;height:14px}
+.rll-pr .sar{display:inline-flex;align-items:center;gap:2px}
 .rll-buy{align-self:center;height:36px;padding:0 18px;border-radius:8px;background:var(--x-pink);color:var(--x-white);font-size:15px;font-weight:600;flex:none}
 .rll-more{align-self:center;height:44px;padding:0 28px;border-radius:8px;border:1px solid var(--x-text);font-size:16px;font-weight:600;color:var(--x-text)}
 .rll-pay{position:relative;margin:8px 16px 32px;padding:22px 12px 14px;border:1px solid var(--x-line);border-radius:14px}
@@ -680,8 +682,7 @@ html.sheetonly .sb{visibility:hidden}   /* the home indicator stays: the sheet c
 .rll-sum dt{color:var(--x-text)}
 .rll-sum dd{margin:0}
 .rll-sum .tot{margin-top:4px;font-size:20px;line-height:28px;font-weight:700}
-.rll-sum .sar{display:inline-flex;align-items:center;gap:4px}
-.rll-sum .tot .sar svg{width:16px;height:17px}
+.rll-sum .sar{display:inline-flex;align-items:center;gap:2px}
 .rll-paywith{display:flex;flex-direction:column;gap:4px;margin-top:12px;padding:20px 16px 12px;border-radius:20px;background:var(--rl-band)}
 .rll-paywith h2{margin:0 0 8px;font-size:20px;line-height:28px;font-weight:700}
 .rll-method{display:flex;align-items:center;gap:14px;width:100%;padding:12px 0;text-align:left;color:var(--x-text)}
@@ -700,7 +701,7 @@ html.sheetonly .sb{visibility:hidden}   /* the home indicator stays: the sheet c
 .rll-terms p button{font:inherit;color:var(--x-green);text-decoration:underline;text-underline-offset:3px}
 .rll-cta{position:sticky;bottom:0;z-index:4;margin:0 -16px;padding:12px 16px 20px;background:linear-gradient(to top,var(--rl-bg) 75%,transparent)}
 .rll-confirm{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;border-radius:999px;background:var(--x-pink);color:var(--x-white);font-size:17px;font-weight:700}
-.rll-confirm .sar{display:inline-flex;align-items:center;gap:4px}
+.rll-confirm .sar{display:inline-flex;align-items:center;gap:2px}
 .rll-confirm[aria-disabled="true"]{opacity:.45}
 .rll-terms.err .rll-check{border-color:var(--x-red)}
 .rll-terms small{display:block;margin-top:6px;font-size:13px;line-height:18px;color:var(--x-red)}
@@ -712,7 +713,7 @@ html.sheetonly .sb{visibility:hidden}   /* the home indicator stays: the sheet c
 .rll-gen small{font-size:13px;line-height:18px;color:var(--x-sub);display:inline-flex;align-items:center;gap:4px}
 .rll-gen button{flex:none;height:36px;padding:0 16px;border-radius:999px;background:var(--x-white);color:var(--x-ink);font-size:14px;font-weight:600}
 .rll-gen small{display:block;white-space:nowrap}
-.rll-gen small .sar{display:inline-flex;align-items:center;gap:3px;vertical-align:-2px}
+.rll-gen small .sar{display:inline-flex;align-items:center;gap:2px;vertical-align:-2px}
 
 /* Event page (EDP) for an event with general sale and resale live: RLISTS edp in ../js/resale-lists.js, after the live app */
 .edp{--rl-bg:var(--x-bg);position:relative}
@@ -756,7 +757,7 @@ html.sheetonly .sb{visibility:hidden}   /* the home indicator stays: the sheet c
 .edp-type small{font-size:14px;line-height:19px;color:var(--x-sub)}
 .edp-pr{font-size:16px;font-weight:500;color:var(--x-white)}
 .edp-type.off .edp-tile{background:var(--x-surface);color:var(--x-sub)}.edp-type.off b,.edp-type.off .edp-pr{color:var(--x-sub)}   /* sold out */
-.edp-pr .sar,.edp-from .sar{display:inline-flex;align-items:center;gap:4px}
+.edp-pr .sar,.edp-from .sar{display:inline-flex;align-items:center;gap:2px}
 .edp-all{display:grid;place-items:center;width:100%;height:48px;margin-top:14px;border-radius:999px;border:1px solid var(--x-line);font-size:16px;font-weight:600;color:var(--x-white)}
 .edp-know{display:flex;flex-direction:column}
 .edp-k{display:flex;align-items:center;gap:16px;width:100%;padding:14px 0;text-align:left;color:var(--x-white)}
@@ -776,7 +777,7 @@ html.sheetonly .sb{visibility:hidden}   /* the home indicator stays: the sheet c
 .edp-faq svg{flex:none;color:var(--x-sub)}
 .edp-dock{position:sticky;bottom:0;z-index:6;margin-top:-104px;padding:12px 16px 20px;pointer-events:none}
 .edp-dock>div{pointer-events:auto;display:flex;align-items:center;gap:12px;padding:6px 6px 6px 20px;border-radius:999px;background:color-mix(in srgb,var(--x-surface) 88%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 0 0 6px color-mix(in srgb,var(--x-surface) 50%,transparent)}
-.edp-from{flex:1;font-size:17px;color:var(--x-white)}
+.edp-from{flex:1;display:flex;align-items:center;gap:7px;font-size:17px;color:var(--x-white)}
 .edp-book{flex:none;width:52%;height:48px;border-radius:999px;background:var(--x-pink);color:var(--x-white);font-size:17px;font-weight:700}
 .edp-book{display:grid;place-items:center}
 
@@ -885,7 +886,7 @@ body:has(.revcard.on) #app>.sb{background:var(--x-bg)}
 .tk .veil.sold b{font-size:14px;color:var(--x-text)}
 .tk .veil.sold small{font-size:12px;line-height:16px;white-space:nowrap}
 .tk .veil.sold small.amt{color:var(--x-text);font-weight:600}
-.tk .veil small svg{display:inline-block;vertical-align:-1px;margin-right:1px}
+.tk .veil small svg{margin-right:2px}
 /* Resell lists: the header's tinted, blurred band runs up behind the status bar (as on the event page) */
 #app:has(> .rll:not(.edp))>.sb{position:absolute;inset:0 0 auto;z-index:7}
 .rll:not(.edp) .rll-hdr{height:calc(var(--sb-h,45px) + 64px);padding-top:var(--sb-h,45px)}

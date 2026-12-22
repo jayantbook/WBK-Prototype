@@ -17,7 +17,7 @@
     ['B8', 'br', 'B8', 8, 182, 56, 44], ['B7', 'bc', 'B7', 68, 182, 58, 44], ['B6', 'bc', 'B6', 130, 182, 60, 44], ['B5', 'bc', 'B5', 194, 182, 58, 44], ['B4', 'br', 'B4', 256, 182, 56, 44],
     ['C8', 'cr', 'C8', 8, 234, 56, 44], ['C7', 'cc', 'C7', 68, 234, 89, 44], ['C6', 'cc', 'C6', 163, 234, 89, 44], ['C5', 'cr', 'C5', 256, 234, 56, 44],
   ];
-  const ROWS = ['CC', 'DD', 'EE', 'FF', 'GG'], PER = 8, HOLD = 5 * 60;   // seats per row; 5 minutes to finish
+  const ROWS = ['CC', 'DD', 'EE', 'FF', 'GG'], PER = 8, HOLD = 5 * 60;   // seats per row; 5 minutes to finish, from the first seat
   const secOf = id => SEC.find(s => s[0] === id);
   // stands with nothing left: greyed on the map, a tap only says so. How many follows the organiser's "Tickets sold"
   // (resale setup rstage): under X% none, X% or more the cheapest stands (all of C, B Right & Left) and A8, sold out every stand.
@@ -87,7 +87,7 @@
   function hdr(st, ev, a, o) {
     const s = left(st), pct = s / HOLD;
     return `<div class="eb-hdr">${st.step > 1 ? `<button class="eb-rb" ${a}="eb_back" aria-label="Back">${I.back}</button>` : ''}<span class="eb-tt"><b>${ev.name}</b><small>${ev.date} · ${ev.edp.place}</small></span>
-      <span class="eb-timer" role="timer" aria-label="Time left to finish: ${clock(s)}"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20"/><circle class="arc" cx="22" cy="22" r="20" style="stroke-dashoffset:${(125.7 * (1 - pct)).toFixed(1)}"/></svg><span class="eb-clock">${clock(s)}</span></span>
+      ${st.sel.length ? `<span class="eb-timer" role="timer" aria-label="Time left to finish: ${clock(s)}"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20"/><circle class="arc" cx="22" cy="22" r="20" style="stroke-dashoffset:${(125.7 * (1 - pct)).toFixed(1)}"/></svg><span class="eb-clock">${clock(s)}</span></span>` : ''}
       <button class="eb-rb eb-cur" ${a}="eb_toast" data-m="Prices are in Saudi riyals" aria-label="Currency">${o.sar('')}</button><button class="eb-rb" ${a}="eb_close" aria-label="Close">${I.x}</button></div>
       <div class="eb-steps" aria-label="Step ${st.step} of 3">${[1, 2, 3].map(n => `<i class="${n <= st.step ? 'on' : ''}"></i>`).join('')}</div>`;
   }
@@ -152,7 +152,8 @@
       case 'eb_cancel': st.pick = null; return 'draw';
       case 'eb_sum': st.sumOpen = !st.sumOpen; st.pick = null; return 'draw';
       case 'eb_remove': st.sel = st.sel.filter(x => x !== el.dataset.id); if (!st.sel.length) st.sumOpen = false; return 'draw';
-      case 'eb_select': if (st.pick && st.sel.length < 6) st.sel.push(st.pick); st.pick = null; return st.sel.length >= 6 ? { toast: 'You can choose up to 6 tickets' } : 'draw';
+      case 'eb_select': if (st.pick && !st.sel.length) st.t0 = Date.now();   // the first seat starts the 5 minutes; with no seats left the timer goes away
+        if (st.pick && st.sel.length < 6) st.sel.push(st.pick); st.pick = null; return st.sel.length >= 6 ? { toast: 'You can choose up to 6 tickets' } : 'draw';
       case 'eb_next': st.step = Math.min(3, st.step + 1); st.sumOpen = false; return 'top';
       case 'eb_back': st.step = Math.max(1, st.step - 1); return 'top';
       case 'eb_ehsan': st.ehsan = !st.ehsan; return 'draw';
@@ -175,14 +176,18 @@
   const resale = () => { let r = window.rsxCfg && window.rsxCfg();
     if (!r) { let c = {}; try { c = JSON.parse(localStorage.getItem('wbk.tu.v1')) || {}; } catch (e) {} r = { t: c.rtype || 'def', on: c.resale === 'on' }; }
     return r.on && r.t !== 'off' ? 'open' : r.t; };
+  // Minimum effort solution (sidebar Solution, rsol): the same bar as Recommended, except when resell never opens and everything is sold out: it only says that tickets are sold, nothing about resell
+  const minEff = () => { let v = window.__uCtx && window.__uCtx().U.rsol; if (!v) { try { v = (JSON.parse(localStorage.getItem('wbk.tu.v1')) || {}).rsol; } catch (e) {} } return v === 'min'; };
+  const NOTIFY_TXT = 'Get notified if resell opens.', SOLD_TXT = 'All tickets are sold for this event';
   // the bar under the seat map before tickets are picked: Check resell only while resale is open; Notify me while the
   // organiser may still open it (spec: type 2) and 65% or more is sold (under that there are plenty of tickets); nothing when
   // resale can't help (it opens by itself later, or never)
   const cantFind = (st, a) => { const r = resale();
     if (r === 'open') return `<div class="eb-cant"><span><b>Can’t find tickets?</b><small>100% secured and covered by webook.com</small></span><button ${a}="eb_resell">Check resell</button></div>`;
-    if (r === 'org' && stage() !== 'low') return `<div class="eb-cant"><span><b>Can’t find tickets?</b><small class="eb-note">Resell may open for this event. Get notified if it does.</small></span><button class="${st.alert ? 'on' : ''}" ${a}="eb_alert" aria-pressed="${!!st.alert}">${st.alert ? BELL_ON + 'Alert on' : BELL_OFF + 'Notify me'}</button></div>`;
+    if (minEff() && r === 'off' && stage() === 'out') return `<div class="eb-cant"><span><b>${SOLD_TXT}</b></span></div>`;
+    if (r === 'org' && stage() !== 'low') return `<div class="eb-cant"><span><b>Can’t find tickets?</b><small class="eb-note">${NOTIFY_TXT}</small></span><button class="${st.alert ? 'on' : ''}" ${a}="eb_alert" aria-pressed="${!!st.alert}">${st.alert ? BELL_ON + 'Alert on' : BELL_OFF + 'Notify me'}</button></div>`;
     return ''; };
-  const fresh = () => ({ step: 1, zoom: null, pick: null, sel: [], ehsan: false, method: 'apple', credits: false, agree: false, err: false, t0: Date.now() });
+  const fresh = () => ({ step: 1, zoom: null, pick: null, sel: [], ehsan: false, method: 'apple', credits: false, agree: false, err: false, t0: 0 });   // t0: when the first seat was selected (eb_select)
   // the hold timer counts down on screen
   setInterval(() => { document.querySelectorAll('.ebk').forEach(r => { const c = r.querySelector('.eb-clock'), arc = r.querySelector('.eb-timer .arc'); if (!c) return; const s = left({ t0: +r.dataset.t0 }); c.textContent = clock(s); arc.style.strokeDashoffset = (125.7 * (1 - s / HOLD)).toFixed(1); }); }, 1000);
   // the bought seats as tickets for the Bookings pages: [{ id, type, section, row, seat, price, tone }]
@@ -199,5 +204,5 @@
     const no = 'WR' + String(Date.now()).slice(-7), tk = l.tk.map((t, j) => Object.assign({ id: no + '-' + j, tone: tone(t) }, t));
     return addOrder(ev, { no, tk, seats: tk.map(t => t.id), total: l.total, method: 'apple', at: Date.now(), resale: { from: l.from }, who: who || '' }); };
   const seenOrder = no => { const os = orders(); os.forEach(o => { if (o.no === no) o.seen = true; }); keep(os); };
-  window.EBUY = { resale, fromPrice, priceGone, html, act, fresh, T, payWith, applePay, tickets, typeRows, orders, addOrder, addResale, seenOrder, OKEY };
+  window.EBUY = { resale, minEff, NOTIFY_TXT, fromPrice, priceGone, html, act, fresh, T, payWith, applePay, tickets, typeRows, orders, addOrder, addResale, seenOrder, OKEY };
 })();
