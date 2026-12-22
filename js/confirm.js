@@ -67,7 +67,7 @@
   ];
   const rec = (r, i) => '<div class="cfm-rec" style="--i:' + i + '"><div class="cfm-rimg"><button data-act="' + (r[5] === undefined ? 'tabtoast" data-m="' + r[2].replace('&', '&amp;') : 'cfmrec" data-z="' + r[5]) + '" aria-label="Open ' + r[2] + '"><img src="assets/' + r[0] + '" alt="" draggable="false"></button>'
     + '<button class="cfm-heart' + (fav.has(i) ? ' on' : '') + '" data-fav="' + i + '" aria-pressed="' + fav.has(i) + '" aria-label="Save ' + r[2] + '">' + I.heart + '</button></div>'
-    + '<small>' + r[1] + '</small><b>' + r[2] + '</b><small>' + r[3] + '</small>' + (r[4] === null ? (window.__uCtx && window.__uCtx().U.resale === 'on' ? '<em>Resale from ' + sarn(200, 10) + '</em>' : '<em class="cfm-out">Sold out</em>') : '<em>From ' + sarn(r[4], 10) + '</em>') + '</div>';
+    + '<small>' + r[1] + '</small><b>' + r[2] + '</b><small>' + r[3] + '</small>' + (r[4] === null ? (window.__uCtx && window.__uCtx().U.resale === 'on' ? '<em>Resell from ' + sarn(200, 10) + '</em>' : '<em class="cfm-out">Sold out</em>') : '<em>From ' + sarn(r[4], 10) + '</em>') + '</div>';
 
   const action = (icon, label, act) => '<button class="cfm-act" ' + act + '><i>' + icon + '</i><span>' + label + '</span></button>';
 

@@ -295,8 +295,9 @@ html.rs-buyer .avatar{background-image:url(../assets/sara.png)}
 /* Event page: the bar blurs as soon as the poster slides under it; pulling down at the top keeps the blurred poster
    pinned to the top edge and grows it (js/resale-lists.js, --pull) */
 .edp.scx .edp-bar{background:color-mix(in srgb,var(--bg-primary) 78%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
-.rll.edp{overscroll-behavior-y:none}
-.edp .edp-top{--pull:0px;margin-top:var(--pull);overflow:visible;clip-path:inset(calc(-1 * var(--pull)) 0 0 0)}
+/* the blurred poster is scaled up past both sides: clip it there (up and down stay open for the pull), or the whole page scrolls sideways */
+.rll.edp{overscroll-behavior-y:none;overflow-x:hidden}
+.edp .edp-top{--pull:0px;margin-top:var(--pull);overflow-x:clip;overflow-y:visible;clip-path:inset(calc(-1 * var(--pull)) 0 0 0)}
 .edp .edp-amb{top:calc(-1 * var(--pull));height:calc(100% + var(--pull))}
 .edp .edp-top.back,.edp .edp-top.back .edp-amb{transition:margin-top .3s ease,top .3s ease,height .3s ease,clip-path .3s ease}
 /* Resell demo lock screen (SCREENS.rsopen): the hint under the notifications */
@@ -376,3 +377,17 @@ body.rs-allsold .u-sendbar{display:none!important}
 
 /* sidebar: Tickets page sits in the left Design card (#uLook), so the right panel does not repeat it */
 body:has(#uLook .seg[data-k="mtv"]) #uPanel .in-sw:has(> .seg[data-k="mtv"]){display:none}
+/* "Your alert is on" (js/resale-setup.js alertSheet): pink bell on a pink tint, it rings once as the sheet opens */
+#sheet-wrap .rs-bellsh .u-cf-ic{background:color-mix(in srgb,var(--bg-accent) 18%,transparent)!important}
+#sheet-wrap .rs-bellsh .u-cf-ic svg{width:36px!important;height:36px!important;transform-origin:50% 10%;animation:alRing .7s ease-in-out .3s}
+#sheet-wrap .rs-bellsh>.bi{position:absolute;top:16px;right:20px;z-index:11;width:40px;height:40px}
+.rs-bellsh .u-cf-p+.u-cf-p{margin-top:-8px}
+@media (prefers-reduced-motion:reduce){#sheet-wrap .rs-bellsh .u-cf-ic svg{animation:none}}
+/* Tickets page V2, More actions: Resell tickets while resale isn't open yet, Notify me on the right (js/resale-setup.js waitRow) */
+.rs-wait .rll-notify{flex:none;margin:0;width:124px}
+/* Tickets page V2, Neutral ticket style: two soft round neutral glows, top left and bottom right, behind the content */
+#phone .u-tneutral .mt2-card[data-tier]{isolation:isolate}
+#phone .u-tneutral .mt2-card[data-tier]:not(.rep)::after{content:""!important;display:block!important;position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;--gl:var(--bg-inverse);
+  background:radial-gradient(circle 210px at 0 0,color-mix(in srgb,var(--gl) 20%,transparent) 0,color-mix(in srgb,var(--gl) 11%,transparent) 38%,color-mix(in srgb,var(--gl) 3%,transparent) 72%,transparent 100%),
+    radial-gradient(circle 230px at 100% 100%,color-mix(in srgb,var(--gl) 20%,transparent) 0,color-mix(in srgb,var(--gl) 11%,transparent) 38%,color-mix(in srgb,var(--gl) 3%,transparent) 72%,transparent 100%)}
+#phone .u-tneutral .mt2-card[data-tier]:not(.rep) .tp-grid small{color:color-mix(in srgb,var(--content-primary) 86%,transparent)}   /* the labels sit on the glow: lighter, so they stay readable */

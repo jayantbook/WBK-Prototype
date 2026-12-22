@@ -101,7 +101,7 @@ function useBooking(key, make) {
 const allBookings = () => Object.keys(BOOKS).filter(k => k !== BOOK).map(k => Object.assign({ key: k }, BOOKS[k])).concat({ key: BOOK, event: EVENT, poster: POSTER, tickets: S.tickets });
 const resetBooks = () => { Object.keys(BOOKS).forEach(k => delete BOOKS[k]); Object.keys(EVENT).forEach(k => delete EVENT[k]); Object.assign(EVENT, MAIN_EVENT); POSTER = MAIN_POSTER; BOOK = 'main'; };
 
-const left = () => S.tickets.filter(t => t.st === 'ok' && !t.listed);   // listed for sale (resell.js): can't be sent
+const left = () => S.tickets.filter(t => t.st === 'ok' && !t.listed);   // listed for resell (resell.js): can't be sent
 const listedN = () => S.tickets.filter(t => t.st === 'ok' && t.listed).length;   // nothing left to send but these: Send explains why (select)
 
 function ticket(t, o = {}) {
@@ -109,14 +109,14 @@ function ticket(t, o = {}) {
   const veil = !off ? '' : t.st === 'accepted'
     ? `<span class="veil">${ic.checkBig}<b>Ticket sent</b><small>${t.to ? 'Accepted by ' + t.to[1] : 'Accepted via link'}</small></span>`
     : t.sold
-    ? `<span class="veil sold">${ic.checkBig}<b>Sold on resale</b>${t.soldTo ? `<small>Bought by ${t.soldTo}</small>` : ''}<small class="amt">You get ${sar}${(+t.soldFor).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</small></span>`   // resell.js sales()
+    ? `<span class="veil sold">${ic.checkBig}<b>Sold on resell</b>${t.soldTo ? `<small>Bought by ${t.soldTo}</small>` : ''}<small class="amt">You get ${sar}${(+t.soldFor).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</small></span>`   // resell.js sales()
     : t.st === 'sent'
     ? `<span class="veil">${ic.pend}<b>Ticket sent via ${t.via === 'email' ? 'email' : 'link'}</b><small>Pending for the recipient acceptance</small><u>View transaction</u></span>`
     : `<span class="veil">${ic.canc}<b>Ticket cancelled</b><small>Refund request has been submitted</small><u>View refund request</u></span>`;
   const act = o.act ? o.act : o.pick ? 'pick' : o.plain ? 'noop' : t.st === 'sent' ? 'txn' : t.st === 'ok' ? 'open' : 'noop';
   const date = EVENT.d ? EVENT.d : UP ? ['27 Nov', '4:00 PM'] : RS ? ['20 Dec', '9:00 PM'] : TP ? ['26 Nov', '6:00 PM'] : o.date || (off ? ['15 OCT', '5:30 PM'] : ['27 Dec', '12:00 PM']);
   const html = `<button class="tk${sel ? ' sel' : ''}${off ? ' off' : ''}" data-a="${act}" data-seat="${t.seat}">
-    <span class="main"><span class="no" style="display:block"><span>-</span>No. ***229398<span>-</span></span>${t.listed && !o.plain ? '<span class="lst">Listed for sale</span>' : ''}
+    <span class="main"><span class="no" style="display:block"><span>-</span>No. ***229398<span>-</span></span>${t.listed && !o.plain ? '<span class="lst">Listed for resell</span>' : ''}
       <span class="two"><span><label>Category</label><span class="tag" data-cat="${catOf(t)}">${TP ? 'ENTRY' : catOf(t)}</span></span><span style="text-align:end"><label>Price</label><span class="price">${sar}${o.price || (t.price ? t.price.toFixed(2) : PRICE)}</span></span></span>
       <span class="three">${t.blk ? `<span><label>Block</label><b>${t.blk}</b></span><span><label>Row</label><b>${t.row}</b></span><span><label>Seat</label><b>${t.seatNo || t.seat}</b></span>` : TP ? '<span><label>Gate</label><b>A</b></span><span><label>Admits</label><b>1</b></span><span><label>Zone</label><b>All</b></span>' : `<span><label>Gate</label><b>1</b></span><span><label>Section</label><b>B</b></span><span><label>Seat</label><b>${t.seat}</b></span>`}</span></span>
     <span class="side">${o.pick ? `<span class="pick">${sel ? ic.check : ''}</span>` : ''}<label>Date &amp; time</label><b>${date[0]}</b><b class="time">${date[1]}</b></span>
@@ -198,16 +198,21 @@ function trySend(el) {
 }
 
 // Ticket screen: when there is more than one ticket they sit side by side and are swiped (Figma "Ticket details": 342 wide, 8 apart)
+// under each ticket, on the page itself (as in the live app): when it was added, the event it is from, the price paid
+const ADDED = TP || UP ? '05-11-2026' : RS ? '02-12-2026' : '02-12-2025';   // sample date for the page's own bookings; an order made in the prototype has its real date (EVENT.added)
+const dmy = ms => { const d = new Date(ms), z = n => String(n).padStart(2, '0'); return `${z(d.getDate())}-${z(d.getMonth() + 1)}-${d.getFullYear()}`; };
+const paid = v => { const n = +v; return n.toLocaleString('en', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
+const tkInfo = t => `<dl class="tkinfo"><div><dt>Date Added</dt><dd>${EVENT.added ? dmy(EVENT.added) : ADDED}</dd></div><div><dt>From</dt><dd>${EVENT.name}</dd></div><div><dt>Price</dt><dd class="pr">${sar}${paid(t.price || PRICE)}</dd></div></dl>`;
 const eticket = (t, send) => {
   const pend = t.st === 'sent';
   const mine = !hasCard(t.seat) ? '' : !t.noCard ? cardRow(t.seat, { cls: 'light', open: !pend, eyebrow: pend ? 'Sent with this ticket' : '' })
     : '';
-  return `<div class="etk" data-seat="${t.seat}"><div class="hd"><img src="assets/logo.png" alt="webook"><img class="rs" src="assets/riyadh-season.svg" alt="Riyadh Season"></div><img class="ban" src="${TP || RS || EVENT.own ? POSTER : 'assets/banner.png'}" alt="" draggable="false"><div class="cat">${TP ? 'Entry ticket' : t.catName || t.cat || 'General Admission 3 - GA3'}</div><h4>${EVENT.name}</h4>
-    ${pend ? `<div class="mid">${ic.pend}<b>Ticket sent via ${t.via === 'email' ? 'email' : 'link'}</b><p>Pending for the recipient acceptance</p><button class="pk" data-a="txn">View or cancel transaction</button>${t.via === 'email' ? `<button class="sh" data-a="r-resend">${I('<rect x="3" y="5" width="18" height="14" rx="1"/><path d="m3.5 6.5 8.5 7 8.5-7"/>', 20)}Resend email</button>` : `<button class="sh" data-a="share">${ic.up}Share link again</button>`}<u>Need help?</u></div>` : `<div class="qrwrap">${qr}</div><div class="num">No. 3784132${29333 + t.seat}</div>`}
+  return `<div class="etkw" data-seat="${t.seat}"><div class="etk" data-seat="${t.seat}"><div class="hd"><img src="assets/logo.png" alt="webook"><img class="rs" src="assets/riyadh-season.svg" alt="Riyadh Season"></div><img class="ban" src="${TP || RS || EVENT.own ? POSTER : 'assets/banner.png'}" alt="" draggable="false"><div class="cat">${TP ? 'Entry ticket' : t.catName || t.cat || 'General Admission 3 - GA3'}</div><h4>${EVENT.name}</h4>
+    ${pend ? `<div class="mid">${ic.pend}<b>Ticket sent via ${t.via === 'email' ? 'email' : 'link'}</b><p>Pending for the recipient acceptance</p><button class="pk" data-a="txn">View or cancel transaction</button>${t.via === 'email' ? `<button class="sh" data-a="r-resend">${I('<rect x="3" y="5" width="18" height="14" rx="1"/><path d="m3.5 6.5 8.5 7 8.5-7"/>', 20)}Resend email</button>` : `<button class="sh" data-a="share">${ic.up}Share link again</button>`}<u>Need help?</u></div>` : `<div class="qrwrap"><svg class="qr-run" viewBox="0 0 178 178" aria-hidden="true"><rect x="2" y="2" width="174" height="174"/></svg>${qr}</div><div class="num">No. 3784132${29333 + t.seat}</div>`}
     ${TP ? '<div class="seats two"><div><small>GATE</small><b>A</b></div><div><small>ADMITS</small><b>1</b></div></div>' : t.blk ? `<div class="seats"><div><small>BLOCK</small><b>${t.blk}</b></div><div><small>ROW</small><b>${t.row}</b></div><div><small>SEAT</small><b>${t.seatNo || t.seat}</b></div></div>` : `<div class="seats"><div><small>GATE</small><b>1</b></div><div><small>BLOCK</small><b>B</b></div><div><small>SEAT</small><b>${t.seat}</b></div></div>`}
     ${mine}<div class="meta"><div><small>Date</small><b>${EVENT.long ? EVENT.long : TP ? 'Thu, 26 Nov 2026' : RS ? 'Sun, 20 Dec 2026' : 'Sat, 27 Dec 2025'}</b></div><div><small>GATE OPENS</small><b>${EVENT.opens ? EVENT.opens : TP ? '4:00 PM' : RS ? '7:30 PM' : '6:30 AM'}</b></div><div><small>EVENT STARTS</small><b>${EVENT.starts ? EVENT.starts : TP ? '6:00 PM' : RS ? '9:00 PM' : '12:00 PM'}</b></div><div><small>VENUE</small><b class="pk">${EVENT.venue ? EVENT.venue : TP ? EVENT.name : RS ? 'The Warehouse' : 'Boulevard City'}</b></div></div>
-    ${pend ? '' : t.listed ? `<div class="acts listed"><p class="lst-l"><span class="lst">Listed for sale</span><b>${sar}${t.listed} each</b></p><button class="btn resell" data-a="rs-remove" data-seat="${t.seat}">Remove listing</button></div>`   // resell.js: on sale, so it can't be sent or listed again
-      : `<div class="acts"><button class="btn pink send" data-a="${send}">Send ${ic.share}</button><button class="btn resell" data-a="resell" data-seat="${t.seat}">Resell ${I('<path d="m17 3 4 4-4 4M21 7H5v3M7 21l-4-4 4-4M3 17h16v-3"/>', 24, 2)}</button></div>`}</div>`;
+    ${pend ? '' : t.listed ? `<div class="acts"><div class="rs-ntf"><span><b>Listed for resell</b><small>${sar}${t.listed} each</small></span><button data-a="rs-remove" data-seat="${t.seat}">Remove listing</button></div></div>`   // resell.js: on sale, so it can't be sent or listed again; the same row as Notify me (resaleRow)
+      : `<div class="acts"><button class="btn pink send" data-a="${send}">Send tickets ${ic.share}</button>${X_resale(t) || `<button class="btn resell" data-a="resell" data-seat="${t.seat}">Submit for resell ${I('<path d="m17 3 4 4-4 4M21 7H5v3M7 21l-4-4 4-4M3 17h16v-3"/>', 24, 2)}</button>`}</div>`}</div>${tkInfo(t)}</div>`;
 };
 function carousel(list, current, o) {
   const at = Math.max(0, list.findIndex(t => t.seat === current));
@@ -237,6 +242,7 @@ function wireCarousel() {
 // Bookings with nothing upcoming, as in the live app: the ticket, the line, Refresh; the links sit under a divider at the bottom
 const noBookings = () => `<div class="empty bk-empty"><svg class="bk-tic" width="56" height="56" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 7.500a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1V10a2 2 0 0 0 0 4v2.500a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V14a2 2 0 0 0 0-4z"/><circle class="bk-hole" cx="9" cy="9.300" r="1"/><circle class="bk-hole" cx="9" cy="12" r="1"/><circle class="bk-hole" cx="9" cy="14.700" r="1"/></svg><b>You don’t have any<br>upcoming bookings.</b><button class="bk-refresh" data-a="bk-refresh">Refresh</button></div>`;
 const noTickets = text => `<div class="empty">${I('<path d="M4 6h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z"/>', 32)}<b>${text}</b></div>`;
+const X_resale = t => (window.EXISTING && window.EXISTING.resaleRow ? window.EXISTING.resaleRow(t) : '');   // resell.js: Notify me while resell isn't open yet
 const X_up = () => (window.EXISTING && window.EXISTING.upgradeBar ? window.EXISTING.upgradeBar() : '');
 const sendSum = () => {
   const n = S.sel.length, c = cardsOf(S.sel, S.off), k = cardsOf(S.sel) - c;
@@ -281,7 +287,7 @@ const V = {
     const n = S.sel.length, ln = listedN();
     // every ticket left is listed for resale: say so, and lead to the listings (as the DS3 Send's empty state, js/resale-setup.js sendListed)
     if (!left().length && ln) return `<div class="sheet"><div class="grab"></div>${nav('Select tickets', { close: 1, act: 'details' })}
-    <div class="scroll"><div class="empty bk-empty rs-bknone"><span class="rs-bkic" aria-hidden="true">${ic.share}</span><b>No tickets to send</b><p>${ln === 1 ? 'Your ticket is listed for resale. Remove the listing to send it.' : `Your ${ln} tickets are listed for resale. Remove a listing to send a ticket.`}</p><button class="bk-refresh" data-a="rs-mylist">Manage listings</button></div></div></div>`;
+    <div class="scroll"><div class="empty bk-empty rs-bknone"><span class="rs-bkic" aria-hidden="true">${ic.share}</span><b>No tickets to send</b><p>${ln === 1 ? 'Your ticket is listed for resell. Remove the listing to send it.' : `Your ${ln} tickets are listed for resell. Remove a listing to send a ticket.`}</p><button class="bk-refresh" data-a="rs-mylist">Manage listings</button></div></div></div>`;
     return `<div class="sheet"><div class="grab"></div>${nav('Select tickets', { close: 1, act: 'details' })}
     <div class="scroll">${TP ? '<div class="tpnote">' + art() + '<p>Some tickets come with a Tap &amp; Play card. ' + (CARD_OPTIONAL ? 'Switch a card off to send its ticket only.' : 'Each card goes with its ticket.') + '</p></div>' : '<div class="parkwarn"><p>Tickets do not guarantee parking access. Consider sending a parking permit.</p><span><img src="assets/parking.png" alt=""></span></div>'}
     <div class="grp"><div class="grp-h">${TP ? 'Entry ticket' : 'GA3'}<button data-a="all">${n && n === left().length ? 'Deselect all' : 'Select all'}</button></div>${left().map(t => ticket(t, { pick: 1 })).join('')}</div></div>
@@ -358,9 +364,10 @@ let toastTimer;
 function toast(t, s) { S.toast = [t, s, Date.now()]; clearTimeout(toastTimer); toastTimer = setTimeout(() => { S.toast = ''; draw(); }, 2800); draw(); }
 let lastScreen = '', lastSheet = false;
 const tops = {};   // scroll position of each page, so closing a sheet lands where it was opened from
+const OVER_TICKET = ['rclosed', 'rremove', 'ralert'];   // resell.js sheets drawn over the ticket: they keep the ticket's scroll position
 const mainScroll = app => [...app.querySelectorAll('.scroll')].find(n => !n.closest('.under, .leaving'));
 function draw() {
-  const app = document.getElementById('app'), sc = mainScroll(app), key = S.screen + S.tab;
+  const app = document.getElementById('app'), sc = mainScroll(app), key = (OVER_TICKET.includes(S.screen) ? 'preview' : S.screen) + S.tab;
   if (sc) tops[lastScreen] = sc.scrollTop;
   const top = lastScreen === key || lastSheet ? tops[key] || 0 : 0;
   const body = V[S.screen]();

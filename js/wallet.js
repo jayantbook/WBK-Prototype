@@ -217,7 +217,7 @@ SHEETS.wwallets = function () {
 };
 SHEETS.whow = function () {
   const it = (i, t, d) => `<div class="w-hi"><span class="w2-ti">${i}</span><span class="w-hx"><b>${t}</b><small>${d}</small></span></div>`;
-  return sh('How your wallet works', `<p class="w-hp">Learn how to add, use, and manage your wallet balance.</p><div class="w-hl">${it(ic('wallet', 20), 'Pay with your wallet', 'Each wallet is country-specific and can only be used for eligible bookings in that country.')}${it(ic('cash', 20), 'Fund your wallet', 'Top up your wallet &amp; receive refunds, ticket protection payouts, &amp; resale earnings.')}${it(SV('<path d="M12 5v14M12 19l-6-6M12 19l6-6"/>', 20), 'Withdraw resale earnings only', 'Only resale earnings can be withdrawn to a local bank account. Top-ups and refunds stay in your wallet.')}</div>${terms()}`, dockBtn('Got it', 'sheetx'));
+  return sh('How your wallet works', `<p class="w-hp">Learn how to add, use, and manage your wallet balance.</p><div class="w-hl">${it(ic('wallet', 20), 'Pay with your wallet', 'Each wallet is country-specific and can only be used for eligible bookings in that country.')}${it(ic('cash', 20), 'Fund your wallet', 'Top up your wallet &amp; receive refunds, ticket protection payouts, &amp; resell earnings.')}${it(SV('<path d="M12 5v14M12 19l-6-6M12 19l6-6"/>', 20), 'Withdraw resell earnings only', 'Only resell earnings can be withdrawn to a local bank account. Top-ups and refunds stay in your wallet.')}</div>${terms()}`, dockBtn('Got it', 'sheetx'));
 };
 const bankList = () => cc().banks.filter(b => b.n.toLowerCase().includes(W.q.trim().toLowerCase())).map(b => `<button class="w-bk${b.n === W.bank ? ' on' : ''}" data-act="w_bank" data-b="${esc(b.n)}"><span>${b.n}</span><span class="w-bf">${b.fee === 0 ? '<span class="tag">Free</span>' : b.fee ? '<b>' + wsar(b.fee, 12) + '</b>' : ''}${b.n === W.bank ? ic('check', 20) : ''}</span></button>`).join('') || '<p class="w-empty">No banks match your search</p>';
 SHEETS.wbanks = function () {
@@ -280,7 +280,7 @@ const I_B_SHIELD = SV('<path d="M12 3 5 6v5c0 4.500 3 7.800 7 9 4-1.200 7-4.500 
 function balanceItems() {
   const r2 = n => Math.round(n * 100) / 100, locked = Math.max(0, r2(W.total - W.avail)), sar = W.cur !== 'MAD', topups = sar ? Math.min(2500, locked) : locked, refunds = sar && W.avail >= 60 ? 60 : 0;
   return [
-    { ic: I_B_RESALE, t: 'Resale earnings', d: 'Paid 48h after the event', v: r2(W.avail - refunds), can: 1 },
+    { ic: I_B_RESALE, t: 'Resell earnings', d: 'Paid 48h after the event', v: r2(W.avail - refunds), can: 1 },
     { ic: I_B_REFUND, t: 'Eligible refunds', d: 'From cancelled or postponed events', v: refunds, can: 1 },
     { ic: I_B_TOPUP, t: 'Top-ups', d: 'Added by you, stays in your wallet', v: topups, can: 0 },
     { ic: I_B_SHIELD, t: 'Ticket protection payouts', d: 'Stays in your wallet', v: r2(locked - topups), can: 0 },

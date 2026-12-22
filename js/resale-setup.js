@@ -37,26 +37,26 @@ function fromUrl() {
 const SEGS = {
   rtype: ['Event type', [['def', 'Default X%'], ['org', 'Organiser'], ['off', 'Off']]],
   rstage: ['Primary sale', [['low', 'Under X%'], ['high', 'Over X%'], ['out', 'Sold out']]],
-  rwhy: ['This ticket', [['ev', 'Fine'], ['gift', 'Gift'], ['resale', 'Resale'], ['refund', 'Refund']]],
+  rwhy: ['This ticket', [['ev', 'Fine'], ['gift', 'Gift'], ['resale', 'Resell'], ['refund', 'Refund']]],
 };
-const DEF = { rtype: 'def', rwhy: 'ev', rstage: 'low' };   // by default resale opens by itself, and under 65% is sold
+const DEF = { rtype: 'def', rwhy: 'ev', rstage: 'low' };   // by default resell opens by itself, and under 65% is sold
 const segHtml = k => '<div class="in-sw rsx-row" data-rsx="' + k + '"><span class="in-k">' + SEGS[k][0] + '</span><div class="seg" data-k="' + k + '" role="group" aria-label="' + SEGS[k][0] + '">'
   + SEGS[k][1].map(([v, l]) => '<button data-v="' + v + '">' + l + '</button>').join('') + '</div></div>';
 // The organiser's Resale setup, as in the resell demo (existing/resell-demo.html #org): it stands in for the Event type,
 // Primary sale and Resale rows (kept hidden; the card clicks them, so the prototype saves as before).
 // State goes on data- attributes, so the panel's MutationObserver (style, hidden) is not set off by it.
 const ORG_OPT = (v, t, s) => '<button class="rso-opt" role="radio" data-k="rtype" data-v="' + v + '"><i aria-hidden="true"></i><span><b>' + t + '</b><small>' + s + '</small></span></button>';
-const ORG_HTML = '<div class="rso" role="group" aria-labelledby="rsoT"><div class="rso-h"><b id="rsoT">Resale setup</b><p>Set how tickets for this event can be resold. The phone follows it right away.</p></div>'
-  + '<div class="rso-f"><span class="in-k">When resale opens</span><div class="rso-opts" role="radiogroup" aria-label="When resale opens">'
-  + ORG_OPT('def', 'Automatically', 'Opens when 65% of tickets are sold') + ORG_OPT('org', 'When I open it', 'You turn resale on when you are ready') + ORG_OPT('off', 'Never', 'Tickets for this event can’t be resold') + '</div></div>'
+const ORG_HTML = '<div class="rso" role="group" aria-labelledby="rsoT"><div class="rso-h"><b id="rsoT">Resell setup</b><p>Set how tickets for this event can be resold. The phone follows it right away.</p></div>'
+  + '<div class="rso-f"><span class="in-k">When resell opens</span><div class="rso-opts" role="radiogroup" aria-label="When resell opens">'
+  + ORG_OPT('def', 'Automatically', 'Opens when 65% of tickets are sold') + ORG_OPT('org', 'When I open it', 'You turn resell on when you are ready') + ORG_OPT('off', 'Never', 'Tickets for this event can’t be resold') + '</div></div>'
   + '<div class="rso-f rso-def"><span class="in-k">Tickets sold</span><div class="rso-bar" aria-hidden="true"><i></i><em></em></div><div class="rso-seg" role="radiogroup" aria-label="Tickets sold">'
   + [['low', 'Under 65%'], ['high', '65% or more'], ['out', 'Sold out']].map(([v, l]) => '<button role="radio" data-k="rstage" data-v="' + v + '">' + l + '</button>').join('') + '</div></div>'
-  + '<button class="rso-sw" role="switch"><span><b>Resale open</b><small class="rso-sub"></small></span><i aria-hidden="true"></i></button>'
+  + '<button class="rso-sw" role="switch"><span><b>Resell open</b><small class="rso-sub"></small></span><i aria-hidden="true"></i></button>'
   + '<div class="rso-st" role="status"><i aria-hidden="true"></i><span><b></b><small></small></span></div></div>';
-const ORG_ST = (open, t) => open ? ['Resale is open', 'Resellers can list tickets. Buyers find them on the Resell tab.']
-  : t === 'def' ? ['Resale opens at 65% sold', 'Resellers and buyers see that it opens later.']
-  : t === 'org' ? ['Resale is closed', 'Resellers and buyers can ask to be notified.']
-  : ['No resale for this event', 'The Resell button explains that resale isn’t available.'];
+const ORG_ST = (open, t) => open ? ['Resell is open', 'Resellers can list tickets. Buyers find them on the Resell tab.']
+  : t === 'def' ? ['Resell opens at 65% sold', 'Resellers and buyers see that it opens later.']
+  : t === 'org' ? ['Resell is closed', RX().stage === 'low' ? 'Resellers can ask to be notified. Buyers can from 65% sold.' : 'Resellers and buyers can ask to be notified.']
+  : ['No resell for this event', 'Resellers see that resell isn’t available.'];
 const setTxt = (n, t) => { if (n && n.textContent !== t) n.textContent = t; };
 const setAttr = (n, k, v) => { v = String(v); if (n && n.getAttribute(k) !== v) n.setAttribute(k, v); };
 document.addEventListener('click', e => {
@@ -114,7 +114,7 @@ const btn = (kind, act, label, extra) => '<button class="u3-btn u3-btn--' + kind
 // and returns the Bookings index of order `no`. It runs at load and whenever the Existing design saves an order.
 const ebBook = d => { const ev = RLISTS.EV[d.ev] || RLISTS.EV.elissa, tk = EBUY.tickets(d), types = [...new Set(tk.map(t => t.type))];
   const o = { order: d.no, seen: !!d.seen /* the New tag; isNew (set by UBOOK.add) is what lists it */, name: ev.name, img: '../existing/assets/' + ev.poster /* Bookings adds "assets/"; the poster sits in existing/assets */, date: ev.when, venue: ev.edp.place, tn: types.length === 1 ? types[0] : 'Tickets', bs: 'Seated ticket', inc: ['entry', 'seat'] };
-  o.tickets = tk.map((t, j) => ({ id: 'el' + d.no + '_' + j, num: 'WBK-26-' + d.no.slice(-5) + '-0' + (j + 1), tier: t.tone === 'r' || /VIP/.test(t.code) ? 'vip' : 'prem', tn: t.type, bt: t.type, bs: 'Seated ticket', inc: o.inc, kind: d.resale ? 'resale' : 'primary' /* bought from a fan: the app's resale tag */, seat: { blk: t.section, row: t.row, seat: t.seat }, paid: t.price, qr: 58000 + j, extras: [] }));
+  o.tickets = tk.map((t, j) => ({ id: 'el' + d.no + '_' + j, num: 'WBK-26-' + d.no.slice(-5) + '-0' + (j + 1), tier: t.tone === 'r' || /VIP/.test(t.code) ? 'vip' : 'prem', tn: t.type, bt: t.type, bs: 'Seated ticket', inc: o.inc, kind: d.resale ? 'resale' : 'primary' /* bought from a fan: the app's resell tag */, seat: { blk: t.section, row: t.row, seat: t.seat }, paid: t.price, qr: 58000 + j, extras: [] }));
   return o; };
 const EB_IDX = {};   // order no -> DS3 Bookings index
 // the resell demo (?demo=resell): each phone has its own bookings (who: seller or buyer), apart from the prototype's own
@@ -146,6 +146,13 @@ const SEND_IC = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" str
 function mt2More() {
   if (!window.SCREENS) return;
   const row = (act, icon, title, sub) => '<button class="li-row" style="width:100%" data-act="' + act + '"><div class="more-ic">' + icon + '</div><div class="rowtxt"><b>' + title + '</b><small style="font-size:12px;line-height:16px">' + sub + '</small></div>' + ic('chevR', 16) + '</button>';
+  // resale can still open: the row says so, with Notify me / Alert on on the right (the same alert sheet). Never for this event: the row says so, with no button or arrow (nothing to wait for or to open). A gift, bought on resale
+  // or under refund keep the plain row: waiting would not help, so its sheet says why
+  const evOnly = ids => RX().why === 'ev' && !allBought(ids);   // nothing about the tickets themselves stops it
+  const notYet = ids => { const r = RX(); return r.t !== 'off' && !r.on && evOnly(ids); }, never = ids => RX().t === 'off' && evOnly(ids);
+  const infoRow = (sub, end) => '<div class="li-row rs-wait"><div class="more-ic">' + ic('tresale', 24) + '</div><div class="rowtxt"><b>Resell tickets</b><small style="font-size:12px;line-height:16px">' + sub + '</small></div>' + end + '</div>';
+  const neverRow = () => infoRow('Resell isn’t available for this event', '');
+  const waitRow = () => { const on = RX().alert; return infoRow('Resell isn’t open yet', '<button class="rll-notify' + (on ? ' on' : '') + '" data-act="rs_rownotify" aria-pressed="' + on + '">' + (on ? BELL_ON + 'Alert on' : BELL_OFF + 'Notify me') + '</button>'); };
   ['umt', 'uev'].forEach(k => { const f = SCREENS[k]; if (!f) return;
     SCREENS[k] = function () {
       const t = document.createElement('template'); t.innerHTML = f.apply(this, arguments);
@@ -161,7 +168,7 @@ function mt2More() {
           c.setAttribute('aria-label', (c.getAttribute('aria-label') || 'Ticket') + '. View ticket details'); });
         const first = m.querySelector('.mt2-slide'), sent = window.__uCtx && window.__uCtx().evFrom;
         const rows = [acts.has('u_send') && row('u_send', SEND_IC, 'Send tickets', 'Give tickets to friends or family'),
-          acts.has('u_resell') && row('u_resell', ic('tresale', 24), 'Resell tickets', 'List tickets you can’t use'),
+          acts.has('u_resell') && (notYet(slides.map(sl => sl.dataset.id)) ? waitRow() : never(slides.map(sl => sl.dataset.id)) ? neverRow() : row('u_resell', ic('tresale', 24), 'Resell tickets', 'List tickets you can’t use')),
           first && !sent && row('rs_ordinv" data-id="' + first.dataset.id, ic('doc', 24), 'Order and invoice', 'See your order and download the invoice')].filter(Boolean);
         if (rows.length) m.insertAdjacentHTML('afterend', '<div class="sec-blk mt2-more"><div class="h18" style="margin-bottom:16px">More actions</div><div class="moreacts">' + rows.join('<div class="divider"></div>') + '</div></div>');
       });
@@ -203,10 +210,10 @@ function demoDs3() {
   const sendListed = () => { const box = document.querySelector('.us-empty'); if (!box || box.dataset.rs || !window.RS_BOOK.length || !window.__uCtx) return;
     const U = window.__uCtx().U, on = new Set((U.rlist || []).flatMap(l => l.ids || [])), n = window.RS_BOOK.filter(id => on.has(id)).length; if (!n) return;
     const p = box.querySelector('p'), all = n === window.RS_BOOK.length;
-    p.textContent = all ? (n === 1 ? 'Your ticket is listed for resale. Remove the listing to send it.' : 'Your ' + n + ' tickets are listed for resale. Remove a listing to send a ticket.')
-      : (n === 1 ? '1 ticket is listed for resale.' : n + ' tickets are listed for resale.') + ' The others are checked in. Remove a listing to send a ticket.';
+    p.textContent = all ? (n === 1 ? 'Your ticket is listed for resell. Remove the listing to send it.' : 'Your ' + n + ' tickets are listed for resell. Remove a listing to send a ticket.')
+      : (n === 1 ? '1 ticket is listed for resell.' : n + ' tickets are listed for resell.') + ' The others are checked in. Remove a listing to send a ticket.';
     p.insertAdjacentHTML('afterend', '<button class="u3-btn u3-btn--tertiary u3-btn--m us-rsbtn" data-act="rs_mylist">Manage listings</button>'); box.dataset.rs = '1'; };
-  const d00 = window.draw; window.draw = function () { const r = d00.apply(this, arguments); try { sendBar2(); } catch (e) {} try { sendListed(); } catch (e) {} try { document.querySelectorAll('#screen .tp-card .tp-tags .tag').forEach(t => { if (t.textContent === 'Resale') t.textContent = 'Bought on resale'; }); } catch (e) {} return r; };   // the buyer's resale tickets
+  const d00 = window.draw; window.draw = function () { const r = d00.apply(this, arguments); try { sendBar2(); } catch (e) {} try { sendListed(); } catch (e) {} try { document.querySelectorAll('#screen .tp-card .tp-tags .tag').forEach(t => { if (t.textContent === 'Resell') t.textContent = 'Bought on resell'; }); } catch (e) {} return r; };   // the buyer's resell tickets
   if (WHO !== 'seller') return;
   // a DS3 ticket id (ebBook: el<order>_<n>) -> its order and ticket
   const ticketOf = id => { const m = /^el(.+)_(\d+)$/.exec(id); if (!m) return null; const o = EBUY.orders().find(x => x.no === m[1]); return o ? { o, t: EBUY.tickets(o)[+m[2]] } : null; };
@@ -226,29 +233,29 @@ function demoDs3() {
     if (keep.length !== m.length) { try { localStorage.setItem(RLISTS.MKEY, JSON.stringify(keep)); } catch (e) {} }
     return changed;
   };
-  // sold tickets: the "Listed for sale" row under the ticket becomes "Sold on resale" (added there when the row is gone after a
+  // sold tickets: the "Listed for resale" row under the ticket becomes "Sold on resale" (added there when the row is gone after a
   // reload), the Listed tag reads Sold, and Send tickets goes once every ticket in the booking is sold
   // sold tickets, by seat and row in the listing's order (holds after a reload, as existing/js/resell.js withListings does)
   const soldOf = () => { const s = {}; RLISTS.market().filter(x => x.seller === SELLER && x.sold).forEach(x => { const o = EBUY.orders().find(y => y.no === x.book); if (!o) return;
     EBUY.tickets(o).forEach((t, j) => { if ((x.tk || []).some(k => String(k.seat) === String(t.seat) && String(k.row) === String(t.row))) s['el' + o.no + '_' + j] = x; }); }); return s; };
   const veil = () => { const cards = [...document.querySelectorAll('#screen .tp-card[data-id]')]; if (!cards.length) { document.body.classList.remove('rs-allsold'); return; }
     // tickets bought from a fan: the app's Resale tag says it in full
-    cards.forEach(c => c.querySelectorAll('.tp-tags .tag').forEach(t => { if (t.textContent === 'Resale') t.textContent = 'Bought on resale'; }));
+    cards.forEach(c => c.querySelectorAll('.tp-tags .tag').forEach(t => { if (t.textContent === 'Resell') t.textContent = 'Bought on resell'; }));
     const s = soldOf(), fmt = v => sar(v.toLocaleString('en', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }));
     // a listing's tickets sit in one .tp-grp with their row; an unlisted ticket (after a reload) is a card on its own
     const groups = new Map(); cards.filter(c => s[c.dataset.id]).forEach(c => { const k = c.closest('.tp-grp') || 'loose'; groups.set(k, (groups.get(k) || []).concat(c)); });
     groups.forEach((sold, g) => {
       if (g !== 'loose' && g.querySelector('.rs-lc-sold')) return;
       // a sold ticket is no longer the reseller's: no QR (the button goes, and the card no longer opens it)
-      sold.forEach(c => { c.classList.add('rs-sold'); c.querySelectorAll('.tp-qr').forEach(q => q.remove()); ['data-act', 'role', 'tabindex'].forEach(k => c.removeAttribute(k)); c.setAttribute('aria-label', c.getAttribute('aria-label').replace(/\. Show QR$/, '. Sold on resale')); const tag = '<span class="tag l u-pill rs-soldtag">Sold</span>', tg = c.querySelector('.tp-tags');
+      sold.forEach(c => { c.classList.add('rs-sold'); c.querySelectorAll('.tp-qr').forEach(q => q.remove()); ['data-act', 'role', 'tabindex'].forEach(k => c.removeAttribute(k)); c.setAttribute('aria-label', c.getAttribute('aria-label').replace(/\. Show QR$/, '. Sold on resell')); const tag = '<span class="tag l u-pill rs-soldtag">Sold</span>', tg = c.querySelector('.tp-tags');
         if (!tg) c.querySelector('.tp-no').insertAdjacentHTML('beforebegin', '<span class="tp-tags">' + tag + '</span>'); else tg.innerHTML = tag; });
-      const x = s[sold[0].dataset.id], row = '<span class="sm-tile uc-art tp-lc-ic rs-lc-ic" aria-hidden="true">' + ic('check', 20) + '</span><span class="tp-lc-tx"><b>Sold on resale</b><small>Bought by ' + (x.buyer || 'a fan') + ' · You get ' + fmt(Math.round(x.each * sold.length * 100) / 100) + '</small></span>';
+      const x = s[sold[0].dataset.id], row = '<span class="sm-tile uc-art tp-lc-ic rs-lc-ic" aria-hidden="true">' + ic('check', 20) + '</span><span class="tp-lc-tx"><b>Sold on resell</b><small>Bought by ' + (x.buyer || 'a fan') + ' · You get ' + fmt(Math.round(x.each * sold.length * 100) / 100) + '</small></span>';
       let lc = g !== 'loose' ? g.querySelector('.tp-lc') : null;
       // no row (the listing isn't in this phone's memory): group the card with a new row, as a listed ticket is
       if (!lc) { const last = sold[sold.length - 1], grp = last.closest('.tp-grp') || (() => { const d = document.createElement('div'); d.className = 'tp-grp'; d.dataset.tier = last.dataset.tier || ''; last.before(d); sold.forEach(c => d.appendChild(c)); return d; })();
         grp.insertAdjacentHTML('beforeend', '<div class="tp-lc"></div>'); lc = grp.lastElementChild; }
       lc.className = 'tp-lc tp-lc-first rs-lc rs-lc-sold'; ['role', 'tabindex', 'data-act', 'data-id'].forEach(k => lc.removeAttribute(k));
-      lc.setAttribute('aria-label', 'Sold on resale to ' + (x.buyer || 'a fan')); lc.innerHTML = row; });
+      lc.setAttribute('aria-label', 'Sold on resell to ' + (x.buyer || 'a fan')); lc.innerHTML = row; });
     // nothing left to send (css/resale-setup.css)
     const all = cards.every(c => s[c.dataset.id]); document.body.classList.toggle('rs-allsold', all);
     document.querySelectorAll('.u-sendbar').forEach(b => { if (all) b.style.setProperty('display', 'none', 'important'); else b.style.removeProperty('display'); }); };
@@ -258,37 +265,34 @@ function demoDs3() {
 }
 setTimeout(ebSync, 0);   // after upgrades.js has made UBOOK
 
-// Notify me and its "alert on" state (U.resellAlert, toggled by u_resellnotify in upgrades.js).
-// Like every Notify me: tap it and the same button turns into Alert on (pink border, dark pink fill, the pink filled bell
-// window.BELL_ON from js/resale-lists.js; styles .al-cta in css/event-buy.css); tap Alert on to turn it off
-const BELL_ON20 = () => (window.BELL_ON || '').replace('width="18" height="18"', 'width="20" height="20"');
-const notify = (no, r) => r.alert
-  ? { line: p('Your alert is on. We’ll tell you if resale opens.', 1), foot: btn('cta al-cta on', 'u_resellnotify', BELL_ON20() + 'Alert on', ' style="gap:var(--sp-2)" aria-pressed="true"') }   // one button: the X closes the sheet
-  : { line: '', foot: btn('cta al-cta', 'u_resellnotify', BELL + 'Notify me', ' style="gap:var(--sp-2)" aria-pressed="false"') + btn('tertiary', 'sheetx', no) };
-// Turning the alert on: the bell rings, then the sheet closes by itself (no Done button). Reopened later, it shows Alert on alone, to turn it off
-{ const prevVI = window.venueIntercept;
-  window.venueIntercept = function (a, el) {
-    if (a === 'u_resellnotify') { const U = window.__uCtx && window.__uCtx().U, was = !!(U && U.resellAlert), r = prevVI ? prevVI(a, el) : false;
-      if (U && !was && U.resellAlert) setTimeout(() => { if (S.sheet === 'uresell' && U.resellAlert) { const x = document.querySelector('.drawer [data-act="sheetx"]'); if (x) x.click(); else { S.sheet = null; draw(); } } }, 1100);
-      return r; }
-    return prevVI ? prevVI(a, el) : false;
-  }; }
-const BOUGHT_WHY = ['It was a gift from the organiser', 'You bought it on resale', 'You’ve asked for a refund'];
+// "Your alert is on": the sheet every resale Notify me opens, seller and buyer (the Existing design has the same one, existing/js/resell.js
+// alertSheet). Built on the centred confirm sheet (.u-confirm). X or a tap outside closes it; Alert on opens it again, to turn it off.
+// S.bell: 'sell' (seller, U.resellAlert), 'org' (buyer, tell me if resale opens, U.buyerAlert), 'listed' (buyer, nothing listed yet, S.rlAlert), 'tn' (Tribute Night, S.e.notify)
+const IF_ORG = 'If the organiser opens resell';
+const alertSheet = k => '<div class="drawer u-sheet u-confirm rs-bellsh" role="dialog" aria-labelledby="uSheetT">' + bi('close', 'sheetx') + '<div class="db u-cf"><span class="u-cf-ic" aria-hidden="true">' + (window.BELL_ON || '') + '</span><div class="u-cf-t" id="uSheetT">Your alert is on</div>'
+  + '<p class="u-cf-p">' + (k === 'listed' ? 'When tickets are listed' : k === 'sell' && RX().t === 'def' ? 'When resell opens' : IF_ORG) + ', we’ll tell you by push notification, WhatsApp and email.</p><p class="u-cf-p">' + (k === 'sell' ? 'Then you can list your ticket for resell.' : 'Then you can buy a resell ticket.') + '</p></div>'
+  + '<div class="u-cf-b"><button class="btn sec" data-act="rs_belloff" data-k="' + k + '">Turn off alert</button></div></div>';
+// saved with the prototype's settings, so it is still on when they come back (both designs read it)
+const saveAlert = (key, on) => { U()[key] = on; let c = {}; try { c = JSON.parse(localStorage.getItem('wbk.tu.v1')) || {}; } catch (e) {} c[key] = on; try { localStorage.setItem('wbk.tu.v1', JSON.stringify(c)); } catch (e) {} };
+const setBuyer = on => saveAlert('buyerAlert', on);
+const openBell = k => { const sc = document.querySelector('#screen .ebk, #screen .rll, #screen .body'), y = sc ? sc.scrollTop : 0; S.bell = k; S.sheet = 'rsbell'; draw(); const n = document.querySelector('#screen .ebk, #screen .rll, #screen .body'); if (n) n.scrollTop = y; };
+const BOUGHT_WHY = ['It was a gift from the organiser', 'You bought it on resell', 'You’ve asked for a refund'];
 // Were these tickets bought on resale (a booking made on the Resell lists, d.resale)? The tapped ticket, else the open booking's tickets
-const boughtOnResale = el => { const ids = el && el.dataset && el.dataset.id ? [el.dataset.id] : [...document.querySelectorAll('#screen .tp-card[data-id]')].map(c => c.dataset.id);
-  const nos = ids.map(id => (/^el(.+)_\d+$/.exec(id) || [])[1]).filter(Boolean), os = window.EBUY ? EBUY.orders() : [];
+const allBought = ids => { const nos = ids.map(id => (/^el(.+)_\d+$/.exec(id) || [])[1]).filter(Boolean), os = window.EBUY ? EBUY.orders() : [];
   return !!nos.length && nos.length === ids.length && nos.every(no => (os.find(o => o.no === no) || {}).resale); };
+const boughtOnResale = el => allBought(el && el.dataset && el.dataset.id ? [el.dataset.id] : [...document.querySelectorAll('#screen .tp-card[data-id]')].map(c => c.dataset.id));
 function resellSheet() {
   const r = RX();
   // bought on resale (u_resell): always this sheet, in every setup (the Existing design shows the same, existing/js/resell.js V.rclosed)
   if (window.RS_WHY === 'resale') return sheet('This ticket can’t be resold', '<div class="rs-bought">' + p('This can happen when:') + ul(BOUGHT_WHY) + p('Your ticket is still valid for entry.', 1) + '</div>', btn('primary', 'sheetx', 'Back'));
   const got = btn('primary', 'sheetx', 'Got it');
   if (r.why === 'gift') return sheet('This ticket can’t be resold', p('It was a gift from the organiser, and gifts can’t be resold. Your ticket is still valid.'), got);
-  if (r.why === 'resale') return sheet('This ticket can’t be resold', p('You bought it on resale, and the organiser doesn’t allow it to be resold again. Your ticket is still valid.'), got);
+  if (r.why === 'resale') return sheet('This ticket can’t be resold', p('You bought it on resell, and the organiser doesn’t allow it to be resold again. Your ticket is still valid.'), got);
   if (r.why === 'refund') return sheet('Your refund is in progress', p('You can’t resell this ticket while your refund request is open.'), btn('primary', 'rsx_refund', 'View refund') + btn('tertiary', 'sheetx', 'Got it'));
-  if (r.t === 'off') return sheet('Resale isn’t available', p('The organiser doesn’t allow resale for this event. Your ticket is still valid.'), got);
-  const n = notify('Not now', r);
-  return sheet('Resale isn’t open yet', p(r.t === 'def' ? 'Resale opens when more tickets for this event sell. Your ticket is still valid.' : 'The organiser hasn’t opened resale for this event. Your ticket is still valid.') + (n.line || p('Get an alert when resale opens.', 1)), n.foot);
+  if (r.t === 'off') return sheet('Resell isn’t available', p('The organiser doesn’t allow resell for this event. Your ticket is still valid.'), got);
+  if (r.alert) return alertSheet('sell');   // Notify me was tapped: this sheet turns into "Your alert is on"
+  return sheet('Resell isn’t open yet', p(r.t === 'def' ? 'Resell opens when more tickets for this event sell. Your ticket is still valid.' : 'The organiser hasn’t opened resell for this event. Your ticket is still valid.') + p('Get an alert when resell opens.', 1),
+    btn('cta al-cta', 'u_resellnotify', BELL + 'Notify me', ' style="gap:var(--sp-2)" aria-pressed="false"') + btn('tertiary', 'sheetx', 'Not now'));
 }
 
 function init() {
@@ -332,10 +336,11 @@ function init() {
   // Resell lists for one event (markup shared with the existing design: js/resale-lists.js)
   SCREENS.rll = function () {
     const ev = RLISTS.EV[S.rlId] || RLISTS.EV.tribute;
-    return RLISTS.html({ closed: DEMO && S.rlId === 'elissa' && S.rlBuy == null && !evOpen() ? RX().t : '', alert: S.rlAlert, id: S.rlId, tab: S.rlTab || 'detail', more: S.rlMore, buy: S.rlBuy, terms: S.rlTerms, termsErr: S.rlTermsErr, method: S.rlPay, edp: S.rlEdp && { about: S.rlAbout, faq: S.rlFaq }, eb: S.rlEdp && S.eb }, { a: 'data-act', scroll: 'body', A: EA, R: 'assets/', back: 'rl_back', logos: PAYLOGOS, tint: RLISTS.color(EA + ev.poster),
+    return RLISTS.html({ closed: DEMO && S.rlId === 'elissa' && S.rlBuy == null && !evOpen() ? RX().t : '', alert: evOpen() || S.rlId !== 'elissa' ? S.rlAlert : !!U().buyerAlert, id: S.rlId, tab: S.rlTab || 'detail', more: S.rlMore, buy: S.rlBuy, terms: S.rlTerms, termsErr: S.rlTermsErr, method: S.rlPay, edp: S.rlEdp && { about: S.rlAbout, faq: S.rlFaq }, eb: S.rlEdp && S.eb }, { a: 'data-act', scroll: 'body', A: EA, R: 'assets/', back: 'rl_back', logos: PAYLOGOS, tint: RLISTS.color(EA + ev.poster),
       sar: n => sar(n), pay: PAYLOGOS.map(p => '<span class="pl">' + p + '</span>').join('') });
   };
   SHEETS.uresell = resellSheet;
+  SHEETS.rsbell = () => alertSheet(S.bell);
   elSummary(); mt2More();
   setTimeout(demoDs3, 0);   // after ebSync has run
   // Resell demo: when the organiser opens resale, the phone locks and shows a webook push and an email (the iOS lock screen
@@ -348,8 +353,8 @@ function init() {
     return { tix: (x.n === 1 ? '1 ' + x.label + ' ticket' : x.n + ' ' + x.label + ' tickets'), money }; };
   SCREENS.rsopen = function () {
     const ev = 'Elissa & Wael Jassar Concert', buyer = LOCK_WHO === 'buyer', l = buyer && newest();
-    const push = buyer ? (l ? l.tix : 'Tickets') + ' for ' + ev + ' just went on resale.' : 'Resale is open for ' + ev + '. List the tickets you can’t use.';
-    const mail = buyer ? 'webook.com: New resale tickets for ' + ev + '.' : 'webook.com: Resale is open. You can now list your ' + ev + ' tickets.';
+    const push = buyer ? (l ? l.tix : 'Tickets') + ' for ' + ev + ' just went on resell.' : 'Resell is open for ' + ev + '. List the tickets you can’t use.';
+    const mail = buyer ? 'webook.com: New resell tickets for ' + ev + '.' : 'webook.com: Resell is open. You can now list your ' + ev + ' tickets.';
     const date = typeof rDate === 'function' ? rDate() : 'Thursday, December 17', time = typeof nowClock === 'function' ? nowClock() : '9:41';
     return '<div class="vno fnl rs-lock"><img class="vl-lock" src="assets/lock-icon.png" alt="Locked"><div class="vl-date">' + date + '</div><div class="vl-time">' + time + '</div><div class="fnts">'
       + '<button class="fnt" data-act="rs_lockopen"><span class="vl-ic">WBK</span><span class="vl-tx"><b>webook.com</b><small>' + push + '</small></span><em>now</em></button>'
@@ -360,15 +365,15 @@ function init() {
   SCREENS.rsopenmail = function () {
     const buyer = LOCK_WHO === 'buyer', ev = 'Elissa & Wael Jassar Concert', l = buyer && newest();
     const [t, p, cta, note] = buyer
-      ? ['New resale tickets for ' + ev, 'A fan listed ' + (l ? l.tix + ' for ' + l.money + ' in total, fees included' : 'tickets') + '. The price is capped by the organiser.', 'See tickets', 'Tickets are sold first come, first served.']
-      : ['Resale is open for your event', 'You can now list the ' + ev + ' tickets you can’t use. Buyers see them on the Resell tab.', 'View my tickets', 'You get paid when your tickets sell. Unsold tickets stay yours.'];
+      ? ['New resell tickets for ' + ev, 'A fan listed ' + (l ? l.tix + ' for ' + l.money + ' in total, fees included' : 'tickets') + '. The price is capped by the organiser.', 'See tickets', 'Tickets are sold first come, first served.']
+      : ['Resell is open for your event', 'You can now list the ' + ev + ' tickets you can’t use. Buyers see them on the Resell tab.', 'View my tickets', 'You get paid when your tickets sell. Unsold tickets stay yours.'];
     const back = typeof wi === 'function' ? wi('chevron-left', 24) : '‹';
     return '<div class="u3 u3-mail"><div class="u3-mail__bar"><button class="u3-mail__back" data-act="rs_mailback">' + back + '<span>Inbox</span></button></div><div class="u3-mail__scroll">'
       + '<div class="u3-mail__head"><p class="u3-t-title-body u3-c1">' + t + '</p><div class="u3-mail__from"><img src="assets/app-icon.png" alt="" width="40" height="40"><div><b class="u3-t-body-bold u3-c1">webook</b><span class="u3-t-body-s u3-c2">To: you</span></div><span class="u3-t-body-s u3-c2">now</span></div></div>'
       + '<div class="u3-mail__body"><img class="u3-mail__poster" src="existing/assets/elissa.jpg" alt="' + ev + '"><h1 class="u3-t-title-m u3-c1">' + t + '</h1>'
       + '<p class="u3-t-body u3-c1">' + p + '</p><p class="u3-t-body-s u3-c2">' + ev + ' · Thu 17 Dec · 10:00 PM · Abu Bakr Salem Stage, Riyadh</p>'
       + '<button class="u3-btn u3-btn--primary u3-btn--l u3-btn--full" data-act="rs_lockopen">' + cta + '</button>'
-      + '<div class="u3-mail__foot"><p class="u3-t-body-s u3-c2">' + note + '</p><p class="u3-t-body-s u3-c2">' + (buyer ? 'You get this email because you follow resale for this event.' : 'You get this email because you have tickets for this event.') + '</p></div></div></div></div>';
+      + '<div class="u3-mail__foot"><p class="u3-t-body-s u3-c2">' + note + '</p><p class="u3-t-body-s u3-c2">' + (buyer ? 'You get this email because you follow resell for this event.' : 'You get this email because you have tickets for this event.') + '</p></div></div></div></div>';
   };
   // the reseller's newest Elissa booking, open on its tickets (DS3); none yet: Bookings stays open
   window.RS_OPENBOOK = () => { const o = DEMO && window.EBUY && EBUY.orders().find(d => d.ev === 'elissa' && (d.who || '') === WHO); const i = o ? ebSync(o.no) : null; if (i != null) UBOOK.open(i); };
@@ -401,7 +406,7 @@ function init() {
         tk: x && x.tk ? x.tk : Array.from({ length: r[4] }, (_, j) => ({ type: r[3].replace(/^Section /, ''), code: r[0][0], section: r[2], row: 'K', seat: 14 + j, price: Math.round(r[5] / r[4] * 100) / 100 })) }, WHO);
       if (o && S.rlId === 'elissa') { S.ebBk = ebSync(o.no); S.e = Object.assign(eNew(), { zone: 'el', el: o, pm: o.method, bk: S.ebBk }); S.sheet = null; S.screen = 'etproc'; draw();
         setTimeout(() => { if (S.screen !== 'etproc') return; S.screen = 'etdone'; draw(); const sc = document.querySelector('#screen .body'); if (sc) sc.scrollTop = 0; }, 1600); return true; }
-      if (o) ebSync(); draw(); if (typeof toast === 'function') toast('Payment successful', 'You bought ' + (n === 1 ? '1 ticket' : n + ' tickets') + (x ? ' from ' + x.seller : ' on resale') + '. They’re in Bookings.'); return true; }
+      if (o) ebSync(); draw(); if (typeof toast === 'function') toast('Payment successful', 'You bought ' + (n === 1 ? '1 ticket' : n + ' tickets') + (x ? ' from ' + x.seller : ' on resell') + '. They’re in Bookings.'); return true; }
     if (a === 'rs_demobk') { const i = ebSync(el.dataset.no); if (i != null) UBOOK.open(i); else if (typeof toast === 'function') toast('Listing details open here', ''); return true; }
     if (a === 'rl_back') { if (S.rlBuy != null) S.rlBuy = null; else if (S.rlFrom) S.rlEdp = true; else S.screen = 'rsl'; draw(); return true; }
     if (a === 'rl_tab') { S.rlTab = el.dataset.t; draw(); return true; }
@@ -416,12 +421,20 @@ function init() {
     if (a === 'rl_edpback' || a === 'rl_edpresell') { S.rlEdp = false; draw(); if (a === 'rl_edpresell') top(); return true; }
     if (a === 'rl_edpabout') { S.rlAbout = !S.rlAbout; draw(); return true; }
     if (a === 'rl_edpfaq') { S.rlFaq = true; draw(); return true; }
-    if (a === 'rl_book') { S.eb = EBUY.fresh(); draw(); top(); return true; }
+    if (a === 'rl_book') { S.eb = Object.assign(EBUY.fresh(), { alert: !!U().buyerAlert }); draw(); top(); return true; }
     // purchase confirmation: × goes back to the event page, View my tickets opens the new booking
     // Elissa confirmation (the app's Summary or Ticket card screen, events.js e.zone 'el'): × goes back to the event page, View tickets opens the booking
     const elDone = S.e && S.e.zone === 'el' && (S.screen === 'etdone');
     if (elDone && a === 'close') { S.e = null; S.screen = 'rll'; S.rlEdp = true; S.sheet = null; draw(); top(); return true; }
     if (S.e && S.e.zone === 'el' && a === 'etickets') { const i = S.e.bk; S.e = null; S.rlEdp = false; S.sheet = null; if (window.UBOOK && i != null) UBOOK.open(i); return true; }
+    // Notify me / Alert on: the alert sheet
+    // seller: the open sheet turns into it. Turning an alert on or off sends no email, only resale opening does
+    if (a === 'u_resellnotify') { saveAlert('resellAlert', true); draw(); return true; }
+    if (a === 'eb_alert' && S.eb) { setBuyer(true); S.eb.alert = true; openBell('org'); return true; }
+    if (a === 'rs_rownotify') { saveAlert('resellAlert', true); openBell('sell'); return true; }   // Tickets page V2, More actions
+    if (a === 'enotify' && S.e) { S.e.notify = true; openBell('tn'); return true; }
+    if (a === 'rs_belloff') { const k = el.dataset.k; if (k === 'sell') { saveAlert('resellAlert', false); } else if (k === 'org') { setBuyer(false); if (S.eb) S.eb.alert = false; } else if (k === 'listed') S.rlAlert = false; else if (S.e) S.e.notify = false;
+      S.sheet = null; draw(); if (typeof toast === 'function') toast('Alert turned off', 'We won’t tell you when ' + (k === 'listed' ? 'tickets are listed' : 'resell opens')); return true; }
     // general sale steps (js/event-buy.js)
     if (a.startsWith('eb_') && S.eb) {
       const r = EBUY.act(a, el, S.eb); if (!r) return false;
@@ -435,7 +448,7 @@ function init() {
         setTimeout(() => { if (S.screen !== 'etproc') return; S.screen = 'etdone'; draw(); const sc = document.querySelector('#screen .body'); if (sc) sc.scrollTop = 0; }, 1600); return true; }
       draw(); if (r === 'top' || r === 'resell' || r === 'paid') { const sc = document.querySelector('#screen .ebk, #screen .rll'); if (sc) sc.scrollTop = 0; } return true;
     }
-    if (a === 'rl_alert') { S.rlAlert = !S.rlAlert; draw(); if (S.rlAlert && typeof toast === 'function') toast('We’ll let you know', 'You’ll get a notification when tickets are listed'); return true; }   // empty Resell lists
+    if (a === 'rl_alert') { if (evOpen() || S.rlId !== 'elissa') { S.rlAlert = true; openBell('listed'); } else { setBuyer(true); openBell('org'); } return true; }   // empty or closed Resell lists
     if (a === 'rl_more') { S.rlMore = true; draw(); return true; }
     if (a === 'rl_toast') { if (typeof toast === 'function') toast(el.dataset.m, ''); return true; }
     // tickets bought on resale can't be listed again: Resell shows why (the "bought on resale" reason), whatever the setup says

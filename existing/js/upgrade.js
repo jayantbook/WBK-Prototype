@@ -43,7 +43,7 @@ const introSheet = (go, no) => {
   store().__exIntroSeen = true;
   return `<div class="dim"><div class="bs xi" role="dialog" aria-labelledby="xiT"><div class="grab"></div>
     <h3 id="xiT">Upgrade your tickets</h3><p>Choose your tickets, pick a higher tier and pay only the price difference.</p>
-    <small>Resale and transferred tickets can’t be upgraded.</small>
+    <small>Resell and transferred tickets can’t be upgraded.</small>
     <div class="foot"><button class="btn pink" data-a="${go}">Select tickets</button><button class="btn" data-a="${no}">Not now</button></div></div></div>`;
 };
 V.upintro = () => V.details() + introSheet('u-select', 'details');

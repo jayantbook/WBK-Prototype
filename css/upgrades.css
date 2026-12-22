@@ -739,7 +739,8 @@ img.ub-art{flex:none;aspect-ratio:1/1}.mt-hero img.ub-art{width:72px;height:72px
 .u-sheet.u-fs[data-tier="ga1"]{--bd1:var(--bg-info-strong);--bd2:var(--bg-primary);--bdn:var(--bg-info-strong)}
 .u-sheet.u-fs .dh{color:var(--bg-inverse)}.u-sheet.u-fs .dh small{color:color-mix(in srgb,var(--bg-inverse) 75%,transparent)}
 .u-sheet.u-fs .dh .bi{background:color-mix(in srgb,var(--bg-inverse) 14%,transparent)!important;color:var(--bg-inverse)!important;box-shadow:none!important}
-.pq-body{padding:0 var(--sp-5) var(--sp-6)!important;display:flex;flex-direction:column;gap:var(--sp-4)}
+/* bottom: the last row (Order and invoice) stays clear of the home bar, on a real iPhone too */
+.pq-body{padding:0 var(--sp-5) max(56px,calc(var(--sp-6) + env(safe-area-inset-bottom,0px)))!important;display:flex;flex-direction:column;gap:var(--sp-4)}
 .pq-body>*{flex:none}
 .pq-card{position:relative;background:var(--bg-inverse);color:var(--content-inverse);border-radius:var(--r-xl);padding:var(--sp-5) var(--sp-5) var(--sp-5);box-shadow:0 24px 60px color-mix(in srgb,var(--surface-base) 40%,transparent)}
 .pq-ev{display:flex;gap:var(--sp-3);align-items:center;margin-bottom:var(--sp-3)}
@@ -761,9 +762,6 @@ img.ub-art{flex:none;aspect-ratio:1/1}.mt-hero img.ub-art{width:72px;height:72px
 .pq-kv span{font-size:14px;color:var(--content-tertiary)}.pq-kv b,.pq-kv b *{font-size:15px;font-weight:var(--fw-semibold);color:var(--content-inverse);text-align:end}
 .pq-inc{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:var(--sp-2);padding-top:var(--sp-3);border-top:1.5px dashed color-mix(in srgb,var(--content-inverse) 15%,transparent)}
 .pq-inc span{font-size:12px;line-height:16px;padding:var(--sp-1) var(--sp-3);border-radius:var(--r-full);background:var(--bg-transparent-10);color:var(--content-inverse)}
-.pq-act{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3)}
-.pq-act .btn{gap:var(--sp-2)}
-.pq-act .btn.sec{background:color-mix(in srgb,var(--bg-inverse) 12%,transparent);color:var(--bg-inverse);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bg-inverse) 35%,transparent)}
 .pq-note{display:flex;gap:var(--sp-3);align-items:flex-start;font-size:13px;line-height:18px;color:color-mix(in srgb,var(--bg-inverse) 85%,transparent)}
 .pq-up{min-height:44px;color:var(--bg-inverse);font-weight:var(--fw-semibold);font-size:15px;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2)}
 /* ===== Pass personality per tier ===== */
@@ -4043,8 +4041,6 @@ body:not([data-sub="upgrade"]) #uPanel :has(> .seg[data-k="upIntro"]),body[data-
 .mt2-pg .v2-dot.on{width:28px}
 .mt2-pg .v2-dot.on::before{width:20px;background:var(--u3-content-primary)}
 .mt2-ct{min-width:32px;font-size:13px;line-height:18px;font-weight:var(--fw-medium,500);font-variant-numeric:tabular-nums;color:var(--content-secondary)}
-/* Your ticket sheet: Resell and Send under the ticket (reuses .mt2-act) */
-.pq-act{padding:0;margin:var(--sp-4) 0 0}
 /* V2 tickets page: the whole card opens the ticket's details sheet */
 .mt2-slide>.mt2-card[data-act]{cursor:pointer}
 .mt2-card[data-act]:focus-visible{outline:2px solid var(--content-primary);outline-offset:2px}
