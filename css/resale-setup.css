@@ -334,6 +334,13 @@ body.rs-allsold .u-sendbar{display:none!important}
 .ub-none .u3-btn{margin-top:16px;padding:0 20px}
 /* Resell tickets flow: Send tickets is the bar's primary action (pink CTA); Resell tickets stays secondary on its left */
 #screen .dock.u-sendbar .btn.u-send.rs-sendpri{background:var(--btn-cta-bg);color:var(--btn-cta-content)}
+/* Resell picker, a ticket that can't be resold (gift, bought on resell, refund requested): flat and quiet, its reason where Select would be, and an i button that says more */
+.us-g+.us-no,.us-empty+.us-no{margin-top:var(--sp-2)}
+.us-lst+.us-no{margin-top:var(--sp-4)}
+.us-empty p{text-wrap:balance}
+.us-no .us-card .tp-band,.us-no .us-card .tp-grid{opacity:.5!important}
+#phone #screen .us-no .us-card.tp-card[data-tier]::after,#phone #screen .us-no .us-card.tp-card[data-tier]::before{display:none!important}
+.us-whyb{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-4px -8px -4px 0;border-radius:50%;color:var(--content-secondary)}
 /* Resell and Send pickers, every ticket listed: the listings under the message (upgrades.js pickListed). Same rows as More actions */
 .us-lst{margin-top:var(--sp-4)}
 .us-g+.us-lst{margin-top:var(--sp-8,32px)}   /* some still to pick: the listings are a section of their own, under the tickets */

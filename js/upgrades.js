@@ -2016,8 +2016,15 @@ SHEETS.uwb = function () {
 // ---------- Send tickets ----------
 // Select tickets -> via link or via email -> confirm. Ownership of the tickets moves to the receiver, together with any linked Tap & Play card or wristband.
 let SND = { src: 'ev', ev: 0, ids: [], via: '', email: '', name: '', clear: false, off: {} };   // off: ticket id -> its card stays with the sender
-const sndSrc = () => SND.src === 'ev' ? (OEV[SND.ev] || OEV[0]).tickets : U.tickets.filter(t => t.kind === 'primary' && !t.rep);
-const sndOk = t => !isCI(t) && !rsListed(t.id);   // a checked-in ticket has been used at the gate, and a listed one is up for resale: neither can be sent (or listed again)
+const sndSrc = () => SND.src === 'ev' ? (OEV[SND.ev] || OEV[0]).tickets : U.tickets.filter(t => !t.rep && (t.kind === 'primary' || S.screen === 'rsel'));   // the Resell picker also shows tickets bought on resell, and why they can't be listed
+const sndOk = t => !isCI(t) && !rsListed(t.id) && !(S.screen === 'rsel' && rsWhy(t));   // a checked-in ticket has been used at the gate, and a listed one is up for resale: neither can be sent (or listed again)
+// Why one ticket can't be resold: 'gift', 'resale' (bought on resell), 'refund' (requested), or ''. The sidebar's This ticket gives the reason to the booking's last ticket, or to all of them (js/resale-setup.js, who)
+const rsBook = t => { const o = OEV.find(o => o.tickets.includes(t)); return o ? o.tickets : U.tickets.filter(x => !x.rep); };
+const rsWhy = t => { if (t.gift) return 'gift'; if (t.kind === 'resale') return 'resale'; const c = window.rsxCfg ? rsxCfg() : {}; if (!c.why || c.why === 'ev') return ''; const b = rsBook(t); return c.who === 'all' || b[b.length - 1] === t ? c.why : ''; };
+const RS_WHYTX = { gift: 'Gift from the organiser', resale: 'Bought on resell', refund: 'Refund requested' };
+window.RS_BOOKN = () => (S.screen === 'uev' || (SND.src === 'ev' && S.screen === 'rsel') ? (OEV[S.screen === 'uev' ? U.ev : SND.ev] || OEV[0]).tickets : U.tickets.filter(t => !t.rep)).length;
+// a ticket that can't be resold can't be on sale either: when the sidebar gives it a reason, it leaves its listing and the selection
+window.RS_FIX = () => { U.rlist = (U.rlist || []).map(l => Object.assign({}, l, { ids: l.ids.filter(i => { const t = tk(i); return t && !rsWhy(t); }) })).filter(l => l.ids.length); SND.ids = SND.ids.filter(i => { const t = tk(i); return t && !rsWhy(t); }); };
 const sndSel = () => sndSrc().filter(t => sndOk(t) && SND.ids.includes(t.id));
 const sndGroup = t => t.tn || tname(t.tier);
 // Sending the card is optional (on by default). The Cashless booking keeps its send flow as it was: no switch, the card always goes.
@@ -2052,7 +2059,7 @@ const rsSold = l => !!(l.sold || rsMk(l));   // l.sold: the sidebar's Your listi
 // the sidebar's Resell status switch (js/resale-setup.js). Not listed: no listings. Listed / Resold: the tickets listed so far, or every ticket in the open booking when none is, one listing per ticket type
 window.RS_SET = v => {
   if (v === 'none') U.rlist = [];
-  else { if (!(U.rlist || []).length) { const inEv = S.screen === 'uev' || (SND.src === 'ev' && ['rsel', 'rprice', 'rrev', 'rproc', 'rdone', 'ssel'].includes(S.screen)), all = (inEv ? (OEV[U.ev] || OEV[0]).tickets : U.tickets.filter(t => t.kind === 'primary' && !t.rep)).filter(t => !isCI(t));
+  else { if (!(U.rlist || []).length) { const inEv = S.screen === 'uev' || (SND.src === 'ev' && ['rsel', 'rprice', 'rrev', 'rproc', 'rdone', 'ssel'].includes(S.screen)), all = (inEv ? (OEV[U.ev] || OEV[0]).tickets : U.tickets.filter(t => !t.rep)).filter(t => !isCI(t) && !rsWhy(t));
       U.rlist = [...new Set(all.map(sndGroup))].map(g => ({ ids: all.filter(t => sndGroup(t) === g).map(t => t.id), p: 'same', at: Date.now() })); }
     U.rlist.forEach(l => { if (v === 'sold') l.sold = 1; else delete l.sold; }); }
   SND.ids = []; if (['rprice', 'rrev', 'rproc', 'rdone'].includes(S.screen)) { clearTimeout(window.__st); S.screen = 'rsel'; }   // half way through listing: back to the picker, which shows the new state
@@ -2067,7 +2074,7 @@ function pickListed(all0) {
   const title = !rs ? 'No tickets to send' : rest || some ? 'No tickets left to resell' : sold ? (one ? 'Your ticket is sold' : 'All your tickets are sold') : one ? 'Your ticket is listed' : 'All your tickets are listed';
   const text = sold ? 'There is nothing left to ' + (rs ? 'resell' : 'send') + ' in this booking.'
     : some && !rest ? 'Some are sold. The rest are still listed.' + (rs ? '' : ' Remove a listing to send a ticket.')
-    : rest ? listed + '. ' + (rest === 1 ? 'The other is' : 'The others are') + ' checked in.' + (rs ? '' : ' Remove a listing to send a ticket.')
+    : rest ? listed + '. ' + (rs && all0.some(t => !rsListed(t.id) && !isCI(t)) ? (rest === 1 ? 'The other' : 'The others') + ' can’t be resold.' : (rest === 1 ? 'The other is' : 'The others are') + ' checked in.') + (rs ? '' : ' Remove a listing to send a ticket.')
     : rs ? 'We’ll tell you when ' + (one ? 'it sells' : 'they sell') + '. You can remove ' + (ls.length === 1 ? 'the' : 'a') + ' listing any time before that.'
     : 'Your ' + (one ? 'ticket is' : n + ' tickets are') + ' listed for resell. Remove ' + (one ? 'the listing to send it.' : (ls.length === 1 ? 'the' : 'a') + ' listing to send a ticket.');
   return '<div class="us-empty"><span class="us-empty-ic" aria-hidden="true">' + ic('tresale', 32) + '</span><h2>' + title + '</h2><p>' + text + '</p></div>' + pickRows(all0);
@@ -2083,7 +2090,7 @@ function rsLine(all) {
   return sd ? of(sd) + 'sold' + (ls ? ', ' + ls + be(ls) + 'listed' : '') : ls ? of(ls) + 'listed for resell' : '';
 }
 // the same line for the Resell tickets row on the tickets page (js/resale-setup.js mt2More); counts the tickets the picker counts
-window.RS_LINE = ids => rsLine(ids.map(tk).filter(t => t && (S.screen === 'uev' || (t.kind === 'primary' && !t.rep))));
+window.RS_LINE = ids => rsLine(ids.map(tk).filter(t => t && !t.rep));
 // Your listings: one row per listing, tap to keep or remove it
 function pickRows(all0) {
   const on = all0.filter(t => rsListed(t.id)), ls = (U.rlist || []).filter(l => on.some(t => l.ids.includes(t.id)));
@@ -2093,16 +2100,18 @@ function pickRows(all0) {
   return '<div class="us-lst"><div class="h18">' + (ls.every(rsSold) ? 'Sold on resell' : ls.some(rsSold) ? 'Listed and sold' : 'Listed for resell') + '</div><div class="moreacts">' + ls.map(row).join('<div class="divider"></div>') + '</div></div>';
 }
 SHEETS.ssel = function () {
-  const all0 = sndSrc(), ts = all0.filter(sndOk), okTs = ts, n = sndSel().length, chosen = sndSel(), used = all0.length - ts.length;
+  const all0 = sndSrc(), ts = all0.filter(sndOk), okTs = ts, n = sndSel().length, chosen = sndSel(), used = all0.filter(isCI).length;
+  const no = S.screen === 'rsel' ? all0.filter(t => !isCI(t) && !rsListed(t.id) && rsWhy(t)) : [], min = !!(window.rsxCfg && rsxCfg().min);   // tickets that can't be resold, and Minimum effort: the app does not know why
   const card = t => {
-    const ok = sndOk(t), on = ok && SND.ids.includes(t.id), icon = { vip: 'gem', prem: 'crown', ga1: 'users' }[t.tier], c = cardOf(t), b = bandOf(t);
-    if (xWhite()) return xPick(t, ok, on);
+    const ok = sndOk(t), on = ok && SND.ids.includes(t.id), icon = { vip: 'gem', prem: 'crown', ga1: 'users' }[t.tier], c = cardOf(t), b = bandOf(t), why = !ok && no.includes(t) ? rsWhy(t) : '';
+    const whyTx = why ? (min ? 'See possible reasons' : RS_WHYTX[why]) : '';
+    if (xWhite()) return why ? xPick(t, ok, on).replace('<b>Checked in</b><small>Can’t be sent</small>', '<b>Can’t be resold</b><small>' + (min ? 'It’s still valid for entry' : whyTx) + '</small>').replace('Checked in, cannot be sent', 'Can’t be resold. ' + whyTx) : xPick(t, ok, on);
     const cell = (k, v) => '<div><b>' + ltr(v) + '</b><small>' + k + '</small></div>';
-    return '<div class="tp-card us-card' + (on ? ' on' : '') + (ok ? '' : ' dis') + '" data-tier="' + t.tier + '" ' + (ok ? 'role="checkbox" aria-checked="' + on + '" tabindex="0" data-act="u_spick" data-id="' + t.id + '"' : 'aria-disabled="true"') + ' aria-label="' + tLabel(t) + (ok ? '' : '. Checked in, cannot be sent') + '">'
+    return '<div class="tp-card us-card' + (on ? ' on' : '') + (ok ? '' : ' dis') + '" data-tier="' + t.tier + '" ' + (ok ? 'role="checkbox" aria-checked="' + on + '" tabindex="0" data-act="u_spick" data-id="' + t.id + '"' : why ? 'role="group"' : 'aria-disabled="true"') + ' aria-label="' + tLabel(t) + (ok ? '' : why ? '. Can’t be resold. ' + (min ? '' : whyTx) : '. Checked in, cannot be sent') + '">'
       + '<div class="tp-band"><b>' + tpName(t, sndGroup(t)) + '</b><span class="tp-no"><span class="nolbl">No. </span>***' + ltr(t.num.slice(-6)) + '</span></div>'
       + '<div class="tp-grid' + (nsOf(t) && !nsOf(t).fcfs ? ' two' : '') + '">' + (nsOf(t) ? (nsOf(t).fcfs ? cell('Entry gate', nsOf(t).gate) + cell('Inner gate', nsOf(t).inner) + cell('Block', t.seat.blk) : cell('Entry gate', nsOf(t).gate) + cell('Admits', '1')) : cell('Block', t.seat.blk) + cell('Row', t.seat.row) + cell('Seat', t.seat.seat)) + '</div>'
       + '<div class="tp-cut" aria-hidden="true"><i></i><i></i></div>'
-      + '<div class="tp-ft"><span class="tp-price">' + money(t.paid, 18) + '</span>' + (!ok ? '<span class="us-why">Checked in · can’t be sent</span>' : '<span class="btn sm sec tp-qr us-cta' + (on ? ' on' : '') + '" aria-hidden="true"><span class="us-ico"><i class="pl">' + lu('plus', 20) + '</i><i class="ck">' + lu('check', 20) + '</i></span><span class="us-lbl"><span class="a">Select</span><span class="b">Selected</span></span></span>') + '</div>'
+      + '<div class="tp-ft">' + (why ? '' : '<span class="tp-price">' + money(t.paid, 18) + '</span>') + (why ? '<span class="us-why">' + whyTx + '</span><button class="us-whyb" data-act="u_rwhy" data-k="' + why + '" aria-label="Why this ticket can’t be resold">' + lu('info', 20) + '</button>' : !ok ? '<span class="us-why">Checked in · can’t be sent</span>' : '<span class="btn sm sec tp-qr us-cta' + (on ? ' on' : '') + '" aria-hidden="true"><span class="us-ico"><i class="pl">' + lu('plus', 20) + '</i><i class="ck">' + lu('check', 20) + '</i></span><span class="us-lbl"><span class="a">Select</span><span class="b">Selected</span></span></span>') + '</div>'
       + '</div>'
       + (c ? tpPick(t, ok, on) : b ? '<div class="us-pk" data-tier="' + t.tier + '" role="button" tabindex="-1" data-act="u_spick" data-id="' + t.id + '">' + '<span class="sm-tile uc-art tp-lc-ic" aria-hidden="true">' + wbIc(24) + '</span><span class="tp-lc-tx"><b>Wristband</b><small>' + b + '</small></span>' + '<span class="us-inc">Included</span>' + '</div>' : '');
   };
@@ -2113,8 +2122,10 @@ SHEETS.ssel = function () {
     const list = ts.filter(t => sndGroup(t) === nm), okl = list.filter(sndOk), all = okl.length && okl.every(t => SND.ids.includes(t.id));
     return '<div class="us-g"><div class="ts-gh"><span class="ts-tier" data-tier="ga1"><i></i>' + nm + '</span><span class="ts-n">' + tixW(list.length) + '</span>' + (okl.length ? '<button class="ud-link" data-act="u_sgrp" data-g="' + nm + '">' + (all ? 'Cancel' : 'Select all') + '</button>' : '') + '</div>' + list.map(card).join('') + '</div>';
   }).join('');
-  if (!ts.length) return '<div class="drawer u-sheet u-fs us-sheet u-page"><div class="dh uph">' + bi('back', 'sheetx') + '<div class="uph-t"><div class="h22">Choose tickets to send</div></div><span class="uph-sp"></span></div><div class="db u-sdb us-body">' + (all0.some(t => rsListed(t.id)) ? pickListed(all0) : '<div class="us-empty"><span class="us-empty-ic" aria-hidden="true">' + (S.screen === 'rsel' ? ic('tresale', 32) : lu('forward', 32)) + '</span><h2>No tickets to send</h2><p>' + (used ? (used === 1 ? 'Your ticket has' : 'Your ' + used + ' tickets have') + ' already been checked in. Tickets that have been used at the gate can’t be ' + (S.screen === 'rsel' ? 'resold' : 'sent') + '.' : 'All your tickets have already been sent or can’t be transferred.') + '</p></div>') + '</div><div class="u-foot us-foot2"><button class="btn u-full" data-act="back">Close</button></div></div>';
-  return '<div class="drawer u-sheet u-fs us-sheet u-page"><div class="dh uph">' + bi('back', 'sheetx') + '<div class="uph-t"><div class="h22">Choose tickets to send</div></div><span class="uph-sp"></span></div><div class="db u-sdb us-body"><p class="us-sub">' + (part ? pickSome(all0, ts.length, names.length) : 'Showing ' + ts.length + (ts.length === 1 ? ' ticket' : ' tickets') + ' you can send') + '</p>' + g + (part ? pickRows(all0) : '') + '</div>'
+  // after the ones to pick: the tickets that can't be resold, each with its reason and an i button that says more
+  const cant = no.length ? '<div class="us-g us-no"><div class="ts-gh"><span class="ts-tier">Can’t be resold</span><span class="ts-n">' + tixW(no.length) + '</span></div>' + no.map(card).join('') + '</div>' : '';
+  if (!ts.length) return '<div class="drawer u-sheet u-fs us-sheet u-page"><div class="dh uph">' + bi('back', 'sheetx') + '<div class="uph-t"><div class="h22">Choose tickets to send</div></div><span class="uph-sp"></span></div><div class="db u-sdb us-body">' + (all0.some(t => rsListed(t.id)) ? pickListed(all0) + cant : cant ? '<div class="us-empty"><span class="us-empty-ic" aria-hidden="true">' + ic('tresale', 32) + '</span><h2>No tickets to resell</h2><p>' + (!min && no.every(t => rsWhy(t) === 'refund') ? 'You can’t resell while your refund request is open.' : no.length === 1 ? 'Your ticket can’t be resold. It’s still valid for entry.' : 'Your tickets can’t be resold. They’re still valid for entry.') + '</p></div>' + cant : '<div class="us-empty"><span class="us-empty-ic" aria-hidden="true">' + (S.screen === 'rsel' ? ic('tresale', 32) : lu('forward', 32)) + '</span><h2>No tickets to send</h2><p>' + (used ? (used === 1 ? 'Your ticket has' : 'Your ' + used + ' tickets have') + ' already been checked in. Tickets that have been used at the gate can’t be ' + (S.screen === 'rsel' ? 'resold' : 'sent') + '.' : 'All your tickets have already been sent or can’t be transferred.') + '</p></div>') + '</div><div class="u-foot us-foot2"><button class="btn u-full" data-act="back">Close</button></div></div>';
+  return '<div class="drawer u-sheet u-fs us-sheet u-page"><div class="dh uph">' + bi('back', 'sheetx') + '<div class="uph-t"><div class="h22">Choose tickets to send</div></div><span class="uph-sp"></span></div><div class="db u-sdb us-body"><p class="us-sub">' + (part ? pickSome(all0, ts.length, names.length) : 'Showing ' + ts.length + (ts.length === 1 ? ' ticket' : ' tickets') + ' you can send') + '</p>' + g + cant + (part ? pickRows(all0) : '') + '</div>'
     + (n ? '<div class="u-foot us-foot2"><div class="us-fs"><b>' + sndSummary(chosen) + '</b>' + (k => (k ? '<small class="tps-keep">' + k + ' ' + tpCards(k) + (k === 1 ? ' stays' : ' stay') + ' with you</small>' : ''))(chosen.filter(sndKept).length) + '</div><button class="btn cta u-full" data-act="u_scont">Continue</button></div>'
       : '<div class="u-foot us-foot2"><button class="btn cta u-full" data-act="u_scont" disabled>Select tickets to continue</button></div>') + '</div>';
 };
@@ -2858,12 +2869,12 @@ function v2Wire() {
 let sumBusy = false;
 function openSummary(scr, pre) {
   if (sumBusy) return; sumBusy = true;
-  S.sheet = null; draw();
-  setTimeout(() => {
+  const had = !!S.sheet; S.sheet = null; if (had) draw();
+  setTimeout(() => {   // an open sheet closes first; from a page (Order and invoice on the tickets page) it opens at once
     if (pre) pre(); nav(scr); S.sumView = true; draw();
     const sc = document.getElementById('screen'); if (sc) { sc.classList.add('u-enter'); setTimeout(() => sc.classList.remove('u-enter'), 450); }
     sumBusy = false;
-  }, 230);
+  }, had ? 230 : 0);
 }
 const USCR = ['ulock', 'umail', 'uwa', 'usel', 'ssel', 'uhome', 'ubook', 'umt', 'ucfg', 'urev', 'uproc', 'ufail', 'udone', 'uorig', 'uev', 'uadd', 'sinv', 'sproc', 'ssent', 'slinkgen', 'slink', 'upastp', 'upinvp', 'upick', 'rsel', 'rprice', 'rrev', 'rproc', 'rdone'];
 // Full-screen steps (Choose tickets, Choose tickets to send) are PAGES: page header with the progressive blur, body, blurred dock.
@@ -3092,7 +3103,8 @@ window.venueIntercept = function (a, el) {
     case 'u_wband': U.qrSel = d.id; S.sheet = 'uwb'; draw(); return true;
     case 'u_resell': if (U.resale === 'on' && !rsBlocked()) { SND = { src: S.screen === 'uev' ? 'ev' : 'my', ev: U.ev, ids: d.id ? [d.id] : [], via: '', email: '', name: '', clear: false, agree: false, off: {} }; RS = { ids: [], p: 'same' }; S.sheet = null; nav('rsel'); if (d.id) pickedIntoView(); return true; }   // Enabled: the listing flow (the picker is the Send one)
       S.sheet = 'uresell'; draw(); return true;
-    case 'u_rcont': if (!SND.ids.length) return true; RS.ids = SND.ids.slice(); nav('rprice'); return true;
+    case 'u_rwhy': window.RS_WHY = d.k; S.sheet = 'uresell'; draw(); return true;   // Choose tickets to resell: why this ticket can't be (js/resale-setup.js resellSheet)
+    case 'u_rcont':if (!SND.ids.length) return true; RS.ids = SND.ids.slice(); nav('rprice'); return true;
     case 'u_rprice': RS.p = d.k; draw(); return true;
     case 'u_rnext': nav('rrev'); return true;
     case 'u_rslide': return rsConfirm();   // keyboard: Enter on the slider

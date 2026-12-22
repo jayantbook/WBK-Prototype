@@ -9,12 +9,13 @@
 // (js/events.js reads window.rsxCfg). URL params set the same values, so each state opens by link.
 (function () {
 'use strict';
-const KEY = 'wbk.tu.v1', QS = new URLSearchParams(location.search), PK = ['resale', 'rtype', 'rwhy', 'rstage', 'rsol'];
+const KEY = 'wbk.tu.v1', QS = new URLSearchParams(location.search), PK = ['resale', 'rtype', 'rwhy', 'rwho', 'rstage', 'rsol'];
 const U = () => (window.__uCtx ? window.__uCtx().U : {});
-const RX = () => { const u = U(); return { t: u.rtype || 'def', why: u.rwhy || 'ev', stage: u.rstage || 'low', on: u.resale === 'on', alert: !!u.resellAlert, min: u.rsol === 'min' }; };
+const RX = () => { const u = U(); return { t: u.rtype || 'def', why: u.rwhy || 'ev', stage: u.rstage || 'low', on: u.resale === 'on', alert: !!u.resellAlert, min: u.rsol === 'min', who: DEMO || u.rwho === 'all' ? 'all' : 'one' }; };   // who: the reason is on 1 ticket of the booking (its last one) or on all of them
 window.rsxCfg = RX;
 // the seller can list this ticket: resale open now, allowed for the event, nothing blocks the ticket
-const canSell = () => { const r = RX(); return r.on && r.t !== 'off' && r.why === 'ev'; };
+const noneSells = () => { const r = RX(); return r.why !== 'ev' && (r.who === 'all' || !window.RS_BOOKN || RS_BOOKN() < 2); };   // every ticket in the booking has the reason
+const canSell = () => { const r = RX(); return r.on && r.t !== 'off' && !noneSells(); };
 // resale open as the event type decides it (null: the organiser's switch decides, org)
 const derivedOn = r => r.t === 'org' ? null : r.t === 'def' ? r.stage !== 'low' : false;
 window.rsxCanSell = canSell;
@@ -40,8 +41,9 @@ const SEGS = {
   rtype: ['Event type', [['def', 'Default X%'], ['org', 'Organiser'], ['off', 'Off']]],
   rstage: ['Primary sale', [['low', 'Under X%'], ['high', 'Over X%'], ['out', 'Sold out']]],
   rwhy: ['This ticket', [['ev', 'Fine'], ['gift', 'Gift'], ['resale', 'Resell'], ['refund', 'Refund']]],
+  rwho: ['Which tickets', [['one', '1 ticket'], ['all', 'All tickets']]],   // DS3, while This ticket is not Fine
 };
-const DEF = { rsol: 'rec', rtype: 'def', rwhy: 'ev', rstage: 'low' };   // by default resell opens by itself, and under 65% is sold
+const DEF = { rsol: 'rec', rtype: 'def', rwhy: 'ev', rwho: 'one', rstage: 'low' };   // by default resell opens by itself, and under 65% is sold
 const segHtml = k => '<div class="in-sw rsx-row" data-rsx="' + k + '"><span class="in-k">' + SEGS[k][0] + '</span><div class="seg" data-k="' + k + '" role="group" aria-label="' + SEGS[k][0] + '">'
   + SEGS[k][1].map(([v, l]) => '<button data-v="' + v + '">' + l + '</button>').join('') + '</div></div>';
 // The organiser's Resale setup, as in the resell demo (existing/resell-demo.html #org): it stands in for the Event type,
@@ -82,7 +84,7 @@ function syncPanel() {
   const row = rs.closest('.in-sw'); if (!row) return;
   if (!document.querySelector('#uPanel .rsx-row')) {
     row.insertAdjacentHTML('beforebegin', segHtml('rsol') + ORG_HTML + segHtml('rtype') + segHtml('rstage'));
-    row.insertAdjacentHTML('afterend', segHtml('rwhy') + SOLD_HTML);
+    row.insertAdjacentHTML('afterend', segHtml('rwhy') + segHtml('rwho') + SOLD_HTML);
     row.classList.add('rsx-res');
   }
   const u = U(), r = RX(), shown = row.style.display !== 'none' && !row.hidden;
@@ -106,7 +108,7 @@ function syncPanel() {
   document.querySelectorAll('#uPanel .rsx-row').forEach(el => {
     const k = el.dataset.rsx, v = u[k] || DEF[k];
     if (k === 'rsold') { el.classList.toggle('rsx-hide', !shown || DEMO || document.body.dataset.design === 'existing'); return; }   // the demo has a real buyer
-    el.classList.toggle('rsx-hide', !shown || !(k === 'rsol' || (k === 'rwhy' && r.t !== 'off')));
+    el.classList.toggle('rsx-hide', !shown || !(k === 'rsol' || (k === 'rwhy' && r.t !== 'off') || (k === 'rwho' && r.t !== 'off' && r.why !== 'ev' && !DEMO && document.body.dataset.design !== 'existing')));
     el.querySelectorAll('button').forEach(b => { const on = b.dataset.v === v; if (b.classList.contains('on') !== on) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } });
   });
   // the prototype's own Can be resold row: replaced by This ticket above
@@ -162,7 +164,7 @@ function mt2More() {
   const row = (act, icon, title, sub) => '<button class="li-row" style="width:100%" data-act="' + act + '"><div class="more-ic">' + icon + '</div><div class="rowtxt"><b>' + title + '</b><small style="font-size:12px;line-height:16px">' + sub + '</small></div>' + ic('chevR', 16) + '</button>';
   // resale can still open: the row says so, with Notify me / Alert on on the right (the same alert sheet). Never for this event: the row says so, with no button or arrow (nothing to wait for or to open). A gift, bought on resale
   // or under refund keep the plain row: waiting would not help, so its sheet says why
-  const evOnly = ids => RX().why === 'ev' && !allBought(ids);   // nothing about the tickets themselves stops it
+  const evOnly = ids => !noneSells() && !allBought(ids);   // nothing about the tickets themselves stops it
   const notYet = ids => { const r = RX(); return r.t !== 'off' && !r.on && evOnly(ids); }, never = () => RX().t === 'off';   // the event's own setting, so it goes before the tickets' reasons
   const infoRow = (sub, end) => '<div class="li-row rs-wait"><div class="more-ic">' + ic('tresale', 24) + '</div><div class="rowtxt"><b>Resell tickets</b><small style="font-size:12px;line-height:16px">' + sub + '</small></div>' + end + '</div>';
   const neverRow = () => infoRow('Resell isn’t available for this event', '');
@@ -192,11 +194,11 @@ function mt2More() {
       return t.innerHTML;
     };
   });
-  // Order and invoice: open the first ticket's details sheet and tap its Order and invoice row, so the right order opens
+  // Order and invoice: straight to the order. The ticket sheet knows which order it is (its .uq-sum row), so it is only read here, never shown
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-act="rs_ordinv"]'); if (!b) return;
     e.stopPropagation(); e.preventDefault();
-    window.__uCtx().U.qrSel = b.dataset.id; S.sheet = 'uqr'; draw();
-    const o = document.querySelector('.uq-sum[data-act]'); if (o) o.dispatchEvent(new MouseEvent('click', { bubbles: true })); }, true);
+    const U = window.__uCtx().U, was = U.qrSel, t = document.createElement('template'); U.qrSel = b.dataset.id; t.innerHTML = SHEETS.uqr(); U.qrSel = was;
+    const o = t.content.querySelector('.uq-sum[data-act]'); if (o) venueIntercept(o.dataset.act, o); }, true);
 }
 let demoSold = () => ({});   // the demo's own sales, by ticket id (demoDs3)
 // The seller never sees who bought a ticket, only what they earned.
@@ -297,7 +299,7 @@ const boughtOnResale = el => allBought(el && el.dataset && el.dataset.id ? [el.d
 function resellSheet() {
   const r = RX();
   // Minimum effort: one sheet for every ticket that can't be resold (the Existing design shows the same, existing/js/resell.js V.rclosed)
-  const why = window.RS_WHY || r.why;   // RS_WHY: this ticket really was bought on resale (u_resell)
+  const why = window.RS_WHY || (noneSells() ? r.why : 'ev');   // RS_WHY: this ticket really was bought on resale (u_resell)
   const got = btn('primary', 'sheetx', 'Got it');
   if (r.t === 'off') return sheet('Resell isn’t available', p('The organiser doesn’t allow resell for this event. Your ticket is still valid.'), got);
   if (r.min && why !== 'ev') return sheet('This ticket can’t be resold', '<div class="rs-bought">' + p('This can happen when:') + ul(BOUGHT_WHY) + p('Your ticket is still valid for entry.', 1) + '</div>', btn('primary', 'sheetx', 'Back'));
@@ -472,7 +474,7 @@ function init() {
     return prev ? prev(a, el) : false;
   };
   // the switches can change while the sheet is open
-  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#uPanel .rsx-row button, #uPanel .seg[data-k="resale"] button')) setTimeout(() => { syncPanel(); if (S.sheet === 'uresell') draw(); }, 0); });
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#uPanel .rsx-row button, #uPanel .seg[data-k="resale"] button')) setTimeout(() => { syncPanel(); if (window.RS_FIX && e.target.closest('[data-rsx="rwhy"],[data-rsx="rwho"]')) { RS_FIX(); if (typeof save === 'function') save(); draw(); } else if (S.sheet === 'uresell') draw(); }, 0); });
   new MutationObserver(syncPanel).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'hidden'] });
   syncPanel();
   if (PK.some(k => QS.get(k)) && typeof draw === 'function') draw();
