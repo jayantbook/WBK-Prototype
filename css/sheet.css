@@ -58,7 +58,9 @@
 #phone.sheet-open>#screen :is(.body,[class$="-body"]){overflow:hidden!important;overscroll-behavior:none}
 #phone.sheet-open>#sheet-wrap{background:var(--overlayer)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* the sheet: Bg-Secondary with a hairline lit top edge */
-#phone.sheet-open>#sheet-wrap .drawer:not(.u-page):not(.ios){background:var(--bg-secondary)!important;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--content-primary) 10%,transparent)!important}
+#phone.sheet-open>#sheet-wrap .drawer:not(.u-page):not(.ios){background:var(--bg-secondary)!important}
+/* every bottom sheet: one hairline along the top edge, none at the sides or the bottom. A real border, so a blurred header can't cover it; also while the sheet closes */
+#phone>#sheet-wrap .drawer:not(.u-page):not(.ios){border:0!important;border-top:1px solid var(--border-tertiary)!important;box-shadow:none!important}
 /* nearly full height: the card peek (the empty status-bar strip, --peek-cut, is trimmed off the card) */
 #phone.peek,#phone.peek-out{background:var(--surface-base)}
 #phone.peek>#screen,#phone.peek-out>#screen{overflow:hidden;background:var(--bg-primary)}
