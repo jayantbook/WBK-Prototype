@@ -92,7 +92,8 @@ body.mobile #phone>#sheet-wrap .drawer.full{height:calc(100% - 14px - env(safe-a
 #sheet-wrap .drawer>.fdock{height:auto!important;padding-bottom:40px!important}
 #sheet-wrap::after{content:"";position:absolute;left:50%;bottom:8px;width:144px;height:5px;margin-left:-72px;border-radius:var(--r-full);background:var(--bg-inverse);z-index:20;pointer-events:none}
 body.mobile #sheet-wrap::after{display:none}
-body.mobile #sheet-wrap .drawer>.fdock{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}
+/* on a real iPhone the home indicator area is 34px: 6 + 34 = the same 40px as in the phone frame; 16px where there is none */
+body.mobile #sheet-wrap .drawer>.fdock{padding-bottom:max(16px,calc(6px + env(safe-area-inset-bottom,0px)))!important}
 
 /* The blurred header keeps the sheet's rounded top corners (a backdrop blur is not clipped by the sheet's own radius) */
 #sheet-wrap .drawer.sh-t>.dh{border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0}
@@ -103,4 +104,4 @@ body.mobile #sheet-wrap .drawer>.fdock{padding-bottom:calc(16px + env(safe-area-
 #sheet-wrap .drawer.sh-t.sh-scrolled>.pkh{background:color-mix(in srgb,var(--sh-bg,var(--bg-secondary)) 72%,transparent)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 1px 0 var(--border-dimmed)}
 #sheet-wrap .drawer.sh-t.sh-scrollable>.ddock{background:color-mix(in srgb,var(--sh-bg,var(--bg-secondary)) 72%,transparent)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 -1px 0 var(--border-dimmed)}
 #sheet-wrap .drawer.sh-t>.db .pk-sec.pk-last{padding-bottom:16px!important}
-body.mobile #sheet-wrap .drawer.sh-t>.ddock{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}
+body.mobile #sheet-wrap .drawer.sh-t>.ddock{padding-bottom:max(16px,calc(6px + env(safe-area-inset-bottom,0px)))!important}

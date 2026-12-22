@@ -243,6 +243,7 @@ body[data-design="existing"][data-sub="resell"] #uPanel .in-sw:not(.rsx-row):not
 .edp-type b{font-size:16px;line-height:22px;font-weight:500;color:var(--content-primary)}
 .edp-type small{font-size:14px;line-height:19px;color:var(--content-secondary)}
 .edp-pr{font-size:16px;font-weight:500;color:var(--content-primary)}
+.edp-type.off .edp-tile{background:var(--bg-secondary);color:var(--content-secondary)}.edp-type.off b,.edp-type.off .edp-pr{color:var(--content-secondary)}   /* sold out */
 .edp-pr .sar,.edp-from .sar{display:inline-flex;align-items:center;gap:4px}
 .edp-all{display:grid;place-items:center;width:100%;height:48px;margin-top:14px;border-radius:999px;border:1px solid var(--border-tertiary);font-size:16px;font-weight:600;color:var(--content-primary)}
 .edp-know{display:flex;flex-direction:column}
