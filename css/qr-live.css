@@ -1,0 +1,25 @@
+/* Live QR (js/qr-live.js): the ticket's QR is never still, so a screenshot gives itself away */
+.mt2-qrbox,#sheet-wrap .pq-qr .u-qrbig{position:relative;isolation:isolate}
+.u-qrbig .qr-live{position:absolute;pointer-events:none}
+/* event ticker: "LIVE", a running clock and the event's name travel around the QR */
+.u-qrbig .qr-live--ticker{inset:0;width:100%;height:100%;overflow:visible}
+.qr-live text{font-family:inherit;font-size:9px;font-weight:600;letter-spacing:.8px;font-variant-numeric:tabular-nums;fill:currentColor}
+/* colour wave: screen keeps white white and turns the black dots into the wave's colour. --qw is the ticket's accent (--tcol) at one fixed, deep lightness:
+   the accents themselves (lilac, mint, yellow) are too pale on white to scan. One wave leaves as the next comes in, so some of the code is always changing */
+.u-qrbig .qr-live--wave{inset:var(--sp-3);overflow:hidden;mix-blend-mode:screen}
+.qr-live--wave i{position:absolute;inset:-60% -160%;--qw:oklch(from var(--tcol,var(--bg-brand-2)) .6 max(c,.16) h);background:linear-gradient(115deg,transparent 38%,var(--qw) 47% 53%,transparent 62%);animation:qrWave 2s linear infinite}
+@keyframes qrWave{from{transform:translateX(-23%)}to{transform:translateX(23%)}}
+@media (prefers-reduced-motion:reduce){.qr-live--wave i{animation:none}}
+/* in a deck only the front ticket's text shows and moves; on a swipe it fades in on the ticket coming up and out on the one leaving */
+.tk-deck .qr-live{opacity:0;transition:opacity .25s ease-out}
+.tk-deck [data-pos="front"]:not(.is-out) .qr-live,.tk-deck .is-up .qr-live{opacity:1}
+/* the QR opens up from its centre when a ticket opens or comes to the front of the deck: small dots grow to full size, each a little after the one inside it (--d) */
+.mt2-qrbox circle,.pq-qr .u-qrbig circle{transform-box:fill-box;transform-origin:center;transition:transform .36s cubic-bezier(.3,1.4,.5,1) var(--d,0ms)}
+.u-qrbig.qr-ghost.qr-ghost circle,.tk-deck>[data-pos]:not([data-pos="front"],.is-rev) .mt2-qrbox circle{transform:scale(.25);transition:none}
+.qr-ghost .qr-live{opacity:0!important}.u-qrbig .qr-live{transition:opacity .3s ease-out}
+@media (prefers-reduced-motion:reduce){.mt2-qrbox circle,.pq-qr .u-qrbig circle{transform:none!important;transition:none}}
+/* room for the text around the QR. A sold ticket keeps the same height, so the deck does not jump */
+#phone .u-tdark .mt2-card.tp-card .mt2-qr{padding-top:0}   /* no ticker: 16px above the QR, as at its sides (Light keeps its coloured band) */
+body[data-qrlv="ticker"] #phone .mt2-card.tp-card .mt2-qr{gap:20px;padding-top:20px}
+body[data-qrlv="ticker"] #phone .u-tdark .mt2-card.tp-card .mt2-qr{padding-top:6px}
+body[data-qrlv="ticker"] #sheet-wrap .pq-card .pq-qr{padding-block:18px 12px}

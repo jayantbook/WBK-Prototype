@@ -110,7 +110,7 @@ function ticket(t, o = {}) {
   const veil = !off ? '' : t.st === 'accepted'
     ? `<span class="veil">${ic.checkBig}<b>Ticket sent</b><small>${t.to ? 'Accepted by ' + t.to[1] : 'Accepted via link'}</small></span>`
     : t.sold
-    ? `<span class="veil sold">${ic.checkBig}<b>Sold on resell</b>${t.soldTo ? `<small>Bought by ${t.soldTo}</small>` : ''}<small class="amt">You get ${sar}${(+t.soldFor).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</small></span>`   // resell.js sales()
+    ? `<span class="veil sold">${ic.checkBig}<b>Sold on resell</b><small class="amt">You get ${sar}${(+t.soldFor).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</small></span>`   // resell.js sales(). The seller never sees who bought it
     : t.st === 'sent'
     ? `<span class="veil">${ic.pend}<b>Ticket sent via ${t.via === 'email' ? 'email' : 'link'}</b><small>Pending for the recipient acceptance</small><u>View transaction</u></span>`
     : `<span class="veil">${ic.canc}<b>Ticket cancelled</b><small>Refund request has been submitted</small><u>View refund request</u></span>`;

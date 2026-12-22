@@ -977,7 +977,7 @@ function mtvCashless() {
 }
 function tcardQr(t) {
   const ci = isCI(t);
-  const tags = (!t.rep && ci && !t.upg ? pill('Checked in', 'ci') : '') + (t.upg ? pill(C('upg.tickets.upgraded'), 'new') : '') + (t.kind === 'resale' ? pill('Resell', 'mute') : '') + (t.gift ? pill('Gift', 'mute') : '') + (rsListed(t.id) ? pill('Listed', 'ci') : '');
+  const tags = (!t.rep && ci && !t.upg ? pill('Checked in', 'ci') : '') + (t.upg ? pill(C('upg.tickets.upgraded'), 'new') : '') + (t.kind === 'resale' ? pill('Resell', 'mute') : '') + (t.gift ? pill('Gift', 'mute') : '') + (rsListed(t.id) ? pill('<span class="rs-tl">Listed for resell</span><span class="rs-ts">On resell</span>', 'ci') : '');   // in full: V2 has no row under the ticket that says it (V1 does). Small phones get the short one (css/resale-setup.css)
   const cell = (k, v) => '<div><b>' + ltr(v) + '</b><small>' + k + '</small></div>';
   const rs = document.body.dataset.flow === 'cashless' || curSub() === 'resell';   // Resell: the Bookings resale sub flow and Cashless
   const main = '<div class="tp-card mt2-card" data-tier="' + t.tier + '" aria-label="' + (t.tn || tname(t.tier)) + ' ticket, ' + tLabel(t) + '">'
@@ -1032,8 +1032,10 @@ const seatsMeta = list => {
   const hold = t => t.replace(/(Block|Row) /g, '$1\u00a0');
   return g.map(r => '<span>' + ltr(hold(r.k) + (r.n.length ? ' · ' + (r.n.length > 1 ? 'Seats' : 'Seat') + '\u00a0' + r.n.join(', ') : r.c > 1 ? ' · ' + tixW(r.c) : '')) + '</span>').join('');
 };
-// one empty state for every Add-ons tab
-const addonsEmpty = () => '<div class="uo-empty"><div class="uo-ics" aria-hidden="true">' + [XI.merch, XI.zones, XI.up, XI.premium, XI.food].map(i => '<span>' + i + '</span>').join('') + '</div><h2>Add extras to your booking</h2><p>Parking, lounge, food and merch for your event day.</p>' + (showBanner() ? '<button class="btn" data-act="u_explore">Explore add-ons</button>' : '') + '</div>';
+// one empty state for every Add-ons tab. Add-ons available (sidebar "Add-ons"): what there is and a button to buy. Not available: says so, with nothing to tap
+const adnOn = () => U.adn !== 'no';
+const addonsEmpty = () => !adnOn() ? '<div class="uo-empty uo-empty--none"><span class="us-empty-ic" aria-hidden="true">' + XI.merch.replace(/width="\d+" height="\d+"/, 'width="32" height="32"') + '</span><h2>No add-ons available</h2><p>The organiser doesn’t offer add-ons for this event.</p></div>'
+  : '<div class="uo-empty"><div class="uo-ics" aria-hidden="true">' + [XI.merch, XI.zones, XI.up, XI.premium, XI.food].map(i => '<span>' + i + '</span>').join('') + '</div><h2>Add extras to your booking</h2><p>Parking, lounge, food and merch for your event day.</p><button class="btn cta" data-act="u_explore">Buy add-ons</button></div>';
 // Tickets page header, "Strip" version (user's reference, sidebar "Tickets header image"): the event name in the nav with a More
 // button, the poster dimmed behind it, and a sideways row of date, time, gate opening and venue. Gate opening is sample data.
 const _MOF = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -1125,7 +1127,7 @@ SCREENS.umt = function () {
         body += '<div class="uo-row' + (hasQr ? '' : ' uo-row--noqr') + '">' + xThumb(x) + '<div class="uo-tx"><span class="uo-t u3-t-body-l-bold">' + pname(a.xid) + (a.scope === 'po' && a.qty > 1 ? ' × ' + a.qty : '') + '</span><span class="uo-m u3-t-body-s">' + meta + '</span></div>'
           + (hasQr ? '<button class="btn sec sm uo-view" data-act="u_aq" data-i="' + i + '">' + lu('qr-code', 16) + 'View QR</button>' : '') + '</div>';
       });
-      body += '</div><div class="dock solid u-dock uo-dock"><button class="btn cta" data-act="u_explore">Add more extras</button></div>';
+      body += '</div>' + (adnOn() ? '<div class="dock solid u-dock uo-dock"><button class="btn cta" data-act="u_explore">Add more extras</button></div>' : '');   // not available any more: what they bought stays, with no button to buy more
     }
   }
   return (stripOn() ? stripHdr(EVT(), U.tickets.length) : hdr({ lead: 'back', title: EVT() }))
@@ -1478,7 +1480,14 @@ SCREENS.ucfg = function () {
 };
 // after the tiers: add-ons are offered on their own page, optional, before Review and pay
 const u3HasExtras = () => EXTRAS.some(x => xAllowed(x));
-const u3AddStep = () => NEWF() && !addOnly() && u3HasExtras();
+const u3AddStep = () => NEWF() && !addOnly() && adnOn() && u3HasExtras();   // no add-ons for this event (sidebar "Add-ons"): straight to Review and pay
+// the sidebar switched add-ons off: nothing half-picked stays in the total, and an add-ons page has nothing to show any more
+function adnOff() {
+  const only = addOnly(); U.xs = {}; U.xo = {}; if (U.rev) U.rev = { total: totals().total };
+  if (['usum', 'u3sum', 'uxs', 'uxdet', 'u3exit', 'uleave'].includes(S.sheet)) S.sheet = null;
+  if (only && ['ucfg', 'urev', 'ufail'].includes(S.screen)) { S.screen = 'umt'; U.mtTab = 'addons'; U.mode = ''; }
+  else if (S.screen === 'uadd') S.screen = 'ucfg';
+}
 const u3Next = () => (S.screen === 'uadd' ? (totals().nEx ? 'Review and pay' : 'Skip add-ons') : 'Continue');
 SCREENS.uadd = function () {
   return u3FlowTop(false, EV().short, EV().dm + ' · ' + EV().time, true) + '<div class="body u-body" id="ubody" style="padding-bottom:180px">' + u3PageTitle('Want any add-ons?', 'Optional')
@@ -1718,7 +1727,7 @@ SHEETS.uintro = function () {
     + step(1, 'Pick a higher tier', 'Choose a tier above your current one. You pay only the price difference.')
     + step(2, 'Get your new ticket', 'You get a new seat and QR right after you pay. Your old QR stops working.'))
     + '</ol>'
-    + '<h3 class="iv-h">What you get when you move up</h3><ul class="iv-ben">' + [['armchair', 'Better seats, up to the front row'], ['zap', 'Fast-track entry and lounge access'], ['shopping-bag', 'Add parking, food or merch too']].map((b, i) => '<li style="--i:' + i + '"><span>' + luP(b[0], 18) + '</span>' + b[1] + '</li>').join('') + '</ul>'
+    + '<h3 class="iv-h">What you get when you move up</h3><ul class="iv-ben">' + [['armchair', 'Better seats, up to the front row'], ['zap', 'Fast-track entry and lounge access']].concat(adnOn() ? [['shopping-bag', 'Add parking, food or merch too']] : []).map((b, i) => '<li style="--i:' + i + '"><span>' + luP(b[0], 18) + '</span>' + b[1] + '</li>').join('') + '</ul>'
     + '<div class="vinfo2 iv-info"><span class="vi-ic">' + ic('info', 20) + '</span><span><b>Please note</b><small>Resell and transferred tickets can\u2019t be upgraded. Seats are limited in each tier.</small></span></div>'
     + '</div><div class="u-foot in-foot"><button class="btn cta u-full" data-act="u_intro_go">' + upCta() + '</button></div></div>';
 };
@@ -1777,8 +1786,8 @@ SCREENS.rprice = function () {
 // step 3: review, then slide to list
 SCREENS.rrev = function () {
   return hdr({ lead: 'back', title: 'Review your listing', center: true }) + '<div class="body pb rs-pg" style="padding-top:0"><p class="rs-p">Check your listing before you confirm.</p>' + rsCard()
-    + '<div class="sx-card rs-get"><div class="rs-getr"><span>When they sell, you get</span><b>' + money(rsTotal(), 18) + '</b></div><p>The money goes to your wallet 3 days after the event.</p></div>'
-    + '<p class="rs-p rs-note">You can remove the listing any time before the tickets sell. Until then they stay yours and you can still use them.</p></div>'
+    + '<div class="sx-card rs-get"><div class="rs-getr"><span>' + (rsSel().length === 1 ? 'When it sells' : 'When they sell') + ', you get</span><b>' + money(rsTotal(), 18) + '</b></div><p>The money will be added to your SAR&nbsp;wallet 3&nbsp;days after the event.</p></div>'
+    + '<p class="rs-p rs-note">You can remove the listing any time before the ' + (rsSel().length === 1 ? 'ticket sells. Until then it stays yours and you can still use it.' : 'tickets sell. Until then they stay yours and you can still use them.') + '</p></div>'
     + '<div class="fslw"><p>By sliding you agree to the resell terms</p><div class="fslide ready" id="fsl" role="button" tabindex="0" data-act="u_rslide" aria-label="Slide to list"><span class="fk">' + FI.fwd + '</span><b>Slide to List</b></div></div>';
 };
 SCREENS.rproc = () => sStatus('Listing your tickets', 'This takes a few seconds.', '<div class="fspin" aria-hidden="true"></div>', rsCard(), '<div class="dock"><button class="btn sec" data-act="u_rcancel">Cancel</button></div>');
@@ -2037,6 +2046,52 @@ const sndOwn = ts => {
   const extra = (c ? (c === 1 ? 'the linked Tap & Play card' : 'the ' + c + ' linked Tap & Play cards') : '') + (c && b ? ' and ' : '') + (b ? (b === 1 ? 'the linked wristband' : 'the ' + b + ' linked wristbands') : '');
   return 'Ownership of ' + (ts.length === 1 ? 'this ticket' : 'these tickets') + (extra ? ' and ' + extra : '') + ' moves to the receiver. You will not be able to use ' + (extra || ts.length > 1 ? 'them' : 'it') + ' after sending.' + (kept.length ? ' ' + tpKeptNote(kept) : '');
 };
+// Nothing left to pick because the tickets are listed for resell (the Resell and Send pickers): say so, with each listing to open and remove. Once a listing is removed its tickets can be picked again
+const rsMk = l => (l.mk && window.RLISTS ? RLISTS.market().find(x => x.id === l.mk && x.sold) : null);   // the two-phone demo: somebody bought it
+const rsSold = l => !!(l.sold || rsMk(l));   // l.sold: the sidebar's Your listing switch (js/resale-setup.js)
+// the sidebar's Resell status switch (js/resale-setup.js). Not listed: no listings. Listed / Resold: the tickets listed so far, or every ticket in the open booking when none is, one listing per ticket type
+window.RS_SET = v => {
+  if (v === 'none') U.rlist = [];
+  else { if (!(U.rlist || []).length) { const inEv = S.screen === 'uev' || (SND.src === 'ev' && ['rsel', 'rprice', 'rrev', 'rproc', 'rdone', 'ssel'].includes(S.screen)), all = (inEv ? (OEV[U.ev] || OEV[0]).tickets : U.tickets.filter(t => t.kind === 'primary' && !t.rep)).filter(t => !isCI(t));
+      U.rlist = [...new Set(all.map(sndGroup))].map(g => ({ ids: all.filter(t => sndGroup(t) === g).map(t => t.id), p: 'same', at: Date.now() })); }
+    U.rlist.forEach(l => { if (v === 'sold') l.sold = 1; else delete l.sold; }); }
+  SND.ids = []; if (['rprice', 'rrev', 'rproc', 'rdone'].includes(S.screen)) { clearTimeout(window.__st); S.screen = 'rsel'; }   // half way through listing: back to the picker, which shows the new state
+  if (['rmanage', 'swhy', 'uqr'].includes(S.sheet)) S.sheet = null;
+  save(); draw();
+};
+window.RS_SOLDMAP = () => { const s = {}; (U.rlist || []).filter(l => l.sold).forEach(l => l.ids.forEach(id => { const t = tk(id); if (t) s[id] = { each: rsEach(t, l.p) }; })); return s; };   // ticket id -> its sale
+function pickListed(all0) {
+  const rs = S.screen === 'rsel', on = all0.filter(t => rsListed(t.id)), n = on.length, rest = all0.length - n, ls = (U.rlist || []).filter(l => on.some(t => l.ids.includes(t.id))), sold = ls.every(rsSold);
+  const one = n === 1, listed = (one ? '1 ticket is' : n + ' tickets are') + ' listed for resell';
+  const some = !sold && ls.some(rsSold);   // part of them sold
+  const title = !rs ? 'No tickets to send' : rest || some ? 'No tickets left to resell' : sold ? (one ? 'Your ticket is sold' : 'All your tickets are sold') : one ? 'Your ticket is listed' : 'All your tickets are listed';
+  const text = sold ? 'There is nothing left to ' + (rs ? 'resell' : 'send') + ' in this booking.'
+    : some && !rest ? 'Some are sold. The rest are still listed.' + (rs ? '' : ' Remove a listing to send a ticket.')
+    : rest ? listed + '. ' + (rest === 1 ? 'The other is' : 'The others are') + ' checked in.' + (rs ? '' : ' Remove a listing to send a ticket.')
+    : rs ? 'We’ll tell you when ' + (one ? 'it sells' : 'they sell') + '. You can remove ' + (ls.length === 1 ? 'the' : 'a') + ' listing any time before that.'
+    : 'Your ' + (one ? 'ticket is' : n + ' tickets are') + ' listed for resell. Remove ' + (one ? 'the listing to send it.' : (ls.length === 1 ? 'the' : 'a') + ' listing to send a ticket.');
+  return '<div class="us-empty"><span class="us-empty-ic" aria-hidden="true">' + ic('tresale', 32) + '</span><h2>' + title + '</h2><p>' + text + '</p></div>' + pickRows(all0);
+}
+// Some of the tickets are listed: the picker still offers the others, says how many are listed, and shows the listings under them
+function pickSome(all0, left, types) {
+  const rs = S.screen === 'rsel';
+  return rsLine(all0) + '. You can still ' + (rs ? 'list ' : 'send ') + left + '.' + (rs && types > 1 ? ' One ticket type per listing.' : '');
+}
+// "2 of 3 tickets are listed for resell", "1 of 3 tickets is sold, 2 are listed"; '' while nothing is listed or sold
+function rsLine(all) {
+  const on = all.filter(t => rsListed(t.id)), sd = on.filter(t => rsSold(rsOf(t.id))).length, ls = on.length - sd, be = k => (k === 1 ? ' is ' : ' are '), of = k => (all.length === 1 ? 'Your ticket' : k + ' of ' + all.length + ' tickets') + be(k);
+  return sd ? of(sd) + 'sold' + (ls ? ', ' + ls + be(ls) + 'listed' : '') : ls ? of(ls) + 'listed for resell' : '';
+}
+// the same line for the Resell tickets row on the tickets page (js/resale-setup.js mt2More); counts the tickets the picker counts
+window.RS_LINE = ids => rsLine(ids.map(tk).filter(t => t && (S.screen === 'uev' || (t.kind === 'primary' && !t.rep))));
+// Your listings: one row per listing, tap to keep or remove it
+function pickRows(all0) {
+  const on = all0.filter(t => rsListed(t.id)), ls = (U.rlist || []).filter(l => on.some(t => l.ids.includes(t.id)));
+  const row = l => { const ts = on.filter(t => l.ids.includes(t.id)), t = ts[0], k = ts.length, sd = rsSold(l), each = money(rsEach(t, l.p), 12) + (k > 1 ? ' each' : '');
+    const inner = '<div class="more-ic">' + ic(sd ? 'check' : 'tresale', 24) + '</div><div class="rowtxt"><b>' + sndGroup(t) + (k > 1 ? ' · ' + tixW(k) : ' ' + ltr('***' + t.num.slice(-6))) + '</b><small>' + (sd ? 'Sold · You earned ' + money(rsEach(t, l.p) * k, 12) : each + ' · Waiting for a buyer') + '</small></div>';
+    return sd ? '<div class="li-row">' + inner + '</div>' : '<button class="li-row" data-act="u_rmanage" data-id="' + t.id + '">' + inner + '<span class="u-sr">Manage listing</span>' + ic('chevR', 16) + '</button>'; };
+  return '<div class="us-lst"><div class="h18">' + (ls.every(rsSold) ? 'Sold on resell' : ls.some(rsSold) ? 'Listed and sold' : 'Listed for resell') + '</div><div class="moreacts">' + ls.map(row).join('<div class="divider"></div>') + '</div></div>';
+}
 SHEETS.ssel = function () {
   const all0 = sndSrc(), ts = all0.filter(sndOk), okTs = ts, n = sndSel().length, chosen = sndSel(), used = all0.length - ts.length;
   const card = t => {
@@ -2053,13 +2108,13 @@ SHEETS.ssel = function () {
   };
   const lcStrip = t => { const c = cardOf(t), b = bandOf(t); if (!c && !b) return ''; return '<div class="tp-lc" role="button" tabindex="0" data-act="u_spick" data-id="' + t.id + '" aria-label="' + (c ? 'Tap and Play card' : 'Wristband') + ' goes with this ticket"><span class="sm-tile uc-art prem tp-lc-ic" aria-hidden="true">' + (c ? ic('card24', 24) : wbIc(24)) + '</span><span class="tp-lc-tx"><b>' + (c ? 'Tap &amp; Play card' : 'Wristband') + '</b><small>' + (c ? '•••• ' + c : bandOf(t)) + ' · Included with this ticket</small></span></div>'; };
   const withLinked = t => { const s = lcStrip(t); return s ? '<div class="tp-grp">' + card(t) + s + '</div>' : card(t); };
-  const names = [...new Set(ts.map(sndGroup))];
+  const names = [...new Set(ts.map(sndGroup))], part = all0.some(t => rsListed(t.id));
   const g = names.map(nm => {
     const list = ts.filter(t => sndGroup(t) === nm), okl = list.filter(sndOk), all = okl.length && okl.every(t => SND.ids.includes(t.id));
     return '<div class="us-g"><div class="ts-gh"><span class="ts-tier" data-tier="ga1"><i></i>' + nm + '</span><span class="ts-n">' + tixW(list.length) + '</span>' + (okl.length ? '<button class="ud-link" data-act="u_sgrp" data-g="' + nm + '">' + (all ? 'Cancel' : 'Select all') + '</button>' : '') + '</div>' + list.map(card).join('') + '</div>';
   }).join('');
-  if (!ts.length) return '<div class="drawer u-sheet u-fs us-sheet u-page"><div class="dh uph">' + bi('back', 'sheetx') + '<div class="uph-t"><div class="h22">Choose tickets to send</div></div><span class="uph-sp"></span></div><div class="db u-sdb us-body"><div class="us-empty"><span class="us-empty-ic" aria-hidden="true">' + lu('forward', 32) + '</span><h2>No tickets to send</h2><p>' + (used ? (used === 1 ? 'Your ticket has' : 'Your ' + used + ' tickets have') + ' already been checked in. Tickets that have been used at the gate can’t be sent.' : 'All your tickets have already been sent or can’t be transferred.') + '</p></div></div><div class="u-foot us-foot2"><button class="btn u-full" data-act="sheetx">Close</button></div></div>';
-  return '<div class="drawer u-sheet u-fs us-sheet u-page"><div class="dh uph">' + bi('back', 'sheetx') + '<div class="uph-t"><div class="h22">Choose tickets to send</div></div><span class="uph-sp"></span></div><div class="db u-sdb us-body"><p class="us-sub">Showing ' + ts.length + (ts.length === 1 ? ' ticket' : ' tickets') + ' you can send</p>' + g + '</div>'
+  if (!ts.length) return '<div class="drawer u-sheet u-fs us-sheet u-page"><div class="dh uph">' + bi('back', 'sheetx') + '<div class="uph-t"><div class="h22">Choose tickets to send</div></div><span class="uph-sp"></span></div><div class="db u-sdb us-body">' + (all0.some(t => rsListed(t.id)) ? pickListed(all0) : '<div class="us-empty"><span class="us-empty-ic" aria-hidden="true">' + (S.screen === 'rsel' ? ic('tresale', 32) : lu('forward', 32)) + '</span><h2>No tickets to send</h2><p>' + (used ? (used === 1 ? 'Your ticket has' : 'Your ' + used + ' tickets have') + ' already been checked in. Tickets that have been used at the gate can’t be ' + (S.screen === 'rsel' ? 'resold' : 'sent') + '.' : 'All your tickets have already been sent or can’t be transferred.') + '</p></div>') + '</div><div class="u-foot us-foot2"><button class="btn u-full" data-act="back">Close</button></div></div>';
+  return '<div class="drawer u-sheet u-fs us-sheet u-page"><div class="dh uph">' + bi('back', 'sheetx') + '<div class="uph-t"><div class="h22">Choose tickets to send</div></div><span class="uph-sp"></span></div><div class="db u-sdb us-body"><p class="us-sub">' + (part ? pickSome(all0, ts.length, names.length) : 'Showing ' + ts.length + (ts.length === 1 ? ' ticket' : ' tickets') + ' you can send') + '</p>' + g + (part ? pickRows(all0) : '') + '</div>'
     + (n ? '<div class="u-foot us-foot2"><div class="us-fs"><b>' + sndSummary(chosen) + '</b>' + (k => (k ? '<small class="tps-keep">' + k + ' ' + tpCards(k) + (k === 1 ? ' stays' : ' stay') + ' with you</small>' : ''))(chosen.filter(sndKept).length) + '</div><button class="btn cta u-full" data-act="u_scont">Continue</button></div>'
       : '<div class="u-foot us-foot2"><button class="btn cta u-full" data-act="u_scont" disabled>Select tickets to continue</button></div>') + '</div>';
 };
@@ -3014,7 +3069,7 @@ window.venueIntercept = function (a, el) {
       if (S.screen === 'ucfg') { if (NEWF()) { nav(mixedBooking() ? 'upick' : U.u3from || 'umt'); return true; } U.selFrom = ''; nav('usel'); return true; }
       if (S.screen === 'usel') { const f = U.selFrom || 'umt'; U.selFrom = ''; nav(f); return true; }
       if (S.screen === 'ssel') { nav(SND.src === 'ev' ? 'uev' : 'umt'); return true; }
-      if (S.screen === 'rsel' || S.screen === 'rdone') { clearTimeout(window.__st); nav('umt'); return true; }
+      if (S.screen === 'rsel' || S.screen === 'rdone') { clearTimeout(window.__st); nav(SND.src === 'ev' ? 'uev' : 'umt'); return true; }   // back to the booking it came from
       if (S.screen === 'rprice') { nav('rsel'); return true; }
       if (S.screen === 'rrev') { nav('rprice'); return true; }
       if (S.screen === 'rproc') { clearTimeout(window.__st); nav('rrev'); return true; }
@@ -3155,7 +3210,9 @@ window.venueIntercept = function (a, el) {
     case 'u_rpgo': { const r = U.rp; U.rev = { total: r.total }; U.rp = null; S.sheet = null; charge('ok'); return true; }
     case 'u_busyretry': S.sheet = null; draw(); setTimeout(pay, 60); return true;
     case 'u_viewtix': { const rv = U.reveal; if (rv && !rv.played) playReveal(rv); else { U.mtTab = 'tickets'; nav('umt'); } return true; }
-    case 'u_explore': { U.mode = 'addons'; U.cTab = 'add'; U.sel = U.tickets.filter(t => t.kind === 'primary').map(t => t.id); U.asg = {}; U.open = null; U.cat = 'all'; track('upgrade_banner_tap'); nav('ucfg'); return true; }
+    case 'u_explore': { if (S.screen === 'uev') { toast('Add-ons for this event open here', ''); return true; }   // the sample events have no add-ons shop of their own
+      if (S.screen === 'umt') U.u3from = 'umt';   // leaving the add-ons flow comes back to this tab
+      U.mode = 'addons'; U.cTab = 'add'; U.sel = U.tickets.filter(t => t.kind === 'primary').map(t => t.id); U.asg = {}; U.open = null; U.cat = 'all'; track('upgrade_banner_tap'); nav('ucfg'); return true; }
     case 'u_ac': U.ac = d.k; save(); draw(); return true;
     case 'u_aq': U.aq = +d.i; S.sheet = 'uaq'; draw(); return true;
     case 'u_cmore': U.cm = U.cm || {}; U.cm[d.f] = !U.cm[d.f]; save(); draw(); return true;
@@ -3592,9 +3649,9 @@ function buildPanel() {
   // how the tickets look: design-switch.js moves this block into the Design card
   const look = document.createElement('div'); look.id = 'uLook';
   const pickOne = (k, label, list) => '<div class="in-sw"><span class="in-k">' + label + '</span><select data-k="' + k + '" aria-label="' + label + '">' + list.map(o => '<option value="' + o[0] + '">' + o[1] + '</option>').join('') + '</select></div>';
-  look.innerHTML = seg('mtv', 'Tickets page', [['v1', 'V1'], ['v2', 'V2 · QR first']]) + seg('confv','Confirmation screen', [['card', 'Ticket card'], ['summary', 'Summary']]) + pickOne('introv', 'Intro sheet design', [['steps', 'Short steps'], ['now', 'Old design'], ['preview', 'Before and after'], ['slides', 'Slides']]) + pickOne('himg', 'Tickets header image', [['strip', 'Strip'], ['banner', 'Banner'], ['simple', 'Simple'], ['square', 'Square']]) + pickOne('tstyle', 'Ticket style', [['light', 'Light'], ['dark', 'Dark'], ['neutral', 'Neutral']]) + pickOne('tcol', 'Ticket colours', [['tier', 'By tier'], ['violet', 'WBK violet']]);
+  look.innerHTML = seg('mtv', 'Tickets page', [['v1', 'V1'], ['v2', 'V2 · QR first']]) + seg('adn', 'Add-ons', [['yes', 'Available'], ['no', 'Not available']]) +seg('confv','Confirmation screen', [['card', 'Ticket card'], ['summary', 'Summary']]) + pickOne('introv', 'Intro sheet design', [['steps', 'Short steps'], ['now', 'Old design'], ['preview', 'Before and after'], ['slides', 'Slides']]) + pickOne('himg', 'Tickets header image', [['strip', 'Strip'], ['banner', 'Banner'], ['simple', 'Simple'], ['square', 'Square']]) + pickOne('qrlv', 'Live QR', [['wave', 'Colour wave'], ['ticker', 'Event ticker']]) + pickOne('tstyle', 'Ticket style', [['light', 'Light'], ['dark', 'Dark'], ['neutral', 'Neutral']]) + pickOne('tcol', 'Ticket colours', [['tier', 'By tier'], ['violet', 'WBK violet']]);
   look.querySelectorAll('select').forEach(x => { x.value = U[x.dataset.k]; x.onchange = () => { U[x.dataset.k] = x.value; if (x.dataset.k === 'introv') S.sheet = document.body.dataset.sub === 'upgrade' ? 'uintro' : 'sintro'; save(); draw(); }; });   // picking an intro design opens that sheet
-  look.addEventListener('click', e => { const b = e.target.closest('.seg[data-k] button'); if (b) { U[b.parentNode.dataset.k] = b.dataset.v; save(); draw(); } });
+  look.addEventListener('click', e => { const b = e.target.closest('.seg[data-k] button'); if (b) { U[b.parentNode.dataset.k] = b.dataset.v; if (U.adn === 'no') adnOff(); save(); draw(); } });
   el.appendChild(look);
   body.insertBefore(el, body.firstChild);
   el.querySelectorAll('select').forEach(enhanceSelect);
@@ -3609,6 +3666,8 @@ function buildPanel() {
 }
 function syncPanel() {
   const el = document.getElementById('uPanel'); if (!el) return;
+  if (U.adn !== 'no') U.adn = 'yes';   // add-ons are on sale unless switched off
+  if (!U.qrlvV3) { U.qrlv = 'wave'; U.qrlvV3 = 1; } if (U.qrlv !== 'ticker') U.qrlv = 'wave';   // Live QR (js/qr-live.js): the owner chose Colour wave on 22 Dec, so an older saved choice goes to it once
   if (U.resale !== 'on') U.resale = 'off';   // resale starts closed (the organiser hasn't opened it)
   document.querySelectorAll('#uLook select[data-k]').forEach(x => { if (U[x.dataset.k] && x.value !== U[x.dataset.k]) x.value = U[x.dataset.k]; if (x._refresh) x._refresh(); });
   document.querySelectorAll('#uPanel .seg[data-k], #uLook .seg[data-k]').forEach(g => g.querySelectorAll('button').forEach(b => { const on = U[g.dataset.k] === b.dataset.v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }));
