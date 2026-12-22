@@ -1487,12 +1487,13 @@ body.mobile .island,body.mobile .status,body.mobile .home-bar,body.mobile .vcam 
 /* the screens were drawn with a 62px status bar on top. In a Safari tab (no top inset) slide them up and keep 16px.
    Saved to the home screen, the real status bar overlays the page: that 62px band sits under it, so header backgrounds and scrolling content run under the clock */
 body.mobile #screen{top:calc(-62px + max(16px, env(safe-area-inset-top,0px)));bottom:env(safe-area-inset-bottom,0px)}
-body.mobile #sheet-wrap{padding-bottom:env(safe-area-inset-bottom,0px)}
+/* sheets reach the bottom edge of the phone. Their own footers and content already leave room for the home indicator (see sheet.css), so no extra space here */
+body.mobile #sheet-wrap{padding-bottom:0}
 body.mobile .drawer.full{height:calc(100% - 12px - env(safe-area-inset-top,0px))}
 /* iPhone home screen app: iOS 26 blurs the top of the screen under the clock, and a page cannot turn that off.
-   Screens and full sheets start 40px lower so the logo, profile photo and buttons clear the blur (backgrounds above stay plain).
+   Screens and full sheets start 20px lower so the logo, profile photo and buttons clear the blur (backgrounds above stay plain).
    The design already leaves 28px under the tab bar for the home bar, so the screen goes to the bottom edge */
-html.ios-home{--ios-edge:40px}
+html.ios-home{--ios-edge:20px}   /* measured on an iPhone screenshot: the blur is gone 72px from the top, the logo now starts there */
 html.ios-home body.mobile #screen{top:calc(-62px + max(16px, env(safe-area-inset-top,0px)) + var(--ios-edge));bottom:0}
 html.ios-home body.mobile .drawer.full,html.ios-home body.mobile #phone>#sheet-wrap .drawer.full{height:calc(100% - 14px - env(safe-area-inset-top,0px) - var(--ios-edge))}
 html.ios-home body.mobile #sheet-wrap .u-sheet.u-page .dh.uph{height:calc(76px + env(safe-area-inset-top,0px) + var(--ios-edge))!important;min-height:calc(76px + env(safe-area-inset-top,0px) + var(--ios-edge))!important;padding-top:calc(16px + env(safe-area-inset-top,0px) + var(--ios-edge))!important}
