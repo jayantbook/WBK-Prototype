@@ -295,16 +295,17 @@ function demoDs3() {
 setTimeout(ebSync, 0);   // after upgrades.js has made UBOOK
 
 // "Your alert is on": the sheet every resale Notify me opens, seller and buyer (the Existing design has the same one, existing/js/resell.js
-// alertSheet). Built on the centred confirm sheet (.u-confirm). X or a tap outside closes it; Alert on opens it again, to turn it off.
+// alertSheet). Built on the centred confirm sheet (.u-confirm). X or a tap outside closes it. Just turned on (S.bellNew): a white Okay. Opened again from Alert on: Turn off alert.
 // S.bell: 'sell' (seller, U.resellAlert), 'org' (buyer, tell me if resale opens, U.buyerAlert), 'listed' (buyer, nothing listed yet, S.rlAlert), 'tn' (Tribute Night, S.e.notify)
 const IF_ORG = 'If the organiser opens resell';
 const alertSheet = k => '<div class="drawer u-sheet u-confirm rs-bellsh" role="dialog" aria-labelledby="uSheetT">' + bi('close', 'sheetx') + '<div class="db u-cf"><span class="u-cf-ic" aria-hidden="true">' + (window.BELL_ON || '') + '</span><div class="u-cf-t" id="uSheetT">Your alert is on</div>'
   + '<p class="u-cf-p">' + (k === 'listed' ? 'When tickets are listed' : k === 'sell' && (RX().min || RX().t === 'def') ? 'When resell opens' : RX().min ? 'If resell opens' : IF_ORG) + ', we’ll tell you by push notification, WhatsApp and email.</p><p class="u-cf-p">' + (k === 'sell' ? 'Then you can list your ticket for resell.' : 'Then you can buy a resell ticket.') + '</p></div>'
-  + '<div class="u-cf-b"><button class="btn sec" data-act="rs_belloff" data-k="' + k + '">Turn off alert</button></div></div>';
+  + '<div class="u-cf-b">' + (S.bellNew ? '<button class="btn" data-act="sheetx">Okay</button>' : '<button class="btn sec" data-act="rs_belloff" data-k="' + k + '">Turn off alert</button>') + '</div></div>';
 // saved with the prototype's settings, so it is still on when they come back (both designs read it)
 const saveAlert = (key, on) => { U()[key] = on; let c = {}; try { c = JSON.parse(localStorage.getItem('wbk.tu.v1')) || {}; } catch (e) {} c[key] = on; try { localStorage.setItem('wbk.tu.v1', JSON.stringify(c)); } catch (e) {} };
 const setBuyer = on => saveAlert('buyerAlert', on);
-const openBell = k => { const sc = document.querySelector('#screen .ebk, #screen .rll, #screen .body'), y = sc ? sc.scrollTop : 0; S.bell = k; S.sheet = 'rsbell'; draw(); const n = document.querySelector('#screen .ebk, #screen .rll, #screen .body'); if (n) n.scrollTop = y; };
+// was: the alert was already on before this tap
+const openBell = (k, was) => { S.bellNew = !was; const sc = document.querySelector('#screen .ebk, #screen .rll, #screen .body'), y = sc ? sc.scrollTop : 0; S.bell = k; S.sheet = 'rsbell'; draw(); const n = document.querySelector('#screen .ebk, #screen .rll, #screen .body'); if (n) n.scrollTop = y; };
 const BOUGHT_WHY = ['It was a gift from the organiser', 'You bought it on resell', 'You’ve asked for a refund'];
 // Were these tickets bought on resale (a booking made on the Resell lists, d.resale)? The tapped ticket, else the open booking's tickets
 const allBought = ids => { const nos = ids.map(id => (/^el(.+)_\d+$/.exec(id) || [])[1]).filter(Boolean), os = window.EBUY ? EBUY.orders() : [];
@@ -470,10 +471,10 @@ function init() {
     if (S.e && S.e.zone === 'el' && a === 'etickets') { const i = S.e.bk; S.e = null; S.rlEdp = false; S.sheet = null; if (window.UBOOK && i != null) UBOOK.open(i); return true; }
     // Notify me / Alert on: the alert sheet
     // seller: the open sheet turns into it. Turning an alert on or off sends no email, only resale opening does
-    if (a === 'u_resellnotify') { saveAlert('resellAlert', true); draw(); return true; }
-    if (a === 'eb_alert' && S.eb) { setBuyer(true); S.eb.alert = true; openBell('org'); return true; }
-    if (a === 'rs_rownotify') { saveAlert('resellAlert', true); openBell('sell'); return true; }   // Tickets page V2, More actions
-    if (a === 'enotify' && S.e) { S.e.notify = true; openBell('tn'); return true; }
+    if (a === 'u_resellnotify') { S.bellNew = true; saveAlert('resellAlert', true); draw(); return true; }
+    if (a === 'eb_alert' && S.eb) { const was = !!S.eb.alert; setBuyer(true); S.eb.alert = true; openBell('org', was); return true; }
+    if (a === 'rs_rownotify') { const was = RX().alert; saveAlert('resellAlert', true); openBell('sell', was); return true; }   // Tickets page V2, More actions
+    if (a === 'enotify' && S.e) { const was = !!S.e.notify; S.e.notify = true; openBell('tn', was); return true; }
     if (a === 'rs_belloff') { const k = el.dataset.k; if (k === 'sell') { saveAlert('resellAlert', false); } else if (k === 'org') { setBuyer(false); if (S.eb) S.eb.alert = false; } else if (k === 'listed') S.rlAlert = false; else if (S.e) S.e.notify = false;
       S.sheet = null; draw(); if (typeof toast === 'function') toast('Alert turned off', 'We won’t tell you when ' + (k === 'listed' ? 'tickets are listed' : 'resell opens')); return true; }
     // general sale steps (js/event-buy.js)
@@ -489,11 +490,11 @@ function init() {
         setTimeout(() => { if (S.screen !== 'etproc') return; S.screen = 'etdone'; draw(); const sc = document.querySelector('#screen .body'); if (sc) sc.scrollTop = 0; }, 1600); return true; }
       draw(); if (r === 'top' || r === 'resell' || r === 'paid') { const sc = document.querySelector('#screen .ebk, #screen .rll'); if (sc) sc.scrollTop = 0; } return true;
     }
-    if (a === 'rl_alert') { if (EBUY.openFor(S.rlId)) { S.rlAlert = true; openBell('listed'); } else { setBuyer(true); openBell('org'); } return true; }   // empty or closed Resell lists
+    if (a === 'rl_alert') { if (EBUY.openFor(S.rlId)) { const was = !!S.rlAlert; S.rlAlert = true; openBell('listed', was); } else { const was = !!U().buyerAlert; setBuyer(true); openBell('org', was); } return true; }   // empty or closed Resell lists
     if (a === 'rl_more') { S.rlMore = true; draw(); return true; }
     if (a === 'rl_toast') { if (typeof toast === 'function') toast(el.dataset.m, ''); return true; }
     // tickets bought on resale can't be listed again: Resell shows why (the "bought on resale" reason), whatever the setup says
-    if (a === 'u_resell') window.RS_WHY = boughtOnResale(el) ? 'resale' : null;
+    if (a === 'u_resell') { window.RS_WHY = boughtOnResale(el) ? 'resale' : null; S.bellNew = false; }
     if (a === 'u_resell' && (window.RS_WHY || !canSell())) { S.sheet = 'uresell'; draw(); return true; }
     if (a === 'rsx_refund') { S.sheet = null; draw(); if (typeof toast === 'function') toast('Refund details open here', ''); return true; }
     return prev ? prev(a, el) : false;

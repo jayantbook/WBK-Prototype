@@ -137,10 +137,10 @@ X.resaleRow = t => {
   return `<div class="rs-ntf"><span><b>Resell isn’t open yet</b><small>${min ? 'Get notified when it opens.' : RX().t === 'def' ? 'Opens when more tickets sell.' : 'The organiser hasn’t opened it.'}</small></span><button class="${on ? 'on' : ''}" data-a="rs-tknotify" aria-pressed="${on}">${on ? window.BELL_ON + 'Alert on' : window.BELL_OFF + 'Notify me'}</button></div>`; };
 // Notify me tapped (seller: on the ticket; buyer: seat map and Resell lists): the alert is on, how we will tell them, what they can do then.
 // "If" when the organiser decides: resale may never open
-// X or a tap outside closes it; Turn off alert is the only button. Alert on opens it again
+// X or a tap outside closes it. Just turned on (S().bellNew): a white Okay. Opened again from Alert on: Turn off alert
 const alertSheet = (when, next, close, off) => `<div class="dim"><div class="bs rs-alert" role="dialog" aria-labelledby="rsT">${grab}<button class="ib rs-x" data-a="${close}" aria-label="Close">${ic.close}</button><div class="ico"><span class="rs-bell">${window.BELL_ON}</span></div><h3 id="rsT">Your alert is on</h3>
   <p>${when}, we’ll tell you by push notification, WhatsApp and email.</p><p>${next}</p>
-  <div class="foot"><button class="btn" data-a="${off}">Turn off alert</button></div></div></div>`;
+  <div class="foot">${S().bellNew ? `<button class="btn light" data-a="${close}">Okay</button>` : `<button class="btn" data-a="${off}">Turn off alert</button>`}</div></div></div>`;
 const IF_ORG = 'If the organiser opens resell', ifOrg = () => RX().min ? 'If resell opens' : IF_ORG;
 V.ralert = () => V.preview() + (notYet() ? alertSheet(RX().min || RX().t === 'def' ? 'When resell opens' : IF_ORG, 'Then you can list your ticket for resell.', 'rs-back', 'rs-alertoff') : '');
 V.rclosed = () => {
@@ -215,7 +215,7 @@ Object.assign(ON, {
     // Elissa resale tickets get the same "Confirming payment" and "Your tickets are ready" as a direct purchase
     if (o && s.rlId === 'elissa' && elConfirm(o) !== false) { draw(); return; }
     draw(); toast('Payment successful', `You bought ${tix(r ? r[4] : 1)}${x ? ' from ' + x.seller : ' on resell'}. They’re in Bookings.`); },
-  rl_alert: () => bellScroll(() => { const s = S(); if (EBUY.openFor(s.rlId)) { s.rlAlert = true; s.rlBell = 'listed'; } else { setBuyer(true); s.rlBell = 'org'; } draw(); }),
+  rl_alert: () => bellScroll(() => { const s = S(); if (EBUY.openFor(s.rlId)) { s.bellNew = !s.rlAlert; s.rlAlert = true; s.rlBell = 'listed'; } else { s.bellNew = !buyerOn(); setBuyer(true); s.rlBell = 'org'; } draw(); }),
   rl_belloff: () => bellScroll(() => { const s = S(), listed = s.rlBell === 'listed'; if (listed) s.rlAlert = false; else { setBuyer(false); if (s.eb) s.eb.alert = false; } s.rlBell = null; toast('Alert turned off', `We won’t tell you when ${listed ? 'tickets are listed' : 'resell opens'}`); }),
   rl_bellx: () => bellScroll(() => { S().rlBell = null; draw(); }),
   rl_tab: el => { S().rlTab = el.dataset.t; draw(); },
@@ -261,7 +261,7 @@ Object.assign(ON, {
   'rs-share': () => toast('Link copied', 'Share it so friends can buy your tickets'),
   'rs-notify': () => { const on = !alertOn(); setAlert(on); draw();   // the button changes in place; turning it on, the sheet then closes
     if (on) setTimeout(() => { if (S().screen === 'rclosed' && alertOn()) { go('preview'); toast('We’ll let you know', 'You’ll get a notification when resell opens'); } }, 1100); },
-  'rs-tknotify': el => { setAlert(true); go('ralert', { tk: +el.closest('.etk').dataset.seat }); },   // Notify me turns it on; Alert on opens the sheet again
+  'rs-tknotify': el => { const was = alertOn(); setAlert(true); go('ralert', { tk: +el.closest('.etk').dataset.seat, bellNew: !was }); },   // Notify me turns it on; Alert on opens the sheet again
   'rs-alertoff': () => { setAlert(false); go('preview'); toast('Alert turned off', 'We won’t tell you when resell opens'); },
   'rs-refund': () => { go('preview'); toast('Refund details open here', ''); },
   'rs-remove': el => go('rremove', { tk: +el.dataset.seat }),
@@ -271,7 +271,7 @@ Object.assign(ON, {
 ['eb_p', 'eb_zoom', 'eb_sum', 'eb_remove', 'eb_out', 'eb_seat', 'eb_cancel', 'eb_select', 'eb_next', 'eb_back', 'eb_ehsan', 'eb_method', 'eb_credits', 'eb_agree', 'eb_pay', 'eb_close', 'eb_resell', 'eb_alert', 'eb_toast'].forEach(k => {
   ON[k] = el => {
     const s = S(); if (!s.eb) return;
-    if (k === 'eb_alert') { bellScroll(() => { setBuyer(true); s.eb.alert = true; s.rlBell = 'org'; draw(); }); return; }   // the alert sheet instead of a short message
+    if (k === 'eb_alert') { bellScroll(() => { s.bellNew = !s.eb.alert; setBuyer(true); s.eb.alert = true; s.rlBell = 'org'; draw(); }); return; }   // the alert sheet instead of a short message
     const r = EBUY.act(k, el, s.eb);
     if (r && r.toast) { toast(r.toast, ''); draw(); return; }
     if (r === 'close') { s.eb = null; if (s.rlTabFrom) { s.rlTabFrom = false; go('resales'); return; } }   // opened from the Resell tab: back to it
