@@ -530,7 +530,7 @@ SCREENS.waok = function () {
   <div class="body w-form w-aok" style="padding-bottom:170px">
     <h1 class="w-h1">${fm(L.amt)} ${cc().code} has been added to your wallet!</h1>
     <h2 class="w-h2">Transaction details</h2>
-    <p class="w-ep">We sent an email with your transaction details to ahmed@gmail.com</p>
+    <p class="w-ep">We sent an email with your transaction details to ahmed@example.com</p>
     <div class="w-tcard">
       <div class="w-tr"><small>Date and time</small><b>${L.date}</b></div>
       <div class="w-tr w-tt2"><span>Total <small>Include VAT</small></span><b>${wsar(L.amt, 14)}</b></div>
@@ -557,7 +557,7 @@ SCREENS.wcash = function () {
       <p class="w-bn">Once you have paid, the amount is added to your wallet in the webook.com app.</p>
     </div>
     <h2 class="w-h2">Transaction details</h2>
-    <p class="w-ep">We sent an email with your transaction details to ahmed@gmail.com</p>
+    <p class="w-ep">We sent an email with your transaction details to ahmed@example.com</p>
     <div class="w-tcard">
       <div class="w-tr"><small>Date and time</small><b>${L.date}</b></div>
       <div class="w-tr w-tt2"><span>Total <small>Include VAT</small></span><b>${wsar(L.amt, 14)}</b></div>
@@ -671,7 +671,7 @@ SCREENS.waok = function () {
     <h1>Money added</h1>
     <p class="w-dam">${wsar(L.amt, 16)} is now in your ${cc().name}</p>
     <div class="w2-sum w2-sumc"><div><span>New balance</span><b>${wsar(W.total, 16)}</b></div><div><span>Paid with</span><b>${L.method}</b></div><div><span>Date</span><b>${L.date}</b></div><div><span>Reference</span><b>${L.ref}</b></div></div>
-    <p class="w2-ep2">We sent the receipt to ahmed@gmail.com. Top-ups stay in your wallet and can’t be withdrawn.</p>
+    <p class="w2-ep2">We sent the receipt to ahmed@example.com. Top-ups stay in your wallet and can’t be withdrawn.</p>
   </div></div>
   <div class="dock w-dock"><button class="btn sec" data-act="w_more">Add more money</button><button class="btn cta" data-act="close">Back to wallet</button></div>`;
 };

@@ -7,7 +7,7 @@ const R = { inv: [], cur: null };
 const rBal = () => (pkgAt(0) ? 'cash and rides' : 'cash and Play Passes');
 const rValid = () => (pkgAt(0) ? 'Rides can be used on ' + dayAt(0)[1] + ' only. Entry tickets not included.' : 'Each Play Pass is valid for 24 hours from its first scan. Entry tickets not included.');
 let R_SNAP = null;
-let R_NAME = 'Sara Ahmed', R_EMAIL = 'sara.sharma@gmail.com';
+let R_NAME = 'Sara Ahmed', R_EMAIL = 'sara.sharma@example.com';
 const R_OWNER = 'Jayant Sharma', R_O1 = 'Jayant';
 const R_FIRST = () => R_NAME.split(' ')[0];
 const rInv = id => R.inv.find(i => i.id === id);
@@ -168,7 +168,7 @@ function tpMail(i) {
     + step(2, 'Sign in', 'Use ' + R_EMAIL + '.')
     + step(3, 'Accept', 'The ' + (p.one ? 'ticket' : 'tickets') + (c ? ' and ' + cards : '') + (p.one && !c ? ' moves' : ' move') + ' to your account.')
     + '</ol></section>'
-    + '<div class="tpm-from"><img src="assets/avatar.webp" alt=""><div><small>Sent by</small><b>' + R_OWNER + '</b><span>jayant@webook.com</span></div></div>'
+    + '<div class="tpm-from"><img src="assets/avatar.webp" alt=""><div><small>Sent by</small><b>' + R_OWNER + '</b><span>jayant@example.com</span></div></div>'
     + '<div class="tpm-foot"><p>Please accept by ' + by + '. After that, the invite expires and ' + R_O1 + ' needs to send a new one. ' + R_O1 + ' can cancel any time before you accept.</p>'
     + '<b>Have questions?</b><p>Our customer support team is happy to help.</p><p>Phone number: +966 115 048 568<br>Email: help@support.webook.com</p><p>Team webook</p><small>Copyright © 2026 webook.com. All rights reserved.</small></div>'
     + '</div></div></div>';

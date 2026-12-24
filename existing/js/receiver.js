@@ -7,7 +7,7 @@ const Q = new URLSearchParams(location.search), ROLE = Q.get('role') || '', PAIR
 const post = m => { if (PAIR && window.parent !== window) window.parent.postMessage(Object.assign({ x: 'pair', from: ROLE }, m), location.origin); };
 
 // what the receiver knows about the transfer
-const R = { installed: true, via: 'link', seats: [65], loggedIn: false, agree: false, busy: false, cancelled: false, done: '', owned: [], kept: [], ownedKept: [], name: 'Ahmed Nasr', email: 'ahmed.nasr@webook.com' };
+const R = { installed: true, via: 'link', seats: [65], loggedIn: false, agree: false, busy: false, cancelled: false, done: '', owned: [], kept: [], ownedKept: [], name: 'Ahmed Nasr', email: 'ahmed.nasr@example.com' };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const mine = () => R.owned.length ? R.owned : R.seats;   // the tickets this phone has accepted
 const first = () => R.name.split(' ')[0];
@@ -131,7 +131,7 @@ function tpMail() {
       <div class="tpm-ev"><b>${EVENT.name}</b><small>${EVENT.when}<br>${EVENT.city}</small></div><ul class="tpm-list">${list}</ul></section>
     ${uses}
     <section><h4>How to accept</h4><ol class="tpm-steps">${steps.map((t, i) => `<li><i aria-hidden="true">${i + 1}</i>${t}</li>`).join('')}</ol>${button}</section>
-    <section class="tpm-by"><h4>Sent by</h4><div class="tpm-from"><span class="av s" aria-hidden="true">AK</span><div><b>Ahmed Khalid</b><small>akhaled@webook.com</small></div></div></section>
+    <section class="tpm-by"><h4>Sent by</h4><div class="tpm-from"><span class="av s" aria-hidden="true">AK</span><div><b>Ahmed Khalid</b><small>akhaled@example.com</small></div></div></section>
   </article>
   <footer class="tpm-foot"><p><b>Important:</b> ${one && !c ? 'Your ticket appears in your account only once you accept it. If you don’t, it may expire or be withdrawn by the sender.' : `Your ${one ? 'ticket' : 'tickets'}${c ? ' and ' + cardWord(c) : ''} appear in your account only once accepted. If not accepted, they may expire or be withdrawn by the sender.`}</p>
     <p><b>Have questions?</b> Please don’t hesitate to contact our customer support team.</p><p>Enjoy the event,<br>Team webook</p></footer>
@@ -187,7 +187,7 @@ Object.assign(V, {
       : R.install === 'done' ? '<button class="btn pink" data-a="r-openapp">Open webook app</button>' : `<div class="stores">${storeButton()}</div>`}</div>${webBar}`,
   // ---- the earlier web accept pages (no longer part of the flow) ----
   rweb: () => `${webTop}<div class="scroll"><div class="pad rcv web">${newTickets()}${footer(true)}</div></div>${webBar}`,
-  rweblogin: () => `${webTop}<div class="scroll"><div class="pad login web"><img class="biglogo" src="assets/logo-wbk.svg" alt="webook"><h1>Login to webook.com</h1><label class="fl">Email</label><div class="field"><div class="inp"><input placeholder="you@email.com" aria-label="Email"></div></div><label class="fl">Password</label><div class="field"><div class="inp"><input type="password" aria-label="Password" readonly></div></div>
+  rweblogin: () => `${webTop}<div class="scroll"><div class="pad login web"><img class="biglogo" src="assets/logo-wbk.svg" alt="webook"><h1>Login to webook.com</h1><label class="fl">Email</label><div class="field"><div class="inp"><input placeholder="you@example.com" aria-label="Email"></div></div><label class="fl">Password</label><div class="field"><div class="inp"><input type="password" aria-label="Password" readonly></div></div>
     <button class="link" style="margin:18px 0 18px auto">Reset your password?</button><button class="btn pink" data-a="r-weblogin">Login</button><p class="or">Don’t have account?</p><button class="btn" data-a="r-weblogin">Create an account</button></div></div>${webBar}`,
   rwebdone: () => shot('web-added', [[0, 40, 390, 804, 'r-home', 'Close']], 'full'),
   // ---- edge cases ----
@@ -367,7 +367,7 @@ window.addEventListener('message', e => {
   if (d.t === 'existing-jump' && (V[d.screen] || d.screen === 'pending' || d.screen === 'sentdetails')) { closeShare(); if (d.screen !== 'sremindlock' || !remindWaiting()) open(d.screen); return; }
   if (!PAIR || d.x !== 'pair') return;
   if (ROLE === 'receiver') {
-    if (d.t === 'deliver') { Object.assign(R, { via: d.via, seats: d.seats, kept: d.kept || [], agree: false, busy: false, cancelled: false, done: '', loggedIn: R.owned.length > 0, install: '', fresh: false, name: d.to || 'Ahmed Nasr', email: d.email || 'ahmed.nasr@webook.com' });
+    if (d.t === 'deliver') { Object.assign(R, { via: d.via, seats: d.seats, kept: d.kept || [], agree: false, busy: false, cancelled: false, done: '', loggedIn: R.owned.length > 0, install: '', fresh: false, name: d.to || 'Ahmed Nasr', email: d.email || 'ahmed.nasr@example.com' });
       // a ticket offered again is back with the sender, so its earlier acceptance and card choice no longer apply
       if (TP) { R.owned = R.owned.filter(s => !d.seats.includes(s)); R.ownedKept = R.ownedKept.filter(s => !d.seats.includes(s)); }
       go(d.how === 'airdrop' ? 'rairdrop' : d.how === 'email' ? 'remaillock' : 'rsms'); }

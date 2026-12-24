@@ -25,8 +25,8 @@ const FI = {
 const FCOL = ['#2a5bff', '#ff6a1a', '#12d6c1', '#b6e000', '#9b5cff'];
 const fInit = n => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
 const CONTACTS = [
-  ['Ethan Brooks', 'ethan.brooks@gmail.com', 'assets/contact-1.webp'], ['Layla Haddad', 'layla.haddad@gmail.com', 'assets/contact-2.webp'], ['Mei Tanaka', 'mei.tanaka@outlook.com', 'assets/contact-3.webp'],
-  ['Daniel Foster', 'daniel.foster@gmail.com', 'assets/contact-4.webp'], ['Arjun Mehta', 'arjun.mehta@gmail.com', 'assets/contact-5.webp'], ['Lucas Reed', 'lucas.reed@icloud.com', 'assets/contact-6.webp'], ['Sofia Marino', 'sofia.marino@gmail.com', 'assets/contact-7.webp'],
+  ['Ethan Brooks', 'ethan.brooks@example.com', 'assets/contact-1.webp'], ['Layla Haddad', 'layla.haddad@example.com', 'assets/contact-2.webp'], ['Mei Tanaka', 'mei.tanaka@example.com', 'assets/contact-3.webp'],
+  ['Daniel Foster', 'daniel.foster@example.com', 'assets/contact-4.webp'], ['Arjun Mehta', 'arjun.mehta@example.com', 'assets/contact-5.webp'], ['Lucas Reed', 'lucas.reed@example.com', 'assets/contact-6.webp'], ['Sofia Marino', 'sofia.marino@example.com', 'assets/contact-7.webp'],
 ];
 const fPhoto = name => (CONTACTS.find(c => c[0] === name) || [])[2];
 const fAvN = (name, col, big) => fPhoto(name) ? '<img class="fav' + (big ? ' big' : '') + '" src="' + fPhoto(name) + '" alt="" style="object-fit:cover">' : /^Sara( |$)/.test(name) ? '<img class="fav' + (big ? ' big' : '') + '" src="assets/sara.png" alt="" style="object-fit:cover">' : '<span class="fav' + (big ? ' big' : '') + '" style="background:' + col + '">' + fInit(name) + '</span>';
@@ -126,7 +126,7 @@ SHEETS.fcanc = function () {
 SHEETS.frevoke = function () {
   return fConfirmSheet('Revoke this link?', 'Anyone who opens the link after this won’t be able to claim your card. If it was already shared, they’ll need a new link.', 'Yes, revoke', 'frevokeyes', 'Keep link');
 };
-const FREC = [['Sara A.', 'Sara Ahmed', 'sara.ahmed@gmail.com'], ['Layla H.', 'Layla Haddad', 'layla.haddad@gmail.com'], ['Ethan B.', 'Ethan Brooks', 'ethan.brooks@gmail.com'], ['Mei T.', 'Mei Tanaka', 'mei.tanaka@outlook.com'], ['Arjun M.', 'Arjun Mehta', 'arjun.mehta@gmail.com']];
+const FREC = [['Sara A.', 'Sara Ahmed', 'sara.ahmed@example.com'], ['Layla H.', 'Layla Haddad', 'layla.haddad@example.com'], ['Ethan B.', 'Ethan Brooks', 'ethan.brooks@example.com'], ['Mei T.', 'Mei Tanaka', 'mei.tanaka@example.com'], ['Arjun M.', 'Arjun Mehta', 'arjun.mehta@example.com']];
 // The two required fields of "Invite via email" and "Send via email". A form is { ids: [email, name], st: () => state }.
 // The messages show after the first try (st().tried), then follow the typing
 const reqError = (F, i) => { const v = F.st(); return i ? (v.name.trim() ? '' : 'Full name is required') : !v.email.trim() ? 'Email is required' : /\S+@\S+\.\S+/.test(v.email) ? '' : 'Enter a valid email'; };
@@ -245,7 +245,7 @@ function fBackToFam(msg, delay) {
   clearTimeout(window.__fbt);
   window.__fbt = setTimeout(() => { if (['fsent', 'fmsg', 'flink'].includes(S.screen) && !S.sheet) { S.stack = ['home']; S.screen = 'fam'; draw(); toast(msg); } }, delay);
 }
-const fTo = () => S.fto || { name: 'Sara Ahmed', email: 'sara.ahmed@gmail.com' };
+const fTo = () => S.fto || { name: 'Sara Ahmed', email: 'sara.ahmed@example.com' };
 const _fvi = window.venueIntercept;
 window.venueIntercept = function (a, el) {
   const on = FSCREENS.includes(S.screen);
@@ -281,7 +281,7 @@ window.venueIntercept = function (a, el) {
     case 'fshareios': S.sheet = 'fios'; draw(); return true;
     case 'fios':
       if (el.dataset.k === 'messages') {
-        S.sheet = null; if (!fLink()) fEnsureLink(); S.fto = el.dataset.who ? { name: el.dataset.who, email: ((FREC.find(r => r[1] === el.dataset.who) || [])[2]) || 'sara.ahmed@gmail.com' } : fTo(); famSend({ t: 'invite', kind: 'msg', id: fLink().id, exp: fLink().exp, from: 'Jayant Sharma', to: S.fto }); fGoto('fmsg'); fBackToFam('Link sent to ' + fFirst(S.fto), 2400); return true;
+        S.sheet = null; if (!fLink()) fEnsureLink(); S.fto = el.dataset.who ? { name: el.dataset.who, email: ((FREC.find(r => r[1] === el.dataset.who) || [])[2]) || 'sara.ahmed@example.com' } : fTo(); famSend({ t: 'invite', kind: 'msg', id: fLink().id, exp: fLink().exp, from: 'Jayant Sharma', to: S.fto }); fGoto('fmsg'); fBackToFam('Link sent to ' + fFirst(S.fto), 2400); return true;
       }
       S.sheet = null; if (el.dataset.k === 'mail') { if (!fLink()) fEnsureLink(); famSend({ t: 'invite', kind: 'mail', id: fLink().id, exp: fLink().exp, from: 'Jayant Sharma', to: fTo() }); fBackToFam('Link sent to ' + fFirst(fTo()), 800); } draw(); toast(el.dataset.k === 'airdrop' ? 'Hold your devices near each other' : 'Shared'); return true;
     case 'fnotifgo': fGoto('fnotif'); return true;
@@ -349,8 +349,8 @@ const FD = {
   'Share card · Members': ['No members yet, then Add member', () => { S.screen = 'fam'; }],
   'Share card · Invite options': ['Via link or Via Email', () => { S.screen = 'fam'; S.sheet = 'fshare'; }],
   'Share card · Invite via email': ['Pick a recent person or type, then slide', () => { S.screen = 'finv'; S.fi = null; }],
-  'Share card · Sending invite': ['Invite is being sent', () => { S.fi = { email: 'sara.ahmed@gmail.com', name: 'Sara Ahmed' }; S.screen = 'fproc'; }],
-  'Share card · Invite sent': ['Pending, until they accept', () => { S.fi = { email: 'sara.ahmed@gmail.com', name: 'Sara Ahmed' }; S.screen = 'fsent'; }],
+  'Share card · Sending invite': ['Invite is being sent', () => { S.fi = { email: 'sara.ahmed@example.com', name: 'Sara Ahmed' }; S.screen = 'fproc'; }],
+  'Share card · Invite sent': ['Pending, until they accept', () => { S.fi = { email: 'sara.ahmed@example.com', name: 'Sara Ahmed' }; S.screen = 'fsent'; }],
   'Share card · Generating link': ['Link is being made', () => { S.screen = 'flinkgen'; }],
   'Share card · Link ready': ['Copy, AirDrop, or Share link', () => { fEnsureLink(); S.screen = 'flink'; }],
   'Share card · Link in Messages': ['The link in an iMessage', () => { fEnsureLink(); S.screen = 'fmsg'; }],
@@ -359,13 +359,13 @@ const FD = {
   'Share card · Link expiring soon': ['Under an hour left', () => { fEnsureLink(12 * 6e4); S.screen = 'fam'; }],
   'Share card · Link expired': ['No one accepted in 24 hours', () => { fEnsureLink(-1000); S.screen = 'fam'; }],
   'Share card · Revoke link': ['Confirm before revoking', () => { fEnsureLink(); S.screen = 'fam'; S.sheet = 'frevoke'; }],
-  'Share card · Member pending': ['Resend or cancel the invite', () => { S.f.members = [FM('Sara Ahmed', 'sara.sharma@gmail.com', 'pending', 'email')]; S.screen = 'fam'; }],
-  'Share card · Cancel invite': ['Confirm before cancelling', () => { const m = FM('Sara Ahmed', 'sara.sharma@gmail.com', 'pending', 'email'); S.f.members = [m]; S.frm = m.id; S.screen = 'fam'; S.sheet = 'fcanc'; }],
-  'Share card · Email invite expired': ['Not accepted in 24 hours: resend or remove', () => { S.f.members = [Object.assign(FM('Sara Ahmed', 'sara.sharma@gmail.com', 'pending', 'email'), { exp: fNow() - 1000 })]; S.screen = 'fam'; }],
-  'Share card · Member accepted': ['Remove, spends show in activity', () => { S.f.members = [FM('Sara Ahmed', 'sara.sharma@gmail.com', 'accepted', 'email')]; S.f.spent = true; fSampleSpend(); S.screen = 'fam'; }],
-  'Share card · Remove member': ['Confirm before removing', () => { const m = FM('Sara Ahmed', 'sara.sharma@gmail.com', 'accepted', 'email'); S.f.members = [m]; S.frm = m.id; S.screen = 'fam'; S.sheet = 'fremove'; }],
-  'Share card · Member declined': ['Resend or remove', () => { S.f.members = [FM('Sara Ahmed', 'sara.sharma@gmail.com', 'rejected', 'email')]; S.screen = 'fam'; }],
-  'Share card · My cards · shared': ['Activity shows who spent', () => { S.f.members = [FM('Sara Ahmed', 'sara.sharma@gmail.com', 'accepted', 'email')]; S.f.spent = true; fSampleSpend(); S.screen = 'home'; S.stack = []; }],
+  'Share card · Member pending': ['Resend or cancel the invite', () => { S.f.members = [FM('Sara Ahmed', 'sara.sharma@example.com', 'pending', 'email')]; S.screen = 'fam'; }],
+  'Share card · Cancel invite': ['Confirm before cancelling', () => { const m = FM('Sara Ahmed', 'sara.sharma@example.com', 'pending', 'email'); S.f.members = [m]; S.frm = m.id; S.screen = 'fam'; S.sheet = 'fcanc'; }],
+  'Share card · Email invite expired': ['Not accepted in 24 hours: resend or remove', () => { S.f.members = [Object.assign(FM('Sara Ahmed', 'sara.sharma@example.com', 'pending', 'email'), { exp: fNow() - 1000 })]; S.screen = 'fam'; }],
+  'Share card · Member accepted': ['Remove, spends show in activity', () => { S.f.members = [FM('Sara Ahmed', 'sara.sharma@example.com', 'accepted', 'email')]; S.f.spent = true; fSampleSpend(); S.screen = 'fam'; }],
+  'Share card · Remove member': ['Confirm before removing', () => { const m = FM('Sara Ahmed', 'sara.sharma@example.com', 'accepted', 'email'); S.f.members = [m]; S.frm = m.id; S.screen = 'fam'; S.sheet = 'fremove'; }],
+  'Share card · Member declined': ['Resend or remove', () => { S.f.members = [FM('Sara Ahmed', 'sara.sharma@example.com', 'rejected', 'email')]; S.screen = 'fam'; }],
+  'Share card · My cards · shared': ['Activity shows who spent', () => { S.f.members = [FM('Sara Ahmed', 'sara.sharma@example.com', 'accepted', 'email')]; S.f.spent = true; fSampleSpend(); S.screen = 'home'; S.stack = []; }],
 };
 Object.keys(FD).forEach(k => { FLOW_DESC[k] = FD[k][0]; });
 FLOWS.push(['Share card', Object.keys(FD).map(k => [k, fStart(FD[k][1])])]);

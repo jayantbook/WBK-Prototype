@@ -7,7 +7,7 @@ One id everywhere: page anchor `library/index.html#<id>` (http://localhost:5192/
 
 Most used: `tokens-colour`, `tokens-spacing`, `header`, `dock`, `sheet-info`, `button`, `toast`.
 
-Generated: 2026-12-07 · 105 components
+Generated: 2026-12-23 · 105 components
 
 ## Foundations (9)
 
