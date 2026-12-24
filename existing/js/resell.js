@@ -186,7 +186,7 @@ V.resales = () => {
       <section class="rsl-sec"><h2>Buy tickets<small>Securely book tickets listed by others</small></h2>
       ${BUY.length > 10 ? `<div class="rsl-chips">${chip('Anywhere', 1)}<i class="rsl-vr"></i>${chip('Category')}${chip('Dates')}${chip('Price')}</div>
       <p class="rsl-res">1,300+ results sorted by <button data-a="toastm" data-m="Sort options open here">Most popular<img src="${RA}sort-down.svg" width="20" height="20" alt=""></button></p>` : ''}
-      <div class="rsl-list">${EBUY.minEff() && !BUY.some(b => SPICK.lots(b[0]).length) ? '<p class="rsl-nothing">No tickets listed right now.</p>' : ''}${BUY.filter(b => EBUY.newPick(b[0]) ? SPICK.lots(b[0]).length : !DEMO || b[0] !== 'elissa' || (evOpen() && RLISTS.rowsOf('elissa').length)).map(b => buyCard(...b)).join('')}</div></section></div></div>
+      <div class="rsl-list">${EBUY.newPick() && !BUY.some(b => SPICK.lots(b[0]).length) ? '<p class="rsl-nothing">No tickets listed right now.</p>' : ''}${BUY.filter(b => EBUY.newPick(b[0]) ? SPICK.lots(b[0]).length : !DEMO || b[0] !== 'elissa' || (evOpen() && RLISTS.rowsOf('elissa').length)).map(b => buyCard(...b)).join('')}</div></section></div></div>
     ${X.appfoot('Resell')}`;
 };
 Object.assign(ON, { resales: () => go('resales'), toastm: el => toast(el.dataset.m, '') });

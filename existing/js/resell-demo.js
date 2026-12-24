@@ -38,7 +38,7 @@
     q('bar').style.width = { low: '40%', high: '80%', out: '100%' }[c.rstage] || '40%';
     q('openSw').setAttribute('aria-checked', c.resale === 'on');
     q('openSub').textContent = c.resale === 'on' ? 'Resellers can list tickets now' : 'Resellers can’t list tickets yet';
-    const [t, p] = open ? ['Resell is open', min(c) || DS3 ? 'Resellers can list tickets. Buyers see them when they choose seats.' : 'Resellers can list tickets. Buyers find them on the Resell tab.']
+    const [t, p] = open ? ['Resell is open', 'Resellers can list tickets. Buyers see them when they choose seats.']
       : min(c) ? [c.rtype === 'def' ? 'Resell opens at 65% sold' : 'Resell is closed', (c.rstage || 'low') === 'low' ? 'Resellers can ask to be notified. Buyers can from 65% sold.' : 'Resellers and buyers can ask to be notified.']
       : c.rtype === 'def' ? ['Resell opens at 65% sold', 'Resellers and buyers see that it opens later.']
       : c.rtype === 'org' ? ['Resell is closed', (c.rstage || 'low') === 'low' ? 'Resellers can ask to be notified. Buyers can from 65% sold.' : 'Resellers and buyers can ask to be notified.']

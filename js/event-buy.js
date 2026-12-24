@@ -196,10 +196,11 @@
     return r.on && r.t !== 'off' ? 'open' : r.t; };
   // Minimum effort solution (sidebar Solution, rsol): the same bar as Recommended, except when resell never opens and everything is sold out: it only says that tickets are sold, nothing about resell
   const minEff = () => { let v = window.__uCtx && window.__uCtx().U.rsol; if (!v) { try { v = (JSON.parse(localStorage.getItem('wbk.tu.v1')) || {}).rsol; } catch (e) {} } return v === 'min'; };
-  // The new seat selection (js/seat-pick.js): DS3 always has it, in both solutions; the Existing design only in Minimum effort (Recommended there
-  // keeps the map below, Check resell and the Resell lists page). __uCtx is the DS3 page's own settings, the Existing page has none
+  // The new seat selection (js/seat-pick.js): DS3 always has it, in both solutions; the Existing design in Minimum effort and in the
+  // two-phone resell demo (Recommended in the main prototype keeps the map below, Check resell and the Resell lists page). __uCtx is the DS3 page's own settings, the Existing page has none
   // id: an event marked `list` in js/resale-lists.js (Six Kings Slam, no seats) uses it everywhere, the map below is for Elissa's seats
-  const newPick = id => !!window.SPICK && !!window.RPAY && (!!window.__uCtx || minEff() || !!(id && window.RLISTS && (RLISTS.EV[id] || {}).list));
+  const DEMO = new URLSearchParams(location.search).get('demo') === 'resell';
+  const newPick = id => !!window.SPICK && !!window.RPAY && (!!window.__uCtx || DEMO || minEff() || !!(id && window.RLISTS && (RLISTS.EV[id] || {}).list));
   const NOTIFY_TXT = 'Get notified if resell opens.', SOLD_TXT = 'All tickets are sold for this event';
   // the bar under the seat map before tickets are picked: Check resell only while resale is open; Notify me while the
   // organiser may still open it (spec: type 2) and 65% or more is sold (under that there are plenty of tickets); nothing when
