@@ -415,7 +415,7 @@ function homeBelow(here = '') {
   const sq = i => `<button class="hx-sq" data-act="tabtoast" data-m="Event details open here" style="background-image:url(assets/event-${i}.png)"></button>`;
   return `${here}
     <div class="hx-car"><div class="hx-big">${document.body.dataset.flow === 'upgrade' && document.body.dataset.sub === 'resell' ? '<button class="hx-b" data-act="rl_edphome" data-id="elissa" aria-label="Elissa &amp; Wael Jassar Concert. Open event" style="background-image:url(existing/assets/elissa.jpg)"></button><button hidden data-act="eedp" data-z="tn" aria-label="Chris Brown &amp; Usher Tribute Night (kept for the PDF captures in js/resale-setup.js)"></button>' : document.body.dataset.flow === 'upgrade' ? '<button class="hx-b" data-act="eedp" data-z="cs" aria-label="Counter-Strike 2. Open event" style="background-image:url(assets/cs2.webp)"></button>' : '<button class="hx-b" data-act="eedp" aria-label="Boulevard World. Open event" style="background-image:url(assets/ev-event.png)"></button>'}</div>
-      <div class="hx-col">${document.body.dataset.flow === 'upgrade' && document.body.dataset.sub === 'resell' ? '<button class="hx-sq" data-act="eedp" data-z="cs" aria-label="Counter-Strike 2. Open event" style="background-image:url(assets/cs2.webp)"></button>' : '<button class="hx-sq" data-act="eedp" data-z="tn" aria-label="Chris Brown &amp; Usher Tribute Night. Open event" style="background-image:url(assets/event-2-dec.png)"></button>'}<button class="hx-sq" data-act="eedp" data-z="6" aria-label="Wonder Garden. Open event" style="background-image:url(assets/event-wonder.webp)"></button></div><div class="hx-col">${sq(4)}${sq(5)}</div></div>
+      <div class="hx-col">${document.body.dataset.flow === 'upgrade' && document.body.dataset.sub === 'resell' ? '<button class="hx-sq" data-act="rl_edphome" data-id="sixkings" aria-label="Six Kings Slam RS2026/2027. Open event" style="background-image:url(existing/assets/sixkings.jpg)"></button>' : '<button class="hx-sq" data-act="eedp" data-z="tn" aria-label="Chris Brown &amp; Usher Tribute Night. Open event" style="background-image:url(assets/event-2-dec.png)"></button>'}<button class="hx-sq" data-act="eedp" data-z="6" aria-label="Wonder Garden. Open event" style="background-image:url(assets/event-wonder.webp)"></button></div><div class="hx-col">${document.body.dataset.flow === 'upgrade' && document.body.dataset.sub === 'resell' ? '<button class="hx-sq" data-act="eedp" data-z="cs" aria-label="Counter-Strike 2. Open event" style="background-image:url(assets/cs2.webp)"></button>' : sq(4)}${sq(5)}</div></div>
     <div class="hx-cats">${CATS.map(([t, g]) => `<button class="hx-cat" data-act="tabtoast" data-m="${t}">${g}<b>${t}</b></button>`).join('')}</div>
     ${HSEARCH()}
     <div class="hx-main"><p>Never miss the main events</p><div>${MAIN.map(([t, g]) => `<button data-act="tabtoast" data-m="${t}"><img src="assets/main-${g}.png" alt=""><span>${t}</span></button>`).join('')}</div></div>
@@ -1600,6 +1600,7 @@ function bindHomeScroll() {
   upd();
 }
 // Home tab bar: once the page scrolls, labels hide and the bar narrows to icons only.
+let homeUp = false;   // the header shows search (the last scroll was up); kept across redraws
 function bindDiscover() {
   const b = $('#screen .body'), f = $('#screen .dsc-foot');
   if (!b || !f) return;
@@ -1614,10 +1615,15 @@ function bindDiscover() {
   };
   b.addEventListener('scroll', upd, { passive: true });
   f.classList.toggle('compact', last > 24);
-  // once the page's search bar scrolls under the header, the header shows search in the logo row (in place of the country) and blurs
+  // the header blurs as soon as the page scrolls (--hb: how much). Once the page's search bar is under it, it also follows the direction: scrolling down keeps the
+  // city selector, scrolling up puts search in its place (up). Back at the page's own search bar it is the city selector again
   const h = $('#screen .dsc-hdr'), q = $('#screen .hsrch');
   if (h && q) {
-    const stick = () => { const on = q.getBoundingClientRect().bottom - b.getBoundingClientRect().top <= 110; h.classList.toggle('hs', on); const p = h.querySelector('.hs-pill'); if (p) p.tabIndex = on ? 0 : -1; };
+    let from = b.scrollTop;
+    const stick = () => { const on = q.getBoundingClientRect().bottom - b.getBoundingClientRect().top <= 110, y = Math.max(0, Math.min(b.scrollTop, b.scrollHeight - b.clientHeight)), dy = y - from;   // within the page: an iPhone's bounce at the end is not a scroll up
+      if (!on) homeUp = false; else if (Math.abs(dy) > 8) homeUp = dy < 0;
+      if (Math.abs(dy) > 8 || !on) from = y;
+      const up = on && homeUp, p = h.querySelector('.hs-pill'); if (h.classList.contains('up') !== up) h.classList.toggle('dn', !up); h.style.setProperty('--hb', Math.min(1, y / 24)); h.classList.toggle('up', up); if (p) p.tabIndex = up ? 0 : -1; };
     b.addEventListener('scroll', stick, { passive: true }); stick();
   }
 }

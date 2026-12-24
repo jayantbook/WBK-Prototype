@@ -9,7 +9,8 @@
 .cfm-pill{display:block;width:100%;height:52px;border-radius:var(--r-full);background:var(--bg-accent);color:var(--btn-cta-content);font:700 15px/22px "Roboto Mono",ui-monospace,monospace;text-transform:uppercase;text-align:center;pointer-events:none}
 .cfm-pill.up{pointer-events:auto}
 .cfm-pill.up:active{filter:brightness(.9)}
-.cfm-blur{position:absolute;top:0;left:0;right:0;height:178px;z-index:15;pointer-events:none;opacity:0;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);background:color-mix(in srgb,var(--bg-primary) 40%,transparent);-webkit-mask-image:linear-gradient(to bottom,#000 68%,transparent);mask-image:linear-gradient(to bottom,#000 68%,transparent)}
+/* stays at the top of the scroll area, under the pinned ticket (.cfm-stick) and over everything else */
+.cfm-blur{position:sticky;top:0;height:178px;margin-bottom:-178px;z-index:15;pointer-events:none;opacity:0;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);background:color-mix(in srgb,var(--bg-primary) 40%,transparent);-webkit-mask-image:linear-gradient(to bottom,#000 68%,transparent);mask-image:linear-gradient(to bottom,#000 68%,transparent)}
 .cfm-h{margin:0;padding:0 20px 20px;text-align:center;font-size:24px;line-height:28px;font-weight:900;letter-spacing:-.5px;text-transform:uppercase;background:linear-gradient(180deg,var(--content-primary) 0,var(--content-tertiary) 68px);-webkit-background-clip:text;background-clip:text;color:transparent;transform-origin:center bottom}
 
 .cfm-stick{position:sticky;top:62px;width:100%;display:flex;justify-content:center;z-index:20;pointer-events:none;flex:none}

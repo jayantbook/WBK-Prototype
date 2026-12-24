@@ -83,13 +83,49 @@
       const id = e.getAttribute('data-srgb') || String(n++); e.setAttribute('data-srgb', id); css.push('[data-srgb="' + id + '"]' + ps + '{' + fix.join(';') + '}'); }));
     if (css.length) { const st = doc.createElement('style'); st.textContent = css.join(''); doc.head.append(st); }
   }
+  // html2canvas ignores backdrop-filter (headers, tab bar, search bar): a first picture without those parts is blurred here and laid under each of them
+  function findBlurs(root) {
+    const out = [], R = root.getBoundingClientRect();
+    [...root.querySelectorAll('*')].forEach(e => { e.removeAttribute('data-bf'); ['', '::before', '::after'].forEach(ps => {
+      const cs = getComputedStyle(e, ps || null), bf = cs.backdropFilter || cs.webkitBackdropFilter; if (!bf || !/blur/.test(bf) || (ps && (cs.content === 'none' || cs.content === 'normal'))) return;
+      if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0) return;
+      const h = e.getBoundingClientRect(), z = h.width / e.offsetWidth || 1, n = v => (parseFloat(v) || 0) * z;   // z: the desktop phone frame may be drawn smaller
+      const r = ps ? { left: h.left + n(cs.left), top: h.top + n(cs.top), width: n(cs.width), height: n(cs.height) } : h;
+      if (r.width < 4 || r.height < 4 || r.left >= R.right || r.left + r.width <= R.left || r.top >= R.bottom || r.top + r.height <= R.top) return;
+      const i = e.getAttribute('data-bf') || String(out.length); e.setAttribute('data-bf', i); out.push({ i, ps, bf, z, x: r.left - R.left, y: r.top - R.top, w: r.width, h: r.height, color: cs.backgroundColor, img: cs.backgroundImage }); }); });
+    return out;
+  }
+  function paintBlurs(blurs, under, sc, page) {
+    blurs.forEach(b => { const W = Math.round(b.w * sc), H = Math.round(b.h * sc), k = b.z * sc, rad = (parseFloat(/blur\(([\d.]+)px/.exec(b.bf)[1]) || 0) * k, pad = Math.ceil(rad * 2), c = document.createElement('canvas'), x = c.getContext('2d'); c.width = W; c.height = H;
+      const t = document.createElement('canvas'), y = t.getContext('2d'); t.width = W + pad * 2; t.height = H + pad * 2; y.fillStyle = page; y.fillRect(0, 0, t.width, t.height); y.drawImage(under, pad - b.x * sc, pad - b.y * sc);
+      if ('filter' in x) { x.filter = b.bf.replace(/blur\([\d.]+px\)/, 'blur(' + rad + 'px)'); x.drawImage(t, -pad, -pad); x.filter = 'none'; }
+      else { const s = document.createElement('canvas'), f = Math.max(2, rad / 2); s.width = Math.ceil(t.width / f); s.height = Math.ceil(t.height / f); s.getContext('2d').drawImage(t, 0, 0, s.width, s.height); x.imageSmoothingQuality = 'high'; x.drawImage(s, -pad, -pad, t.width, t.height); }   // older Safari: small and back
+      x.fillStyle = b.color; x.fillRect(0, 0, W, H); b.url = c.toDataURL('image/png'); });
+  }
+  // also ignored: text filled with a gradient (drawn as a block: use one of its colours), logos cut out with a mask (paint them once here) and text only for screen readers
+  async function flattenMasks(root, sc) {
+    const out = [], R = root.getBoundingClientRect(), rgb = v => { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 1; x.fillStyle = v; x.fillRect(0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return 'rgb(' + d[0] + ',' + d[1] + ',' + d[2] + ')'; }, add = (e, o) => { e.setAttribute('data-mk', out.length); out.push(Object.assign({ i: out.length }, o)); };
+    for (const e of root.querySelectorAll('*')) { e.removeAttribute('data-mk'); const cs = getComputedStyle(e), r = e.getBoundingClientRect(); if (r.bottom < R.top || r.top > R.bottom) continue;
+      if (/^rect\(0(px)?, 0(px)?, 0(px)?, 0(px)?\)$/.test(cs.clip)) { add(e, {}); continue; }
+      if ((cs.webkitBackgroundClip || cs.backgroundClip) === 'text') { const last = cs.backgroundImage.split('gradient(').pop().match(/(?:rgba?|color)\([^)]*\)/g); add(e, { text: rgb((last && last[last.length >> 1]) || cs.color) }); continue; }
+      const m = cs.maskImage || cs.webkitMaskImage, u = m && /^url\("?(.*?)"?\)$/.exec(m); if (!u || r.width < 4 || e.childElementCount || cs.backgroundColor === 'rgba(0, 0, 0, 0)') continue;
+      try { const im = new Image(); im.src = u[1]; await im.decode(); const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = Math.round(r.width * sc); c.height = Math.round(r.height * sc);
+        const k = Math.min(c.width / im.naturalWidth, c.height / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k; x.drawImage(im, (c.width - w) / 2, (c.height - h) / 2, w, h); x.globalCompositeOperation = 'source-in'; x.fillStyle = cs.backgroundColor; x.fillRect(0, 0, c.width, c.height); add(e, { url: c.toDataURL('image/png') }); } catch (err) { /* keep it as it was */ } }
+    return out;
+  }
   btn.addEventListener('click', async () => {
     btn.disabled = true; btn.textContent = 'Capturing…';
     try {
       await load();
       const ph = document.getElementById('phone'), sc = Math.max(2, Math.min(3, devicePixelRatio || 2));
+      const masks = await flattenMasks(ph, sc), blurs = findBlurs(ph), page = getComputedStyle(document.documentElement).getPropertyValue('--bg-primary').trim() || '#000';
+      if (blurs.length) { const under = await html2canvas(ph, { scale: sc, useCORS: true, backgroundColor: null, logging: false, onclone: doc => { const st = doc.createElement('style'); st.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}[data-bf],[data-bf] *,#phone .status,#phone .island,#phone .home-bar{visibility:hidden!important}'; doc.head.append(st); fixSrgb(doc); } }); paintBlurs(blurs, under, sc, page); }
       const clips = flattenClips(ph), grads = flattenGradients(ph, sc), insets = flattenInsets(ph);
       const canvas = await html2canvas(ph, { scale: sc, useCORS: true, backgroundColor: null, logging: false, onclone: doc => { const st = doc.createElement('style'); st.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}#sheet-wrap,.vscrim{z-index:2147483000!important}'; doc.head.append(st); fixSrgb(doc);
+        // html2canvas has already turned ::before and ::after into elements of its own here
+        blurs.forEach(b => { const h = doc.querySelector('[data-bf="' + b.i + '"]'), e = !h ? null : b.ps === '::before' ? h.firstElementChild : b.ps === '::after' ? h.lastElementChild : h; if (!e) return;
+          [['background-color', 'transparent'], ['background-image', (b.img !== 'none' ? (e.style.backgroundImage || doc.defaultView.getComputedStyle(e).backgroundImage) + ',' : '') + 'url(' + b.url + ')'], ['background-size', '100% 100%'], ['background-repeat', 'no-repeat'], ['background-position', '0 0']].forEach(p => e.style.setProperty(p[0], p[1], 'important')); });
+        masks.forEach(m => { const e = doc.querySelector('[data-mk="' + m.i + '"]'); if (!e) return; if (m.url) { e.style.setProperty('background', 'url(' + m.url + ') 0 0/100% 100% no-repeat', 'important'); } else if (m.text) { e.style.setProperty('background', 'none', 'important'); e.style.setProperty('-webkit-text-fill-color', m.text, 'important'); e.style.setProperty('color', m.text, 'important'); } else e.style.setProperty('visibility', 'hidden', 'important'); });
         insets.forEach(d => { const e = doc.querySelector('[data-inset="' + d.i + '"]'); if (!e) return; e.style.setProperty('box-shadow', 'none', 'important'); if (d.n && !/^(IMG|INPUT|BR|HR)$/.test(e.tagName)) { if (getComputedStyle(e).position === 'static') e.style.position = 'relative'; const o = doc.createElement('i'); o.style.cssText = 'position:absolute;inset:0;pointer-events:none;box-sizing:border-box;border:' + d.n + 'px solid ' + d.c + ';border-radius:' + d.r; e.append(o); } });
         grads.forEach(d => { const e = doc.querySelector('[data-grad="' + d.i + '"]'); if (e) d.apply(e); });
         clips.forEach(d => { const e = doc.querySelector('[data-clip="' + d.i + '"]'); if (e) { e.style.clipPath = 'none'; e.style.height = d.h + 'px'; e.style.overflow = 'hidden'; } }); } });

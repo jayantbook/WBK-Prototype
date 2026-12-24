@@ -17,6 +17,7 @@
 .org button:focus-visible{outline:2px solid var(--txt);outline-offset:2px}
 .org-opts{display:flex;flex-direction:column;gap:8px}
 .org-opt{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;box-shadow:inset 0 0 0 1px #2a2a2f;transition:box-shadow .15s,background .15s}
+.org-opt[hidden]{display:none}   /* Never, in Minimum effort */
 .org-opt:hover{background:#17171a}
 .org-opt i{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;box-shadow:inset 0 0 0 2px #52525b}
 .org-opt span{display:flex;flex-direction:column;gap:2px}

@@ -163,15 +163,16 @@
   if (DEMO) {
     // the lock screen's notifications (js/resale-setup.js rsopen): the event page, or the Resell tab
     // DS3 phones (resell demo ?design=ds3): the same places in the DS3 screens (js/resale-setup.js rsl, rll; upgrades.js ubook)
-    const dsOpen = to => { S.stack = []; S.sheet = null; S.e = null; S.eb = null;
+    const dsOpen = (to, id = 'elissa') => { S.stack = []; S.sheet = null; S.e = null; S.eb = null;
       if (to === 'Resell' || to === 'Bookings' || to === 'booking') S.screen = to === 'Resell' ? 'rsl' : 'ubook';
-      else Object.assign(S, { rlId: 'elissa', rlTab: 'detail', rlMore: false, rlBuy: null, rlEdp: to === 'edp', rlAbout: false, rlFaq: false, rlFrom: to === 'edp' ? 'discover' : null, screen: 'rll' });
+      else Object.assign(S, { rlId: id, rlTab: 'detail', rlMore: false, rlBuy: null, rlEdp: to === 'edp', rlAbout: false, rlFaq: false, rlFrom: to === 'edp' ? 'discover' : null, screen: 'rll' });
+      if (to === 'lists' && window.EBUY && EBUY.newPick() && window.RS_TOPICK) return RS_TOPICK(id, 'rsl');   // the lists are on the seat selection
       draw(); if (to === 'booking' && window.RS_OPENBOOK) RS_OPENBOOK(); const sc = document.querySelector('#screen .body, #screen .rll'); if (sc) sc.scrollTop = 0; };
     // the reseller's newest Elissa booking (the resale-open notification and email open its tickets)
     const sellerNo = () => { const o = window.EBUY && EBUY.orders().find(d => d.ev === 'elissa' && d.who === 'seller'); return o ? o.no : ''; };
-    window.WBK_OPEN = to => { if (design !== 'existing') return dsOpen(to);
+    window.WBK_OPEN = (to, id) => { if (design !== 'existing') return dsOpen(to, id || 'elissa');   // id: the event (default Elissa)
       if (to === 'booking') { const no = sellerNo(); if (!no) return openTab('Bookings'); bkHome = false; exScreen = 'bookings&bk=' + no; setFlow('upgrade'); exScreen = 'details'; return; }
-      if (to !== 'edp' && to !== 'lists') return openTab(to); bkHome = false; exScreen = 'resales&' + (to === 'lists' ? 'rl' : 'edp') + '=elissa'; apply(wanted); if (frame) frame.src = exSrc(); exScreen = 'details'; };
+      if (to !== 'edp' && to !== 'lists') return openTab(to); bkHome = false; exScreen = 'resales&' + (to === 'lists' ? 'rl' : 'edp') + '=' + (id || 'elissa'); apply(wanted); if (frame) frame.src = exSrc(); exScreen = 'details'; };
   }
   let landing = 'profile';
   function openProfile() {
