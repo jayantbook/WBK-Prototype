@@ -784,6 +784,11 @@ html.sheetonly .sb{visibility:hidden}   /* the home indicator stays: the sheet c
 /* General sale steps (../css/event-buy.css): the existing design's colours */
 .ebk{--eb-redon:var(--x-ink);--eb-bg:var(--x-bg);--eb-surf:var(--x-surface);--eb-surf2:var(--x-line);--eb-text:var(--x-text);--eb-sub:var(--x-sub);--eb-line:var(--x-line);--eb-light:var(--x-light);
   --eb-pink:var(--x-pink);--eb-green:var(--x-green);--eb-red:var(--x-red);--eb-yellow:var(--x-yellow);--eb-orange:var(--x-amber);--eb-on:var(--x-white);--eb-inv:var(--x-white);--eb-ink:var(--x-ink)}
+/* Minimum effort: ticket selection, Review and Pay in the DS3 look (../css/seat-pick.css). DS3 tokens with the values of ../css/styles.css, only here */
+.ebk.eb-ds3{--bg-primary:#0b0b0e;--bg-secondary:#18181b;--bg-tertiary:#252528;--bg-transparent-5:rgba(255,255,255,.05);--bg-transparent-10:rgba(255,255,255,.1);--bg-accent:#ff2c79;--bg-brand-5:#b3e100;--bg-brand-6:#ff7f29;
+  --bg-info-strong:#1746cc;--bg-negative-strong:#cc3939;--bg-inverse:#fff;--content-primary:#e4e4e7;--content-secondary:#a1a1aa;--content-tertiary:#56565d;--content-disabled:rgba(255,255,255,.3);--content-negative:#ff6c6c;
+  --content-positive:#22c55e;--bg-positive:#0f3e21;--bg-positive-strong:#15803d;--content-warning:#fcc800;--content-brand-5:#b3e100;--content-inverse:#18181b;--border-secondary:rgba(255,255,255,.3);--border-tertiary:rgba(255,255,255,.1);--overlayer:rgba(0,0,0,.7);
+  --btn-cta-bg:#ff2c79;--btn-cta-content:#fff}
 
 /* "Resell available" on the event page: a light sweeps across the words every few seconds */
 .edp-shine{background:linear-gradient(100deg,color-mix(in srgb,var(--x-white) 72%,transparent) 0 38%,var(--x-white) 50%,color-mix(in srgb,var(--x-white) 72%,transparent) 62% 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:edpShine 3.2s ease-in-out infinite}

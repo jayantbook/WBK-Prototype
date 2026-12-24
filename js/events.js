@@ -56,7 +56,9 @@ const TNR = { tr1: { tier: 'ga1', t: 'GA1', sub: 'Standing floor', n: 2, price: 
 const TNRK = Object.keys(TNR);
 // Elissa & Wael Jassar (Resell tickets sub flow): seats bought on its event page (js/event-buy.js) use the same confirmation
 // screens as the other bookings (Summary or Ticket card, sidebar). e.zone = 'el', e.el = the paid order (EBUY st.done)
-EEV.el = { name: 'Elissa & Wael Jassar Concert', range: 'Thu, 17 Dec · 10:00 PM', venue: 'Abu Bakr Salem Stage, Riyadh', img: '../existing/assets/elissa.jpg', thumb: '../existing/assets/elissa.jpg', time: '10:00 PM' };
+// read from the event the tickets were bought for (S.rlId, js/resale-lists.js): Elissa, or Tribute Night bought on the new ticket selection
+const elEv = () => (window.RLISTS && RLISTS.EV[S.rlId] && RLISTS.EV[S.rlId].edp ? RLISTS.EV[S.rlId] : { name: 'Elissa & Wael Jassar Concert', when: 'Thu 17 Dec · 10:00 PM', venue: 'Abu Bakr Salem Stage, Riyadh', poster: 'elissa.jpg' });
+EEV.el = { get name() { return elEv().name; }, get range() { return elEv().when.replace(' ', ', '); }, get venue() { return elEv().venue; }, get img() { return '../existing/assets/' + elEv().poster; }, get thumb() { return '../existing/assets/' + elEv().poster; }, get time() { return elEv().when.split(' · ')[1]; } };
 const eEl = e => eZone(e) === 'el';
 const elN = e => (eEl(e) && e.el ? e.el.seats.length : 0);
 const elTot = e => (eEl(e) && e.el ? e.el.total : 0);
@@ -126,7 +128,7 @@ const ee = () => S.e || (S.e = eNew());
 const ePk = e => EKEYS.reduce((n, k) => n + e.q[k], 0);
 const eTix = e => csN(e) + ePk(e) + e.q.en + e.q.r1 * 1 + e.q.r2 * 2 + tnN(e) + elN(e);
 const eTotal = e => CSK.reduce((n, k) => n + (e.q[k] || 0) * CST[k].price, 0) + EKEYS.reduce((n, k) => n + e.q[k] * EP[k].price, 0) + e.q.en * eEntry() + e.q.r1 * ERESELL.r1.price + e.q.r2 * ERESELL.r2.price + tnTot(e) + elTot(e);
-const eDay = e => (eCs(e) ? dayAt(2) : eTn(e) ? dayAt(4) : eEl(e) ? ['Thu', '17 Dec'] : DAYS[e.day]);
+const eDay = e => (eCs(e) ? dayAt(2) : eTn(e) ? dayAt(4) : eEl(e) ? [elEv().when.slice(0, 3), elEv().when.split(' · ')[0].slice(4)] : DAYS[e.day]);
 const eDayLbl = e => eDay(e)[0] + ', ' + eDay(e)[1];
 
 const eSvg = (d, s = 24, w = 2) => '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
@@ -305,7 +307,7 @@ const eLines = e => {
   TNRK.filter(k => e.q[k]).forEach(k => L.push({ k, n: TNR[k].n, t: TNR[k].t + ' · Resell', sub: 'Sold by a fan · ' + TNR[k].sub, price: TNR[k].n * TNR[k].price, tier: TNR[k].tier }));
   // Elissa: one line per ticket type, its seats under it
   if (eEl(e) && e.el && window.EBUY) { const by = {}; EBUY.tickets(e.el).forEach(t => { (by[t.type] = by[t.type] || []).push(t); });
-    Object.keys(by).forEach(k => { const g = by[k]; L.push({ k, n: g.length, t: k, sub: 'Block ' + g[0].section + ' · Row ' + g[0].row + ' · ' + (g.length === 1 ? 'Seat ' : 'Seats ') + g.map(t => t.seat).join(', '), price: g.reduce((a, t) => a + t.price, 0), tier: /VIP/.test(k) ? 'vip' : 'prem' }); });
+    Object.keys(by).forEach(k => { const g = by[k]; L.push({ k, n: g.length, t: k, sub: !g[0].seat ? g[0].sub || '' : 'Block ' + g[0].section + ' · Row ' + g[0].row + ' · ' + (g.length === 1 ? 'Seat ' : 'Seats ') + g.map(t => t.seat).join(', '), price: Math.round(g.reduce((a, t) => a + t.price, 0) * (e.el.cost ? e.el.cost.sub / e.el.cost.total : 1) * 100) / 100 /* a resell list: the seller's price, the fee and VAT have their own lines */, tier: /VIP/.test(k) ? 'vip' : 'prem' }); });
     if (e.el.ehsan) L.push({ k: 'ehsan', n: 1, t: 'Ehsan donation', sub: 'Supports cancer patients', price: 5 }); }
   ['r1', 'r2'].filter(k => e.q[k]).forEach(k => L.push({ k, n: 1, t: 'Resell entry · ' + ERESELL[k].n + (ERESELL[k].n === 1 ? ' ticket' : ' tickets'), sub: 'Check-in only · Rides not included', price: ERESELL[k].price }));
   return L;
@@ -314,12 +316,13 @@ const eBand = e => EKEYS.filter(k => EP[k].kind === 'band' && e.q[k]);
 const eCard = e => EKEYS.filter(k => EP[k].kind === 'card' && e.q[k]);
 const eSave = e => eOffer() ? EKEYS.reduce((n, k) => n + e.q[k] * (EP[k].worth - EP[k].price), 0) : 0;
 const eOrderHd = (e, label, cls) => '<div class="order ' + cls + '"><div class="tile"><img src="assets/' + eEv(e).img + '" alt="" draggable="false" style="display:block;width:100%;height:100%;border-radius:12px;object-fit:cover"></div><div class="meta"><div class="t12 sec">' + label + '</div><div class="h22">' + eEv(e).name + '</div><div class="t12 sec">' + eDayLbl(e) + ' · ' + eEv(e).time + '</div><div class="t12 sec">' + eEv(e).venue + '</div></div></div>';
-const eLabel = e => (eCs(e) ? 'Match tickets' : eTn(e) ? 'Resell tickets' : eEl(e) ? 'Concert tickets' : 'Entry tickets');
+const eLabel = e => (eCs(e) ? 'Match tickets' : eTn(e) ? 'Resell tickets' : eEl(e) ? elEv().label || 'Concert tickets' : 'Entry tickets');
 // resale tickets (Elissa, bought from a fan): the buyer also paid a 10% service fee and 15% VAT (js/resale-lists.js cost), so the lines add up to the total
-const eResaleFees = e => { if (!(eEl(e) && e.el && e.el.resale)) return '';
-  const sub = eLines(e).reduce((a, l) => a + l.price, 0), fee = Math.round(sub * 10) / 100, vat = Math.round((eTotal(e) - sub - fee) * 100) / 100;
+// webook credit used on Review and pay (js/review-pay.js) comes off the total
+const eResaleFees = e => { if (!(eEl(e) && e.el)) return ''; const cr = e.el.credit ? '<div class="rrow"><span>webook credit</span><span>− ' + sarn(e.el.credit.toLocaleString('en'), 12) + '</span></div>' : ''; if (!e.el.resale) return cr;
+  const c = e.el.cost, sub = eLines(e).reduce((a, l) => a + l.price, 0), fee = c ? c.fee : Math.round(sub * 10) / 100, vat = c ? c.vat : Math.round((eTotal(e) - sub - fee) * 100) / 100;
   const m = v => sarn(v.toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), 12);
-  return '<div class="rrow"><span>Service fee</span>' + m(fee) + '</div><div class="rrow"><span>VAT 15%</span>' + m(vat) + '</div>'; };
+  return '<div class="rrow"><span>Service fee</span>' + m(fee) + '</div><div class="rrow"><span>VAT 15%</span>' + m(vat) + '</div>' + cr; };
 const eReceipt = e => '<div class="receipt" style="margin-top:12px"><div class="in"><div class="rsec"><div class="h22">Invoice Summary</div><div class="t15 sec" style="margin-top:4px">Invoice Date: ' + String(TODAY0.getDate()).padStart(2, '0') + '/' + String(TODAY0.getMonth() + 1).padStart(2, '0') + '/' + TODAY0.getFullYear() + '</div>'
   + '<div style="margin-top:16px">' + eLines(e).map(l => '<div class="rrow"><span>' + (l.n > 1 ? l.n + ' × ' : '') + l.t + '</span>' + sarn(l.price.toLocaleString('en'), 12) + '</div>').join('') + eResaleFees(e) + '</div>'
   + '<div class="hr"></div><div class="rrow" style="font-size:17px;line-height:24px"><span>Total</span>' + sarn(eTotal(e).toLocaleString('en', { minimumFractionDigits: eTotal(e) % 1 ? 2 : 0, maximumFractionDigits: 2 }), 12) + '</div></div>'
@@ -378,7 +381,7 @@ SCREENS.etdone = function () {
   const cta = dockBtn('View tickets', 'etickets');
   return hdr({ lead: 'close' }) + '<div class="body" style="padding-bottom:150px"><div class="center-hd"><div class="okic">' + ic('okBig', 64) + '</div><div class="h30">' + title + '</div><div style="font-size:17px;line-height:24px" class="sec">' + text + '</div></div>'
     + zig() + '<div class="h22" style="padding:12px 24px 16px">Your order</div>' + eOrderHd(e, eLabel(e), 'os-o')
-    + eLines(e).map(l => '<div class="line os"><div class="ctn"><div>' + eTile(l.pk, l.tier) + '</div><div class="tx"><div>' + l.n + ' × ' + l.t + '</div><div>Valid on ' + eDay(e)[1] + ' only</div>' + (l.gift ? '<div class="vgift">' + ic('gift', 16) + l.gift + '</div>' : '') + '</div>' + '</div></div>').join('')
+    + eLines(e).map(l => '<div class="line os"><div class="ctn"><div>' + eTile(l.pk, l.tier) + '</div><div class="tx"><div>' + l.n + ' × ' + l.t + '</div><div>' + (l.k === 'ehsan' ? l.sub : 'Valid on ' + eDay(e)[1] + ' only') + '</div>' + (l.gift ? '<div class="vgift">' + ic('gift', 16) + l.gift + '</div>' : '') + '</div>' + '</div></div>').join('')
     + '<div class="notice" style="margin-top:16px"><div class="nb"><b>' + eLabel(e) + '</b><p>Your ' + (tix === 1 ? 'ticket is' : 'tickets are') + ' in Bookings. Show the QR at the gate to check in.</p></div></div>'
     + (band ? '<div class="notice" style="margin-top:12px"><div class="nb"><b>Collect your wristband</b><p>Show your order QR at a venue counter to collect your wristband before your first ride.</p></div></div>' : '')
     + (eCs(e) ? csUpIntro() : '')   // after what to do at the gate, before the invoice

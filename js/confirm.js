@@ -82,10 +82,10 @@
 
   window.csConfirm = function (e) {
     queueMicrotask(() => mount(e));
-    return '<div class="cfm"><div class="cfm-blur"></div>'
+    return '<div class="cfm">'
       + '<div class="cfm-foot"><button class="cfm-pill" data-act="cfmopen">See tickets</button></div>'
       + '<button class="cfm-x" data-act="close" aria-label="Close">' + ic('close', 20) + '</button>'
-      + '<div class="body cfm-body"><div class="cfm-col">'
+      + '<div class="body cfm-body"><div class="cfm-blur"></div><div class="cfm-col">'   // the blur is inside the scroll area: iPhone Safari makes that its own layer (-webkit-overflow-scrolling), so from outside it would cover the ticket
       + '<h1 class="cfm-h">Your booking is<br>confirmed</h1>'
       + '<div class="cfm-stick"><div class="cfm-stage"><div class="cfm-in">' + cardHtml(e) + '</div></div></div>'
       + '<div class="cfm-upg">' + extra(e) + '</div>'   // upgrade note or next steps, right under the ticket

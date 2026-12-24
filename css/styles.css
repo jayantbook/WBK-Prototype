@@ -1484,17 +1484,36 @@ html.ios-home body.mobile .stage{height:var(--app-h,100dvh);bottom:auto}
 body.mobile .phone{width:100%;height:100%;border-radius:0;box-shadow:none}
 /* fake system chrome goes away */
 body.mobile .island,body.mobile .status,body.mobile .home-bar,body.mobile .vcam .vc-home{display:none!important}
-/* the screens were drawn with a 62px status bar on top. In a Safari tab (no top inset) slide them up and keep 16px.
-   Saved to the home screen, the real status bar overlays the page: that 62px band sits under it, so header backgrounds and scrolling content run under the clock */
-body.mobile #screen{top:calc(-62px + max(16px, env(safe-area-inset-top,0px)));bottom:env(safe-area-inset-bottom,0px)}
+/* the screens were drawn with a 62px status bar on top. In a Safari tab (no top inset) slide them up all the way: the page already starts under the clock.
+   Saved to the home screen it is the same. Only icons saved before 24 Dec 2026 (ios-over) still have the status bar over the page, on that 62px band */
+body.mobile #screen{top:calc(-62px + env(safe-area-inset-top,0px));bottom:env(safe-area-inset-bottom,0px)}
+/* headers drawn a little into the 62px band (event page, tickets, Review and pay, Resell lists, the Resell tab, mail and WhatsApp demos, banners) start where the others do, or their top would be cut off */
+body.mobile #screen .ebk.body .eb-hdr,body.mobile #screen .rll .rll-hdr,body.mobile #screen .rsl,body.mobile #screen .u3-mail__bar,body.mobile #screen .u3-wa__head{padding-top:62px}
+body.mobile #screen .edp .edp-bar{min-height:112px;margin-bottom:-112px;padding-top:62px}
+body.mobile #screen .rban,body.mobile #phone #screen .rs-ban{top:62px}
+/* blurred headers begin in the page's own colour, the same as the status bar above them, and melt into the blur: no edge between the two.
+   62px: the band that is off the screen in a Safari tab and in the home screen app */
+body.mobile{--hd-melt:linear-gradient(var(--bg-primary) 62px,color-mix(in srgb,var(--bg-primary) 92%,transparent) calc(62px + (100% - 62px)*.4),color-mix(in srgb,var(--bg-primary) 72%,transparent))}
+body.mobile #screen .dsc-hdr::after,body.mobile #screen .edp.scx .edp-bar,body.mobile #screen .edp.sc .edp-bar,body.mobile #screen .ev-bar::before,body.mobile #screen .rp-head,body.mobile #screen .ebk:not(.rp) .eb-hdr{background:var(--hd-melt)}
+body.mobile #screen .body>.u-band{background:linear-gradient(var(--bg-primary) 62px,color-mix(in srgb,var(--bg-primary) 72%,transparent) calc(62px + (100% - 62px)*.5),color-mix(in srgb,var(--bg-primary) 50%,transparent))!important}   /* the shared header of the booking, profile and wallet pages */
+/* the same before scrolling, where a poster's glow or a pattern runs up to the status bar (event pages, booking, profile): it fades in from the colour behind the clock (--sb, js/status-tint.js: the glow's own on event pages, else the page's) */
+.sb-tint{display:none}
+body.mobile>.sb-tint{display:block;position:fixed;z-index:3000;top:0;left:0;right:0;height:12px;pointer-events:none;background-color:var(--sb,var(--bg-primary));-webkit-mask-image:linear-gradient(transparent,transparent);mask-image:linear-gradient(transparent,transparent)}
+body.mobile{--hd-rise:linear-gradient(var(--sb,var(--bg-primary)) 62px,color-mix(in srgb,var(--sb,var(--bg-primary)) 45%,transparent) calc(62px + (100% - 62px)*.45),transparent)}
+/* icons saved before 24 Dec 2026: the glow really runs under the clock, so the headers stay as they were drawn */
+html.ios-over body.mobile{--hd-rise:none;--hd-melt:linear-gradient(color-mix(in srgb,var(--bg-primary) 76%,transparent) 0 100%)}
+body.mobile #screen .edp:not(.sc):not(.scx) .edp-bar{background:var(--hd-rise)}
+body.mobile #screen.u-blurhdr .hdr{background:var(--hd-rise)!important}
+body.mobile #screen .ev-bar::after{content:"";position:absolute;z-index:-2;left:0;right:0;top:-62px;bottom:-14px;background:var(--hd-rise);pointer-events:none}
 /* sheets reach the bottom edge of the phone. Their own footers and content already leave room for the home indicator (see sheet.css), so no extra space here */
 body.mobile #sheet-wrap{padding-bottom:0}
 body.mobile .drawer.full{height:calc(100% - 12px - env(safe-area-inset-top,0px))}
-/* iPhone home screen app: iOS 26 blurs the top of the screen under the clock, and a page cannot turn that off.
-   Screens and full sheets start 20px lower so the logo, profile photo and buttons clear the blur (backgrounds above stay plain).
+/* iPhone home screen app, icons saved before 24 Dec 2026: iOS blurs the top of the screen under the clock, and a page cannot turn that off.
+   Screens and full sheets start 20px lower there, so the logo and photo stay sharp. New icons have no blur and need nothing.
    The design already leaves 28px under the tab bar for the home bar, so the screen goes to the bottom edge */
-html.ios-home{--ios-edge:20px}   /* measured on an iPhone screenshot: the blur is gone 72px from the top, the logo now starts there */
-html.ios-home body.mobile #screen{top:calc(-62px + max(16px, env(safe-area-inset-top,0px)) + var(--ios-edge));bottom:0}
+html.ios-home{--ios-edge:0px}
+html.ios-over{--ios-edge:20px}   /* compared at 0, 10, 14 and 20 in the iOS 27 simulator */
+html.ios-home body.mobile #screen{top:calc(-62px + env(safe-area-inset-top,0px) + var(--ios-edge));bottom:0}
 html.ios-home body.mobile .drawer.full,html.ios-home body.mobile #phone>#sheet-wrap .drawer.full{height:calc(100% - 14px - env(safe-area-inset-top,0px) - var(--ios-edge))}
 html.ios-home body.mobile #sheet-wrap .u-sheet.u-page .dh.uph{height:calc(76px + env(safe-area-inset-top,0px) + var(--ios-edge))!important;min-height:calc(76px + env(safe-area-inset-top,0px) + var(--ios-edge))!important;padding-top:calc(16px + env(safe-area-inset-top,0px) + var(--ios-edge))!important}
 /* flexible width: centre what used a fixed 390 frame */
@@ -4409,13 +4428,19 @@ body.mobile .story{--st:calc((100vw - 80px) / 5.2)}
 .hsrch>i{width:1px;height:26px;background:var(--border-tertiary)}
 .hsrch .hs-ai{display:flex;align-items:center;gap:8px;height:100%;padding:0 12px;font-size:17px;font-weight:600;color:var(--content-primary)}
 .hsrch .hs-ai .i{color:var(--bg-accent)}
-/* stuck: the header blurs and shows search in the logo row, in place of the country */
-.dsc-hdr{transition:background .2s}
-.dsc-hdr.hs{background:color-mix(in srgb,var(--bg-primary) 72%,transparent);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid var(--border-tertiary)}
+/* the page has scrolled (hs): the header blurs, so content doesn't show through it. The blur and the plain look are two layers; --hb (0 to 1, js/app.js) follows the first 24px of scrolling, with no animation of its own.
+   Once the page's search bar is under the header, scrolling down keeps the city selector, scrolling up (up) search takes its place */
+.dsc-hdr{background:none}
+.dsc-hdr::before,.dsc-hdr::after{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none}
+.dsc-hdr::before{opacity:calc(1 - var(--hb,0));background:linear-gradient(var(--bg-primary) 62%,color-mix(in srgb,var(--bg-primary) 0%,transparent))}
+.dsc-hdr::after{opacity:var(--hb,0);background:color-mix(in srgb,var(--bg-primary) 72%,transparent);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid var(--border-tertiary)}
 .hs-pill{display:none}
-.dsc-hdr.hs .hs-pill{display:flex;align-items:center;gap:8px;flex:1;min-width:0;height:40px;margin:0 10px;padding:0 14px;border-radius:var(--r-full);background:var(--bg-transparent-10);font-size:16px;color:var(--content-secondary);animation:hsIn .2s ease-out}
-.dsc-hdr.hs .hs-pill .i{color:var(--content-primary)}
-.dsc-hdr.hs .cchip{display:none}
+.dsc-hdr.up .hs-pill{display:flex;align-items:center;gap:8px;flex:1;min-width:0;height:40px;margin:0 10px;padding:0 14px;border-radius:var(--r-full);background:var(--bg-transparent-10);font-size:16px;color:var(--content-secondary);animation:hsIn .2s ease-out}
+.dsc-hdr.up .hs-pill .i{color:var(--content-primary)}
+.dsc-hdr.up .cchip{display:none}
+.dsc-hdr.dn .cchip{animation:hsDown .2s ease-out}
+@keyframes hsDown{from{opacity:0;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.dsc-hdr.up .hs-pill,.dsc-hdr.dn .cchip{animation:none}}
 @keyframes hsIn{from{opacity:0;transform:translateY(4px)}}
 /* tab bar: the open tab in pink; the AI button is a glowing orb */
 .dtab.on{color:var(--bg-accent);background:color-mix(in srgb,var(--bg-accent) 12%,transparent)}

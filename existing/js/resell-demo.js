@@ -13,7 +13,9 @@
 
   // ---------- organiser setup ----------
   // resale open now: automatic opens at 65% sold, "when I open it" follows the switch, never stays closed
-  const isOpen = c => c.rtype === 'def' ? c.rstage !== 'low' : c.rtype === 'org' ? c.resale === 'on' : false;
+  // Minimum effort (rsol, the prototype's sidebar) has no Never: a saved Never counts as Automatically
+  const min = c => c.rsol === 'min';
+  const isOpen = c => c.rtype === 'def' || (min(c) && c.rtype === 'off') ? c.rstage !== 'low' : c.rtype === 'org' ? c.resale === 'on' : false;
   function save(patch) {
     const was = isOpen(read()), c = Object.assign(read(), patch);
     if (c.rtype === 'def' || c.rtype === 'off') c.resale = isOpen(c) ? 'on' : 'off';
@@ -27,7 +29,8 @@
   // a frame does not get the storage event for a change made by this page in some browsers: tell both phones to redraw
   const poke = () => [SF, BF].forEach(f => { try { if (DS3) { const w = f.contentWindow; if (['rsl', 'rll', 'ubook', 'uev'].includes(w.S.screen)) w.draw(); return; } const inner = f.contentDocument.querySelector('.existing-frame'), w = inner ? inner.contentWindow : f.contentWindow; if (w.EXISTING && ['resales', 'rlists', 'rclosed', 'rprice'].includes(w.EXISTING.S.screen)) w.EXISTING.draw(); } catch (e) {} });
   function paint() {
-    const c = read(), open = isOpen(c);
+    const c = read(), open = isOpen(c); if (min(c) && c.rtype === 'off') c.rtype = 'def';
+    document.querySelector('.org [data-v="off"][data-k="rtype"]').hidden = min(c);
     document.querySelectorAll('.org [data-k]').forEach(b => { const on = String(c[b.dataset.k]) === b.dataset.v; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
     // tickets sold: Automatically and When I open it (it also sets the sold-out stands)
     q('fDef').hidden = c.rtype === 'off';
@@ -35,7 +38,8 @@
     q('bar').style.width = { low: '40%', high: '80%', out: '100%' }[c.rstage] || '40%';
     q('openSw').setAttribute('aria-checked', c.resale === 'on');
     q('openSub').textContent = c.resale === 'on' ? 'Resellers can list tickets now' : 'Resellers can’t list tickets yet';
-    const [t, p] = open ? ['Resell is open', 'Resellers can list tickets. Buyers find them on the Resell tab.']
+    const [t, p] = open ? ['Resell is open', min(c) || DS3 ? 'Resellers can list tickets. Buyers see them when they choose seats.' : 'Resellers can list tickets. Buyers find them on the Resell tab.']
+      : min(c) ? [c.rtype === 'def' ? 'Resell opens at 65% sold' : 'Resell is closed', (c.rstage || 'low') === 'low' ? 'Resellers can ask to be notified. Buyers can from 65% sold.' : 'Resellers and buyers can ask to be notified.']
       : c.rtype === 'def' ? ['Resell opens at 65% sold', 'Resellers and buyers see that it opens later.']
       : c.rtype === 'org' ? ['Resell is closed', (c.rstage || 'low') === 'low' ? 'Resellers can ask to be notified. Buyers can from 65% sold.' : 'Resellers and buyers can ask to be notified.']
       : ['No resell for this event', 'Resellers see that resell isn’t available.'];

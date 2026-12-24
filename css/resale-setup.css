@@ -375,6 +375,7 @@ body.rs-allsold .u-sendbar{display:none!important}
 #uPanel .rso-opt.on{box-shadow:inset 0 0 0 2px var(--bg-accent)}
 #uPanel .rso-opt.on i{box-shadow:inset 0 0 0 5px var(--bg-accent)}
 #uPanel .rso[data-t="off"] .rso-def{display:none}
+#uPanel .rso[data-sol="min"] .rso-opt[data-v="off"]{display:none}   /* Minimum effort has no Never */
 #uPanel .rso-bar{position:relative;height:8px;border-radius:99px;background:var(--rso-line)}
 #uPanel .rso-bar i{position:absolute;left:0;top:0;bottom:0;width:40%;border-radius:99px;background:var(--bg-accent);transition:width .4s}
 #uPanel .rso[data-stage="high"] .rso-bar i{width:80%}

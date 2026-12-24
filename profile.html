@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- saved to the iPhone home screen: full screen, the page draws under the clock and battery (white status text) -->
+<!-- saved to the iPhone home screen: full screen, the page starts under the status bar (iOS gives it the page's colour). Not black-translucent: iOS blurs whatever is drawn under the clock, and that reached the logo and profile photo -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>WBK · Profile</title>
 <script src="js/lock.js" data-flow="wallet" data-title="Profile"></script>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -32,13 +32,17 @@
 <link rel="stylesheet" href="css/ticket-deck.css">
 <link rel="stylesheet" href="css/qr-live.css">
 <link rel="stylesheet" href="css/event-buy.css">
+<link rel="stylesheet" href="css/seat-pick.css">
+<link rel="stylesheet" href="css/review-pay.css">
 <link rel="stylesheet" href="css/tapplay-send.css">
 <link rel="stylesheet" href="css/confirm.css">
 <link rel="stylesheet" href="css/intro-options.css">
 <link rel="stylesheet" href="css/stepper.css">
 <script>
-// opened from the iPhone home screen: size the page from the screen (see html.ios-home in css/styles.css)
-if (navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) { const r = document.documentElement; r.classList.add('ios-home'); const h = () => r.style.setProperty('--app-h', (innerWidth < innerHeight ? screen.height : screen.width) + 'px'); h(); addEventListener('resize', h); }
+// opened from the iPhone home screen: size the page (see html.ios-home in css/styles.css). Icons saved before 24 Dec 2026 keep the old setting, where the
+// page also runs under the clock (ios-over: the safe area at the top is not 0): those are sized from the screen
+if (navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) { const r = document.documentElement; r.classList.add('ios-home'); const p = document.createElement('i'); p.style.cssText = 'position:fixed;top:0;visibility:hidden;height:env(safe-area-inset-top,0px)'; r.append(p);
+  const h = () => { const over = p.offsetHeight > 0; r.classList.toggle('ios-over', over); r.style.setProperty('--app-h', (over ? (innerWidth < innerHeight ? screen.height : screen.width) : innerHeight) + 'px'); }; h(); addEventListener('resize', h); addEventListener('load', h); }
 </script>
 </head>
 <body>
@@ -100,8 +104,12 @@ if (navigator.standalone || matchMedia('(display-mode: standalone), (display-mod
 <script src="js/sheet.js"></script>
 <script src="js/railpeek.js"></script>
 <script src="js/design-switch.js"></script>
+<script src="js/status-tint.js"></script>
 <script src="js/resale-lists.js"></script>
 <script src="js/event-buy.js"></script>
+<script src="js/seat-venue.js"></script>
+<script src="js/seat-pick.js"></script>
+<script src="js/review-pay.js"></script>
 <script src="js/ticket-deck.js"></script>
 <script src="js/qr-live.js"></script>
 <script src="js/resale-setup.js"></script>
