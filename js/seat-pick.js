@@ -1,4 +1,4 @@
-// New ticket selection: DS3 in both solutions, the Existing design in Minimum effort. Step 1 of the general sale
+// New ticket selection: DS3 in both solutions, the Existing design in Minimum effort and in the two-phone resell demo. Step 1 of the general sale
 // (js/event-buy.js draws it when EBUY.newPick() is on; step 2 is js/review-pay.js). Resell lists show on the seat map and
 // in the ticket list, next to the organiser's (primary) tickets: no Check resell bar and no Resell lists page.
 // After the team's seat selection (wbk-webapp, Angham Concert) and Figma "Booking Journey 2026", page Seated flow.
@@ -28,7 +28,7 @@ const GAFEW = { tribute: ['vip'], sixkings: ['ga2', 'box'] };   // sold out once
 const mine = id => !DEMO || id === 'elissa';
 const stage = id => (mine(id) ? EBUY.stage() : 'low');
 const openFor = id => (mine(id) ? EBUY.resale() === 'open' : true);
-const listed = () => { if (!EBUY.newPick()) return true; const u = window.__uCtx && window.__uCtx().U; return ((u && u.rlots) || read().rlots || 'yes') !== 'no'; };   // sidebar Resell lists: Listed / None
+const listed = () => { if (DEMO || !EBUY.newPick()) return true; const u = window.__uCtx && window.__uCtx().U; return ((u && u.rlots) || read().rlots || 'yes') !== 'no'; };   // sidebar Resell lists: Listed / None (not in the demo, its lists come from the reseller's phone)
 
 const TIER = s => (/^C[456]$/.test(s) ? 'cc' : /^C/.test(s) ? 'cr' : /^B[456]$/.test(s) ? 'bc' : /^B/.test(s) ? 'br' : /^A/.test(s) ? 'a' : /^VV/.test(s) ? 'vv' : 'vip');
 const secTitle = s => T()[TIER(s)][1] + ' - ' + s;
