@@ -33,7 +33,16 @@
 .sx-row.tps-sxrow.kept .tps-th img{filter:grayscale(1);opacity:.55}
 .sx-row.tps-sxrow.kept .tps-th{box-shadow:none}
 .tps-sum>.sx-card{margin:0}
+.tps-sum .sx-ev img,.tps-sum .sx-rt .sm-tile{width:48px;height:48px}   /* tickets only: the same 48px column as with a card */
 .ffrm:has(>.tps-sum){padding-bottom:32px}   /* room above the slide to send dock */
+/* slide to send / confirm / list: a blurred bar behind the note and the slider (the sheet footer's recipe, css/sheet.css), so the page scrolling under it never runs into the text */
+#screen .fslw{padding-top:12px;background:none}
+#screen .fslw::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:color-mix(in srgb,var(--bg-primary) 72%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 -1px 0 var(--border-dimmed)}
+
+/* ticket details sheet: the ticket icon on the left of the name, as on the ticket cards */
+#sheet-wrap .pq-card .pq-band.pq-band--ic{justify-content:flex-start;text-align:start;gap:12px}
+.pq-band--ic>.u3-badge{width:40px;height:30px;padding:0;font-size:13px;line-height:20px;font-weight:700}
+.pq-band--ic>div{min-width:0}
 
 /* sent ticket left in the booking: one small line for its card */
 .tps-mini{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;line-height:16px;color:var(--content-primary)}
@@ -43,7 +52,17 @@
 /* ---------- 2. Choose tickets to send: card + switch under the ticket ---------- */
 .us-card+.us-pk.tps-pk,#screen .us-card+.us-pk.tps-pk{flex-direction:column;align-items:stretch!important;gap:0;padding:38px 16px 14px;cursor:default}
 .us-card+.us-pk.tps-pk:has(.tps-sw){padding-bottom:6px}
+/* selected: the ticket (border, notches, cut line) and the card row under it share one tier-colour border */
+#phone>#screen.u-tdark .tp-card.us-card[data-tier].on,#screen.u-tdark .us-card.on+.us-pk.tps-pk{--cutln:color-mix(in srgb,var(--tcol) 55%,var(--bg-secondary))}
+#phone>#sheet-wrap.u-tdark .tp-card.us-card[data-tier].on,#sheet-wrap.u-tdark .us-card.on+.us-pk.tps-pk{--cutln:color-mix(in srgb,var(--tcol) 55%,var(--bg-tertiary))}
+.u-tdark .us-card.on+.us-pk.tps-pk{box-shadow:inset 0 0 0 1.5px var(--cutln)!important}
+/* selected fill: light tier tint on the card row only, the ticket keeps its neutral fill */
+#phone>#screen.u-tdark .us-card.on+.us-pk.tps-pk{background:color-mix(in srgb,var(--tcol) 14%,var(--bg-secondary))!important}
+#phone>#sheet-wrap.u-tdark .us-card.on+.us-pk.tps-pk{background:color-mix(in srgb,var(--tcol) 14%,var(--bg-tertiary))!important}
 .tps-pk-top{display:flex;align-items:center;gap:14px;min-width:0}
+/* name and what it includes: the same two lines as the sent ticket's card row; the name stays on one line at 375 */
+.us-pk.tps-pk .tps-pk-top{gap:10px}
+.us-card+.us-pk.tps-pk .tps-pk-top .tp-lc-tx b{font-size:14px!important;line-height:20px;letter-spacing:0;white-space:nowrap}
 .tps-pk-top[data-act]{cursor:pointer}
 .tps-pk-top .tps-th img{transition:filter .2s ease,opacity .2s ease}
 .tps-pk.off .tps-th img{filter:grayscale(1);opacity:.55}
@@ -228,6 +247,18 @@
 .tps-kept .tp-lc-tx b{font-size:15px;line-height:20px;font-weight:600}
 .tps-kept>.tp-lc>svg{flex:none}
 .tps-kept>.tp-lc.tps-solo{margin:0 20px!important;width:auto!important;box-sizing:border-box}
+/* Tickets page V2: cards bought with the tickets, in their own section between the tickets and More actions */
+/* a sideways row of the Profile card tiles, edge to edge, so the next card peeks in */
+.mt2-cards>.pcards{margin:0 -20px;padding:16px 20px 0}
+/* count next to the title: the Tickets tab's badge */
+.mt2-cards>.h18{display:flex;align-items:center;gap:8px}
+.mt2-cards>.h18>.ub-ct{box-sizing:border-box;padding:0 8px;font-size:12px;line-height:16px;font-weight:700;background:var(--content-primary);color:var(--bg-primary)}
+.mt2-cards .pbal{justify-content:space-between;color:var(--content-primary)}
+.mt2-cards .pbal>.i{flex:none;color:var(--content-primary)}
+.mt2-cards .ptile:focus-visible{outline:2px solid var(--content-primary);outline-offset:-2px}
+/* one card: the tile's full size, nothing to swipe to */
+.mt2-cards .pcards:not(.w2-rail)>.ptile:only-child{width:302px;height:240px}
+.mt2-cards .pcards:not(.w2-rail)>.ptile:only-child .pcard2{zoom:1}
 /* sent tickets: their own group, below the cards kept back */
 .tps-sentgrp{margin-top:20px}
 .tps-sentgrp>.tp-gh{padding-top:0;padding-bottom:12px}

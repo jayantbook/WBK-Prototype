@@ -186,6 +186,10 @@ function mt2More() {
         const slides = [...m.querySelectorAll('.mt2-slide')], n = slides.length;
         // a listed ticket has its Listed tag, and Resell tickets below says how many are listed and opens the listing: no row under the ticket. The same once it is sold (the ticket says what you earned), so every card in the deck is the same height
         slides.forEach(sl => { const lc = sl.querySelector('.rs-lc'); if (!lc) return; const g = lc.closest('.tp-grp'); lc.remove(); if (g && g.children.length === 1) g.replaceWith(g.firstElementChild); });
+        // Tap & Play cards bought with the tickets: their own section under the deck, all of the booking's cards at once, not a row under each ticket
+        const cards = []; slides.forEach(sl => { const lc = sl.querySelector('.tps-lc'); if (!lc) return; const g = lc.closest('.tp-grp'); lc.remove();
+          if (!cards.some(c => c.n === lc.dataset.last4)) { const pk = lc.querySelector('.tp-pk'); cards.push({ n: lc.dataset.last4, say: lc.getAttribute('aria-label').replace('linked to this ticket', 'bought with your tickets'), pk: pk ? pk.innerHTML : 'View card' }); }
+          if (g && g.children.length === 1) g.replaceWith(g.firstElementChild); else { const w = g && g.querySelector('.tp-lc'); if (w) w.classList.add('tp-lc-first'); } });
         if (n > 1) slides.forEach((sl, i) => { const b = sl.querySelector('.tp-band'); if (b) b.insertAdjacentHTML('beforeend', '<span class="tag l u-pill mute mt2-n" aria-label="Ticket ' + (i + 1) + ' of ' + n + '">' + (i + 1) + '/' + n + '</span>'); });
         m.querySelectorAll('.mt2-slide').forEach(sl => { const c = sl.querySelector('.mt2-card'); if (!c || c.closest('.tp-rep')) return;
           c.setAttribute('role', 'button'); c.tabIndex = 0; c.dataset.act = 'u_qr'; c.dataset.id = sl.dataset.id;
@@ -196,6 +200,10 @@ function mt2More() {
           acts.has('u_resell') && (notYet(slides.map(sl => sl.dataset.id)) ? waitRow() : never() ? neverRow() : row('u_resell', ic('tresale', 24), 'Resell tickets', (window.RS_LINE && RS_LINE(slides.map(sl => sl.dataset.id))) || 'List tickets you can’t use')),
           first && !sent && row('rs_ordinv" data-id="' + first.dataset.id, ic('doc', 24), 'Order and invoice', 'See your order and download the invoice')].filter(Boolean);
         if (rows.length) m.insertAdjacentHTML('afterend', '<div class="sec-blk mt2-more"><div class="h18" style="margin-bottom:16px">More actions</div><div class="moreacts">' + rows.join('<div class="divider"></div>') + '</div></div>');
+        // the same card tiles and sideways row as Profile > Tap & Play cards (js/app.js cardTile, .pcards / .ptile): swipe for the next, tap to open the card
+        const tile = x => { const c = (S.cards || []).find(k => k.last4 === x.n), z = c ? c.zone : 0;
+          return '<button class="ptile" data-act="u_mycard" data-last4="' + x.n + '" aria-label="' + x.say + '"><div class="card big pcard2' + (ZONE_ART[z] ? ' art' : '') + '"><img src="' + zoneArt(z) + '" alt=""><div class="cover"><div class="nm">' + (c ? c.name : '') + '</div><div class="num">' + (c ? frontOf(c) + ' ' : '•••• ') + x.n + '</div></div></div><div class="pbal"><span>' + x.pk + '</span>' + ic('chevR', 16) + '</div></button>'; };
+        if (cards.length) m.insertAdjacentHTML('afterend', '<div class="sec-blk mt2-cards"><div class="h18">Tap &amp; Play ' + (cards.length === 1 ? 'card' : 'cards<i class="ub-ct">' + cards.length + '</i>') + '</div><div class="pcards" role="group" aria-label="Tap and Play cards">' + cards.map(tile).join('') + '</div></div>');   // after More actions is in, so it lands above it
       });
       return t.innerHTML;
     };

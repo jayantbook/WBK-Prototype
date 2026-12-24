@@ -44,7 +44,7 @@ const cardRow = (seat, o = {}) => hasCard(seat) ? `<div class="tpc${o.cls ? ' ' 
 // picker: the on/off control under the card row of a selected ticket
 const swState = on => on ? 'The card goes with this ticket' : 'The card stays with you';
 const cardSwitch = (seat, on) => `<button type="button" class="tpsw" role="switch" aria-checked="${on}" data-a="cardsw" data-seat="${seat}" aria-labelledby="swl${seat}" aria-describedby="sws${seat}"><span class="tptx"><b id="swl${seat}">Send card with this ticket<span class="tpsr">, card ending ${CARDS[seat]}</span></b><small id="sws${seat}">${swState(on)}</small></span><span class="trk" aria-hidden="true"><i></i></span></button>`;
-const PEOPLE = [['AN', 'Ahmed Nasr', '#0c1f63', 'ahmed@webook.com'], ['BN', 'Sofia Martinez', '#7b49ff', 'sofia@webook.com'], ['CN', 'Liam Chen', '#ff7f29', 'liam@webook.com'], ['DN', 'Maya Patel', '#ff2c79', 'maya@webook.com'], ['EN', 'Darius Johnson', '#0c1f63', 'darius@webook.com']];
+const PEOPLE = [['AN', 'Ahmed Nasr', '#0c1f63', 'ahmed@example.com'], ['BN', 'Sofia Martinez', '#7b49ff', 'sofia@example.com'], ['CN', 'Liam Chen', '#ff7f29', 'liam@example.com'], ['DN', 'Maya Patel', '#ff2c79', 'maya@example.com'], ['EN', 'Darius Johnson', '#0c1f63', 'darius@example.com']];
 const fresh = () => ({ screen: 'bookings', tab: 'tickets', sel: [], via: '', email: '', name: '', agree: false, rAgree: false, sheet: '', toast: '', tk: 65, tx: 0, viewTx: 0,
   off: [], sentKept: [], walletCards: [], sentDone: [],   // Tap & Play: cards switched off in the picker, in the shown transfer, and kept after acceptance
   tickets: UP ? UPT.map(t => Object.assign({}, t)) : [{ seat: 65, st: 'ok' }, { seat: 66, st: 'ok' }, { seat: 67, st: 'ok' }] });
@@ -154,7 +154,7 @@ const cardNote = (seats, kept, who = 'the receiver') => {
   return (c ? ` ${c === 1 ? 'The Tap &amp; Play card moves' : c + ' Tap &amp; Play cards move'} to ${who} with ${c === 1 ? 'its' : 'their'} balance when accepted.` : '')
     + (k ? ` ${k === 1 ? (c ? '1 card stays' : 'Your Tap &amp; Play card stays') : (c ? k + ' cards stay' : 'Your Tap &amp; Play cards stay')} with you.` : '');
 };
-const person = () => PEOPLE.find(p => p[3] === S.email) || [(S.name || 'AK').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase(), S.name || 'Ahmed Khalid', '#7b49ff', S.email || 'akhaled@webook.com'];
+const person = () => PEOPLE.find(p => p[3] === S.email) || [(S.name || 'AK').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase(), S.name || 'Ahmed Khalid', '#7b49ff', S.email || 'akhaled@example.com'];
 const linkBlock = () => { const c = TP ? cardsOf(S.sentSeats || [], S.sentKept) : 0; return `<div class="card lk"><p class="exp">This link will expire in 24 hours</p><div class="airdrop"><b>Share via AirDrop</b><small>Tap share and hold your devices near each other</small><i></i></div>
   <div class="url"><span>https://webook.com/7Js&amp;hs</span><button data-a="copy" aria-label="Copy link">${ic.copy}</button></div>
   <div class="warn"><div class="m">${ic.warn}<span>Anyone who opens this link can claim your tickets${c ? ' and ' + cardWord(c) : ''}. Only share it with someone you trust.</span></div></div>
@@ -346,7 +346,7 @@ const V = {
     return `<div class="sheet"><div class="grab"></div><div class="scroll"><div class="pad rcv"><button class="ib" style="margin:8px 0 0 -10px" data-a="bookings" aria-label="Close">${ic.close}</button><h1>New tickets for you</h1>
       <div class="warn"><div class="m">${ic.warn}<span>Selling tickets outside webook will result in account suspension and ticket cancellation without refund.</span></div><button class="a" data-a="ragree" role="checkbox" aria-checked="${S.rAgree}"><span class="box${S.rAgree ? ' on' : ''}">${S.rAgree ? ic.check : ''}</span>I understand and agree</button></div>
       <h4>Event</h4>${evRow()}<h4>Tickets (1)</h4>${ticket({ seat: 65, st: 'ok' }, { plain: 1, date: ['15 OCT', '5:30 PM'] })}
-      <h4>From</h4><div class="who"><span class="av s" style="background:#7b49ff">AK</span><div><b>Ahmed Khalid</b><small>akhaled@webook.com</small></div></div>
+      <h4>From</h4><div class="who"><span class="av s" style="background:#7b49ff">AK</span><div><b>Ahmed Khalid</b><small>akhaled@example.com</small></div></div>
       <div class="foot"><button class="btn pink" data-a="accept" ${S.rAgree ? '' : 'disabled'}>Accept tickets</button></div></div></div></div>`;
   }
 };
@@ -405,7 +405,7 @@ function jump(name) {
   const pre = () => { S.sel = TP && PRESET.seats.length ? PRESET.seats.slice() : [65]; S.off = TP ? PRESET.nocard.filter(s => S.sel.includes(s)) : []; };
   if (name === 'select') pre();
   if (name === 'sendto') pre();
-  if (name === 'sent' || name === 'link') { pre(); if (name === 'sent') { S.email = 'akhaled@webook.com'; S.name = 'Ahmed Khalid'; } send(name === 'sent' ? 'email' : 'link'); return; }
+  if (name === 'sent' || name === 'link') { pre(); if (name === 'sent') { S.email = 'akhaled@example.com'; S.name = 'Ahmed Khalid'; } send(name === 'sent' ? 'email' : 'link'); return; }
   if (name === 'pending' || name === 'sentdetails') { pre(); send('link'); S.pendingView = true; go(name === 'pending' ? 'link' : 'details'); return; }
   go(name);
 }
@@ -460,7 +460,7 @@ document.addEventListener('click', e => {
   else if (a === 'createlink') { if (S.agree) send('link'); else toAgree(el); }
   else if (a === 'viaemail') go('sendto', { agree: false, tried: false });
   else if (a === 'person') { const p = PEOPLE[+el.dataset.i]; S.name = p[1]; S.email = p[3]; draw(); }
-  else if (a === 'paste') { S.email = 'akhaled@webook.com'; draw(); }
+  else if (a === 'paste') { S.email = 'akhaled@example.com'; draw(); }
   else if (a === 'clear') { S.name = ''; S.email = ''; S.tried = false; draw(); }
   else if (a === 'agree') { S.agree = !S.agree; draw(); }
   else if (a === 'slide') trySend(el);

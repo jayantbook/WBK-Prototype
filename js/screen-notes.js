@@ -72,7 +72,7 @@ const NOTES = {
   'umt@send': ['My tickets', 'Your tickets for this event, plus any you have already sent.', 'Tap Show QR, Send tickets, or a Sent to row under a sent ticket.'],
   'umt:addons@send': ['Add-ons tab', 'Extras for this booking; empty when none were bought.', 'Tap Tickets to go back.'],
   'uev@send': ['Event tickets', 'Tickets for this booking, plus any you have already sent.', 'Tap Show QR on a ticket, or Send tickets.'],
-  'uev@sendtp': ['Event tickets', 'Boulevard World tickets; some have a Tap & Play card linked under them.', 'Tap Show QR, a card row to open the card, or Send tickets.'],
+  'uev@sendtp': ['Event tickets', 'Boulevard World tickets, with the Tap & Play cards bought along with them.', 'Tap Show QR, a card row to open the card, or Send tickets.'],
   'sheet:sintro@send': ['Send your tickets', 'Explains how to choose tickets, send them and wait for acceptance.', 'Tap Select tickets.'],
   'sheet:sintro@sendtp': ['Send your tickets', 'Explains how sending works, including the linked Tap & Play cards.', 'Tap Select tickets.'],
   'ssel@send': ['Choose tickets to send', 'Pick which tickets to send; checked-in tickets aren’t listed.', 'Tap tickets or Select all, then Continue. Help is at the top.'],

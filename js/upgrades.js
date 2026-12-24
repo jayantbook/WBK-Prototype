@@ -83,7 +83,8 @@ const money = (x, px = 12) => (U.cur && U.cur !== 'SAR' && CUR[U.cur]) ? '<span 
 const money0 = (x, px = 12) => AR() ? '<span class="sar u-ar">' + NF(x) + ' ر.س</span>' : '<span class="sar">' + ic('sar', px) + NF(x) + '</span>';
 const tname = t => TIERS[t].name[AR() ? 1 : 0];
 // ticket cards carry the ticket-shaped badge of the picker; a ticket with its own name gets that name's initials
-const tpName = (t, name) => u3Badge(t.tier).replace('>' + U3_CODE[t.tier] + '</span></span>', () => '>' + (t.tn ? t.tn.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() : U3_CODE[t.tier]) + '</span></span>') + '<span>' + name + '</span>';
+const tpBadge = t => u3Badge(t.tier).replace('>' + U3_CODE[t.tier] + '</span></span>', () => '>' + (t.tn ? t.tn.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() : U3_CODE[t.tier]) + '</span></span>');   // the ticket icon with its letters
+const tpName = (t, name) => tpBadge(t) + '<span>' + name + '</span>';
 const pname = k => (PERKS[k] || [k, k])[AR() ? 1 : 0];
 const tixW = n => AR() ? (n === 1 ? 'تذكرة' : n === 2 ? 'تذكرتين' : n <= 10 ? N(n) + ' تذاكر' : N(n) + ' تذكرة') : n + (n === 1 ? ' ticket' : ' tickets');
 const seatTxt = s => AR() ? 'القسم ' + ltr(s.blk) + ' · الصف ' + ltr(s.row) + ' · المقعد ' + ltr(s.seat) : 'Block ' + s.blk + ' · Row ' + s.row + ' · Seat ' + s.seat;
@@ -2040,7 +2041,7 @@ const tpHint = off => (off ? 'The card stays with you' : 'The card goes with thi
 function tpPick(t, ok, on) {
   const c = cardOf(t), off = on && !!sndKept(t);
   return '<div class="us-pk tps-pk' + (off ? ' off' : '') + '" data-tier="' + t.tier + '" data-id="' + t.id + '">'
-    + '<div class="tps-pk-top"' + (ok ? ' data-act="u_spick" data-id="' + t.id + '"' : '') + '>' + tpThumb('', c) + tpText(c) + (on && cardOptional() ? '' : '<span class="us-inc">Included</span>') + '</div>'
+    + '<div class="tps-pk-top"' + (ok ? ' data-act="u_spick" data-id="' + t.id + '"' : '') + '>' + tpThumb('', c) + tpText(c, 1) + (on && cardOptional() ? '' : '<span class="us-inc">Included</span>') + '</div>'
     + (on && cardOptional() ? '<button type="button" class="tps-sw" role="switch" aria-checked="' + !off + '" data-act="u_scard" data-id="' + t.id + '" aria-label="Send card with this ticket, Tap and Play card ending ' + c + '" aria-describedby="tpsh-' + t.id + '"><span class="tps-sw-tx"><b>Send card with this ticket</b><small id="tpsh-' + t.id + '">' + tpHint(off) + '</small></span><span class="tps-tr" aria-hidden="true"><i></i></span></button>' : '')
     + '</div>';
 }
@@ -2153,7 +2154,7 @@ SCREENS.sinv = function () {
   return hdr({ lead: 'back', title: 'Send via email' }) + '<div class="body pb" style="padding-top:0"><div class="ffrm">' + chips
     + reqField(SND_FORM, 0, '<div class="frw"><label class="fin"><small>Email</small><input id="siem"' + reqAria(SND_FORM, 0) + ' type="email" inputmode="email" autocomplete="off" value="' + SND.email + '" placeholder="name@example.com"><button class="fx" data-act="u_sclearem" aria-label="Clear email">' + FI.x + '</button></label><button class="fcont" data-act="u_scontacts" aria-label="Choose from contacts">' + FI.contact + '</button></div>')
     + reqField(SND_FORM, 1, '<label class="fin"><small>Full name</small><input id="sinm"' + reqAria(SND_FORM, 1) + ' type="text" autocomplete="off" value="' + SND.name + '" placeholder="Full name"></label>')
-    + (tpOn() && ts.some(t => cardOf(t)) ? '<div class="tps-sum">' + sxTickets(sndInfo(ts)) + '</div>' : '')   // what is going: each ticket and whether its card goes with it
+    + (tpOn() && ts.length ? '<div class="tps-sum">' + sxTickets(sndInfo(ts)) + '</div>' : '')   // what is going: each ticket, and its card when one goes with it
     + '<button type="button" class="sx-agree' + (SND.agree ? ' on' : '') + '" id="sxAgree" role="checkbox" aria-checked="' + !!SND.agree + '" data-act="u_sagree"><span class="sx-agree-ic" aria-hidden="true">!</span><span class="sx-agree-t">Selling tickets outside webook will result in account suspension and ticket cancellation without refund.</span><span class="sx-agree-ck"><i aria-hidden="true">' + lu('check', 14) + '</i>I understand and agree</span></button>'
     + '<div class="fwarn"><b>Ownership moves to them</b><small>' + sndOwn(ts) + '</small></div></div></div>'
     + '<div class="fslw"><p>By sliding you confirm the transfer of ownership</p><div class="fslide' + (ok ? ' ready' : '') + '" id="fsl" role="button" tabindex="0" data-act="u_sslide" aria-label="Slide to send"><span class="fk">' + FI.fwd + '</span><b>Slide to Send</b></div></div>';
@@ -2285,7 +2286,7 @@ function sndAnnounce(cardObjs) {
   const o = SND.src === 'ev' ? OEV[SND.ev] : null;
   const ev = o ? { name: o.name, img: o.img, date: o.date, venue: o.venue } : { name: '' + EV().title + '', img: EV().img, date: '' + EV().dl + ' \u00b7 ' + EV().time + '', venue: '' + EV().venue + '' };
   const order = SND_SENT.filter(x => x.c).concat(SND_SENT.filter(x => !x.c && x.b), SND_SENT.filter(x => !x.c && !x.b));   // card tickets first, then wristband tickets
-  famSend({ t: 'invite', kind: SND.via === 'email' ? 'mail' : 'msg', id: SND.rec, exp: fNow() + 864e5, from: 'Jayant Sharma', to: { name: SND.name || 'Sara Ahmed', email: SND.email || 'sara.ahmed@gmail.com' },
+  famSend({ t: 'invite', kind: SND.via === 'email' ? 'mail' : 'msg', id: SND.rec, exp: fNow() + 864e5, from: 'Jayant Sharma', to: { name: SND.name || 'Sara Ahmed', email: SND.email || 'sara.ahmed@example.com' },
     tix: { event: ev, sum: sndSumInfo(SND_SENT), tp: !!SND.tpBook, cards: cardObjs, bands: order.filter(x => x.b).map(x => x.b),
       tickets: order.map(x => ({ num: x.t.num, tn: sndGroup(x.t), tier: x.t.tier, ns: x.t.ns || null, seat: x.t.seat, paid: x.t.paid, qr: x.t.qr, card: x.c, band: x.b })) } });
 }
@@ -2301,7 +2302,7 @@ window.uReceiveTickets = function (p, name) {
   const ev = { order: 'WBK-' + (90100 + i), name: p.event.name, img: p.event.img, date: p.event.date, venue: p.event.venue, tn: 'Entry ticket', bs: 'Entry to the park', notSeated: true, inc: ['entry', 'stand'], isNew: true, band: p.bands.length > 0, cardN: p.cards.length, cardNums: p.cards.map(c => c.last4), bandN: p.bands.length, bandNames: p.bands.slice() };
   ev.tickets = p.tickets.map((t, j) => ({ id: 'o' + i + '_' + j, ev: i, num: t.num, ns: t.ns, tier: t.tier, tn: t.tn, bt: t.tn, bs: ev.bs, inc: ev.inc, kind: 'primary', seat: t.seat, paid: t.paid, qr: t.qr, extras: [] }));
   const inv = typeof rInv === 'function' && typeof R !== 'undefined' ? rInv(R.cur) : null;
-  ev.sentBy = (inv && inv.from) || p.from || 'Jayant Sharma'; ev.sentByEmail = ev.sentBy === 'Jayant Sharma' ? 'jayant@webook.com' : '';   // tickets sent by someone else: the ticket shows who sent them instead of the order
+  ev.sentBy = (inv && inv.from) || p.from || 'Jayant Sharma'; ev.sentByEmail = ev.sentBy === 'Jayant Sharma' ? 'jayant@example.com' : '';   // tickets sent by someone else: the ticket shows who sent them instead of the order
   OEV.push(ev); U.from = 'ehome'; nav('ubook');
 };
 if (typeof FAMCH !== 'undefined' && FAMCH) {
@@ -2602,7 +2603,7 @@ SHEETS.uqr = function () {
     + '<div class="db u-sdb pq-body">'
     + (t.ev !== undefined ? '<div class="mt-hero pq-hero"><img class="ub-art" src="assets/' + OEV[t.ev].img + '" alt="" width="80" height="80"><div class="mt-ev"><b class="mt-name">' + OEV[t.ev].name + '</b><small>' + OEV[t.ev].date + '</small><small>' + OEV[t.ev].venue + '</small></div></div>' : '<div class="mt-hero pq-hero"><img class="ub-art" src="assets/' + EV().img + '" alt="" width="80" height="80"><div class="mt-ev"><b class="mt-name">' + EV().title + '</b><small>' + EV().dl + ' · ' + EV().time + '</small><small>' + EV().venue + '</small></div></div>')
     + '<div class="pq-card' + (t.rep ? ' rep' : '') + '">'
-    +   '<div class="pq-band"><div><b>' + (t.bt || ({ vip: 'VIP · All access', prem: 'Premium · Lower bowl', ga1: 'GA1 · General admission' })[t.tier]) + '</b><small>' + (t.bs || ({ vip: 'Front row, fast-track and lounge', prem: 'Reserved seats and lounge', ga1: 'Standing area' })[t.tier]) + '</small></div></div>'
+    +   '<div class="pq-band pq-band--ic">' + tpBadge(t) + '<div><b>' + (t.bt || ({ vip: 'VIP · All access', prem: 'Premium · Lower bowl', ga1: 'GA1 · General admission' })[t.tier]) + '</b><small>' + (t.bs || ({ vip: 'Front row, fast-track and lounge', prem: 'Reserved seats and lounge', ga1: 'Standing area' })[t.tier]) + '</small></div></div>'
     +   '<div class="pq-perf pq-perf-top" aria-hidden="true"><i></i><i></i></div>'
     +   '<div class="pq-cap pq-head">' + (t.rep ? 'Replaced' : ci ? (t.upg ? 'Show this QR at the ' + tname(t.tier) + ' zone entry' : 'Checked in') : 'Show this QR at the gate') + '</div>'
     +   '<div class="pq-qr"><div class="u-qrbig' + ((ci && !t.upg) || t.rep ? ' pq-sc' : '') + '">' + qrSvg(t.qr) + (t.rep ? '<span class="stamp2 pq-stamp">REPLACED</span>' : ci && !t.upg ? '<span class="stamp2 pq-stamp">SCANNED</span>' : '') + '</div></div>'
@@ -3142,7 +3143,7 @@ window.venueIntercept = function (a, el) {
     case 'u_sstat': SENT_SEL = +d.rid; S.sheet = 'sstat'; draw(); return true;
     case 'u_srevq': { SENT_SEL = +d.rid; const rc = SENTS.find(x => x.id === +d.rid); S.sheet = rc && rc.st === 'accepted' ? 'srdone' : 'srev'; draw(); return true; }
     case 'u_srev': { const rc = SENTS.find(x => x.id === +d.rid); if (rc && rc.st === 'accepted') { S.sheet = 'srdone'; draw(); return true; } const nc = rc && tpOn() ? rc.tickets.filter(t => t.c || t.kc).length : 0; if (sentRevoke(+d.rid)) { if (typeof famSend === 'function') famSend({ t: 'revoke', id: +d.rid }); S.sheet = null; draw(); toast('Transaction canceled', nc ? 'Tickets are back in booking details, with ' + (nc === 1 ? 'the card' : 'the cards') + ' linked again.' : 'Tickets are back to booking details.', 'ok'); } return true; }
-    case 'u_sdemo': { const rc = SENTS.find(x => x.id === +d.rid); sentUpdate(+d.rid, 'accepted', rc && rc.who.name === 'Anyone with the link' ? 'Sara Ahmed' : undefined, rc && !rc.who.email ? 'sara.ahmed@gmail.com' : undefined); return true; }
+    case 'u_sdemo': { const rc = SENTS.find(x => x.id === +d.rid); sentUpdate(+d.rid, 'accepted', rc && rc.who.name === 'Anyone with the link' ? 'Sara Ahmed' : undefined, rc && !rc.who.email ? 'sara.ahmed@example.com' : undefined); return true; }
     case 'u_maps': { const q = /%/.test(d.q) ? d.q : encodeURIComponent(d.q); window.open('https://www.google.com/maps/search/?api=1&query=' + q, '_blank', 'noopener'); return true; }
     case 'u_pinv': { PAST_SEL = +d.i; const sb = document.querySelector('#screen .up-body'); PAST_KEEP = sb ? sb.scrollTop : 0; nav('upinvp'); S.sumView = true; draw(); { const sc = document.getElementById('screen'); if (sc) { sc.classList.add('u-enter'); setTimeout(() => sc.classList.remove('u-enter'), 450); } } return true; }
     case 'u_past': PAST_FLT = 'all'; PAST_SHOWN = 4; PAST_KEEP = null; nav('upastp'); return true;

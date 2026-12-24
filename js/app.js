@@ -824,7 +824,7 @@ const SCREENS = {
     const sv = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
     return `${has ? '<img class="pf-pat" src="assets/profile-pattern.png" alt="">' : ''}${hdr({ lead: 'back', title: 'Profile' })}
     <div class="body pfbody" style="padding-bottom:40px">
-      <div class="pcard-u"><div class="pav"><i class="avatar big"></i><em>45%</em></div><div class="pu-t"><b>Jayant Sharma</b><small>jayant@webook.com</small></div><button class="pedit" data-act="tabtoast" data-m="Edit profile">Edit${ic('chevR', 16)}</button></div>
+      <div class="pcard-u"><div class="pav"><i class="avatar big"></i><em>45%</em></div><div class="pu-t"><b>Jayant Sharma</b><small>jayant@example.com</small></div><button class="pedit" data-act="tabtoast" data-m="Edit profile">Edit${ic('chevR', 16)}</button></div>
       ${wlf ? '' : `<div class="phead"><div class="h22" style="display:flex;align-items:center;gap:8px">Tap &amp; Play cards<span class="newtag">New</span></div><div class="t13 sec">A fun and easy way to enjoy on-ground experiences!</div></div>
       ${cards}`}
       ${wlf ? '' : `<div style="padding:32px 20px 0"><button class="phys" data-act="px_start"><span class="at"><b class="h18">Have a physical card?</b><small>${pkgAt(L[0] ? L[0].zone : 0) ? 'Add rides package' : 'Add a Play Pass'} or cash balance</small></span>${ic('chevR', 16)}</button></div>`}
