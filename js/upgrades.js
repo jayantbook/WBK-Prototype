@@ -3761,13 +3761,15 @@ syncFlows.last = null; renderFlows(); syncPanel();
   let cur = 'cashless'; try { cur = localStorage.getItem('wbk.flow') || 'cashless'; } catch (e) {}
   const dual = new URLSearchParams(location.search).get('flow') === 'tickets';   // the two-phone demo always runs the Cashless side and leaves the saved choice alone
   const fq = new URLSearchParams(location.search).get('flow');   // share links: index.html?flow=cashless or ?flow=upgrade opens that flow
-  if (fq === 'upgrade' || fq === 'cashless') cur = fq;
-  if (cur !== 'upgrade' || dual) cur = 'cashless';
+  if (fq === 'upgrade' || fq === 'cashless' || fq === 'home') cur = fq;
+  else if (!fq && new URLSearchParams(location.search).get('home') === 'v2') cur = 'home';   // links to Homepage V2 from before it was a flow (?home=v2)
+  if (!['upgrade', 'home'].includes(cur) || dual) cur = 'cashless';
   const pick = document.createElement('div'); pick.className = 'in-sw flow-pick';
-  pick.innerHTML = '<h2 class="flow-h">Select a feature</h2><div class="flow-f"><span class="in-k">Flow</span><select id="flowSel" aria-label="Flow"><option value="cashless">Cashless</option><option value="upgrade">Bookings</option></select></div>';
+  pick.innerHTML = '<h2 class="flow-h">Select a feature</h2><div class="flow-f"><span class="in-k">Flow</span><select id="flowSel" aria-label="Flow"><option value="cashless">Cashless</option><option value="upgrade">Bookings</option><option value="home">Homepage V2</option></select></div>';
   const top = document.getElementById('sideScroll') || body; top.insertBefore(pick, top.firstChild);   // Flow is always the first block of the sidebar
   const sel = pick.querySelector('select'); sel.value = cur; enhanceSelect(sel);
-  const apply = v => { document.body.dataset.flow = v; if (typeof S !== 'undefined' && ['ubook', 'uhome', 'discover'].includes(S.screen)) setTimeout(() => draw(), 0); const dl = document.querySelector('.demo-link'); if (dl) dl.href = v === 'upgrade' ? 'dual.html?flow=tickets' : 'dual.html'; if (!dual) { try { localStorage.setItem('wbk.flow', v); } catch (e) {} } };
+  // Homepage V2 (home) runs on the Bookings pages, so its tickets and tabs work: data-flow stays upgrade, data-pick tells it apart (js/home-v2.js, css/home-v2.css)
+  const apply = v => { document.body.dataset.flow = v === 'home' ? 'upgrade' : v; document.body.dataset.pick = v; if (typeof S !== 'undefined' && ['ubook', 'uhome', 'discover'].includes(S.screen)) setTimeout(() => draw(), 0); const dl = document.querySelector('.demo-link'); if (dl) dl.href = v === 'upgrade' ? 'dual.html?flow=tickets' : 'dual.html'; if (!dual) { try { localStorage.setItem('wbk.flow', v); } catch (e) {} } };
   apply(cur);
   sel.addEventListener('change', () => { apply(sel.value); });
   // tag every flow group so CSS can show only the selected flow's list (the list is rebuilt often)
