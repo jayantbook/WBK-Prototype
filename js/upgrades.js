@@ -492,16 +492,11 @@ function u3MtBanner() {
   const o = u3Offer(); if (!o || u3Hidden('mt')) return '';
   const best = o.min, from = !!best.vary || o.avail.length > 1, n = U.tickets.length;
   const price = (from ? T('From', 'من') + ' ' : '') + RP(best.min, 13);
-  const count = '<span>' + (n === 1 ? T('Your ticket can upgrade', 'يمكنك ترقية تذكرتك') : T(o.n + ' of ' + n + ' tickets can upgrade', 'يمكنك ترقية ' + N(o.n) + ' من ' + tixW(n))) + '</span>';
-  const turns = (a, b) => '<span class="bc-pill-sub bc-pill-alt">' + a + b + '</span>';
-  let sub;
-  if (o.low && o.disc) sub = turns('<span class="bc-pill-low">' + T('Only a few seats left', 'لم يتبق سوى مقاعد قليلة') + '</span>', '<span class="bc-pill-deal"><span class="bc-pill-off">' + PCT_SVG + T(o.disc + '% OFF', 'خصم ' + N(o.disc) + '٪') + '</span><i aria-hidden="true"></i><span>' + price + '</span></span>');   // seats low during a discount: the two take turns, so the phase still shows
-  else if (o.low) sub = '<span class="bc-pill-sub bc-pill-sub--low">' + T('Only a few seats left', 'لم يتبق سوى مقاعد قليلة') + '</span>';
-  else if (o.disc) sub = turns('<span class="bc-pill-deal"><span class="bc-pill-off">' + PCT_SVG + T(o.disc + '% OFF', 'خصم ' + N(o.disc) + '٪') + '</span><i aria-hidden="true"></i><span>' + price + '</span></span>', count);
-  else sub = turns(count, '<span>' + price + ' ' + (o.n === 1 ? T('extra', 'إضافية') : T('extra each', 'إضافية لكل تذكرة')) + '</span>');
-  return '<div class="u3 u3-mtban"><button class="bc-pill" data-act="u_start"><span class="bc-spark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>'
-    + '<span class="bc-upg-ic" aria-hidden="true"><img src="assets/ticket-upgrade-gold-sharp.png" alt="" width="76" height="76"></span>'
-    + '<span class="bc-pill-tx"><span class="bc-upg-t">' + T('Ticket upgrades available for you', 'ترقيات التذاكر متاحة لك') + '</span>' + sub + '</span>' + lu('chevron-right', 18) + '</button></div>';
+  // drawn by the strip both designs share (js/upgrade-strip.js)
+  return UPSTRIP.html({ act: 'data-act="u_start"', title: T('Ticket upgrades available for you', 'ترقيات التذاكر متاحة لك'), price,
+    count: n === 1 ? T('Your ticket can upgrade', 'يمكنك ترقية تذكرتك') : T(o.n + ' of ' + n + ' tickets can upgrade', 'يمكنك ترقية ' + N(o.n) + ' من ' + tixW(n)),
+    each: o.n === 1 ? T('extra', 'إضافية') : T('extra each', 'إضافية لكل تذكرة'),
+    off: o.disc ? T(o.disc + '% OFF', 'خصم ' + N(o.disc) + '٪') : '', low: o.low ? T('Only a few seats left', 'لم يتبق سوى مقاعد قليلة') : '' });
 }
 // after a close on My Tickets: a passive Offer link line at the end of the list, so the way back stays
 const u3MtLine = () => (u3Offer() && u3Hidden('mt') ? '<div class="u3 u3-mtline"><button class="u3-offerline" data-act="u_start">' + wi('ticket-upgrade', 18) + '<span class="u3-offerline__label u3-t-body">See upgrade options</span></button></div>' : '');
@@ -583,12 +578,14 @@ function u3TierCard(to) {
     + (sold && !n ? '' : '<div class="u3-tier__act"><div class="u3-slot">' + ctl + '</div>' + sum + '</div>') + '</article>';
 }
 // (5) Summary dock: the tray with the count and the upgrades total; proceeding is Primary; a blocked step says why
+// "Skip add-ons" is the secondary button (owner, 28 Dec): with an add-on picked it is the pink "Review and pay"
+const u3NextCls = () => (u3Next() === 'Skip add-ons' ? 'u3-btn--secondary' : 'u3-btn--primary');
 function u3Dock(t) {
   const n = t.nUp, e = t.nEx, any = n + e > 0;
   const lbl = (n ? n + (n === 1 ? ' upgrade' : ' upgrades') : '') + (n && e ? ', ' : '') + (e ? e + (e === 1 ? ' add-on' : ' add-ons') : '');
   const over = RANK.find(to => cntTo(to) > left(to));
   const act = over ? '<button class="u3-dock__block" data-act="u_u3over" data-t="' + over + '">' + (left(over) ? u3Seats(left(over), over) + '. Choose fewer to continue.' : tname(over) + ' is sold out. Choose another tier.') + '</button>'
-    : '<button class="u3-btn u3-btn--primary u3-btn--l u3-btn--full" data-act="u_checkout"' + (any ? '' : ' tabindex="-1"') + '>' + u3Next() + '</button>';
+    : '<button class="u3-btn ' + u3NextCls() + ' u3-btn--l u3-btn--full" data-act="u_checkout"' + (any ? '' : ' tabindex="-1"') + '>' + u3Next() + '</button>';
   return '<div class="u3 u3-dockwrap' + (any ? '' : ' is-hidden') + '"' + (any ? '' : ' aria-hidden="true"') + '><div class="u3-dock"><button class="u3-dock__bar" data-act="u_sum" aria-label="' + lbl + ', ' + NF(t.sub) + ' riyals. Show details"><span class="u3-dock__count u3-t-body u3-c1">' + lbl + '</span>'
     + '<span class="u3-dock__tot u3-t-body u3-c1" aria-live="polite">' + RP(t.sub, 14, { num: 1 }) + wi('chevron-down-medium', 16) + '</span></button>' + act + '</div></div>';
 }
@@ -650,7 +647,7 @@ SHEETS.u3sum = function () {
     + '<div class="u3-bill__total"><span><b class="u3-t-body-l-bold u3-c1">Total</b><span class="u3-t-caption-1 u3-c2">Includes VAT of <span class="u3-price">' + rial(10) + '<span>' + NF2(vat) + '</span></span></span></span>'
     + '<span class="u3-t-title-section u3-c1">' + RP(t.total, 17, { num: 1 }) + '</span></div>'
     + (saved > 0 ? '<p class="u3-bill__saved">' + wi('percent', 16) + '<span>You save ' + RP(saved, 12) + ' with this offer</span></p>' : '') + '</section>';
-  return u3Sheet(n ? 'Your upgrade' : 'Your add-ons', 'How your total adds up', moves + sum, '<button class="u3-btn u3-btn--primary u3-btn--l u3-btn--full" data-act="u_checkout">' + u3Next() + '</button>');
+  return u3Sheet(n ? 'Your upgrade' : 'Your add-ons', 'How your total adds up', moves + sum, '<button class="u3-btn ' + u3NextCls() + ' u3-btn--l u3-btn--full" data-act="u_checkout">' + u3Next() + '</button>');
 };
 // ---------- Tier details: stand preview, every benefit, and the price with Continue ----------
 // Stand preview: a photo or render per booking and tier can be dropped in (BOOKS[...].views = { vip: 'assets/views/vip.webp' }).
@@ -777,7 +774,7 @@ SCREENS.upick = function () {
   const n = U.sel.length;
   return u3FlowTop(true, EV().short, EV().dm + ' · ' + EV().time) + '<div class="body u-body u3-pickbody" id="ubody">' + body + '</div>'
     + '<div class="dock solid u-dock u3-pickdock"><div class="u3">' + (n ? '<p class="u3-t-body-bold u3-c1 u3-pickdock__n" aria-live="polite">' + n + ' ' + tname(on) + (n === 1 ? ' ticket' : ' tickets') + ' selected</p>' : '')
-    + '<button class="u3-btn u3-btn--primary u3-btn--l u3-btn--full" data-act="u_pknext"' + (n ? '' : ' disabled') + '>' + (n ? 'Continue' : 'Select tickets to continue') + '</button></div></div>';
+    + '<button class="u3-btn u3-btn--cta u3-btn--l u3-btn--full" data-act="u_pknext"' + (n ? '' : ' disabled') + '>' + (n ? 'Continue' : 'Select tickets to continue') + '</button></div></div>';
 };
 
 // Toast (DS3): drops in over the header, says what happened, optional Undo. Kept in state so a redraw does not wipe it,
@@ -1269,7 +1266,7 @@ const xheCard = () => { const n = U.tickets.length, st = U.stock === 'low' ? 'On
   return '<div class="u-hz u-hz2 xhe"><div class="xhe-card"><div class="xhe-in"><div class="xhe-tx"><h2 class="xhe-t">Upgrade your <br>tickets</h2><p class="xhe-s">' + EV().short + ' | ' + n + (n === 1 ? ' ticket' : ' tickets') + '</p>' + (st ? '<p class="xhe-st">' + st + '</p>' : '')
     + '<button class="hu-cta xhe-cta" data-book="' + bookId() + '" data-act="u_start_home">Upgrade tickets' + lu('chevron-right', 18) + '</button></div>'
     + '<button class="xhe-art" data-book="' + bookId() + '" data-act="u_mytix" aria-label="Open booking"><img class="xhe-poster" src="assets/' + EV().img + '" alt="" width="112" height="112"><img class="xhe-tix" src="assets/ticket-upgrade-gold-sharp.png" alt="" width="96" height="96"></button></div></div></div>'; };
-const exHomeCard = () => showBanner() && eligNow().length ? csBanner() : '<div class="u-hz u-hz2 ub-body">' + csCard(U.tickets.length, 'u_start_home') + '</div>';   // follows the Config panel (phase, stock) like the revamped card
+const exHomeCard = () => U.phase === 'closed' ? csBanner(true) : showBanner() && eligNow().length ? csBanner() :'<div class="u-hz u-hz2 ub-body">' + csCard(U.tickets.length, 'u_start_home') + '</div>';   // follows the Config panel (phase, stock) like the revamped card
 const homeCard = () => withBook('cs', homeCardCs);
 // DS3 home entry point for ticket upgrades (user's reference): gold tickets and headline over the booking, with one gold button
 function huEntry() {
@@ -1282,12 +1279,13 @@ function huEntry() {
     + '<div class="hu-foot"><span class="hu-can"><small>' + T('You can upgrade', 'يمكنك ترقية') + '</small><b>' + can + '</b></span><button class="hu-cta" data-book="' + id + '" data-act="u_start_home">' + T('Upgrade tickets', 'ترقية التذاكر') + lu('chevron-right', 18) + '</button></div></div></div></div>';
 }
 // Home contextual banner (user's artwork), the same in DS3 and Existing. The picture opens the booking's tickets; its gold strip starts the upgrade. huEntry above is the earlier card.
-function csBanner() {
-  const id = bookId(), deal = discOn();
+// closed (Phase: Closed, Existing home): the same banner without the strip (banner-cs2-plain.webp), the whole banner opens the booking
+function csBanner(closed) {
+  const id = bookId(), deal = !closed && discOn();
   const off = deal ? '<p class="hu-off">' + PCT_SVG + T('Get ' + DISC + '% off on price difference', 'خصم ' + N(DISC) + '٪ على فرق السعر') + '</p>' : '';
   return '<div class="u-hz u-hz2 cs-bn"><div class="' + (deal ? 'hu-wrap hu-wrap--off' : '') + '">' + off + '<div class="cs-bn-art">'
-    + '<button class="cs-bn-main" data-book="' + id + '" data-act="u_mytix" aria-label="Counter-Strike 2, Riyadh. See tickets"><img src="assets/banner-cs2.webp" alt="" width="1400" height="672" draggable="false"></button>'
-    + '<button class="cs-bn-up" data-book="' + id + '" data-act="u_start_home" aria-label="Ticket upgrade available"></button></div></div></div>';
+    + '<button class="cs-bn-main" data-book="' + id + '" data-act="u_mytix" aria-label="Counter-Strike 2, Riyadh. See tickets"><img src="assets/banner-cs2' + (closed ? '-plain' : '') + '.webp" alt="" width="1400" height="672" draggable="false"></button>'
+    + (closed ? '' :'<button class="cs-bn-up" data-book="' + id + '" data-act="u_start_home" aria-label="Ticket upgrade available"></button>') + '</div></div></div>';
 }
 // the send flows start on the home page with no booking card there: they are entered from the Bookings tab
 const homeCardCs = () => curSub() !== 'upgrade' ? '' : document.body.dataset.design === 'existing' ? exHomeCard() : !showBanner() ? ''

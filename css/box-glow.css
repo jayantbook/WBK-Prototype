@@ -1,0 +1,24 @@
+/* Grey boxes have a neutral grey gradient (owner, 28 Dec 2026: "Change all grey boxes to gradient grey boxes on the app").
+   Loaded last. One place: change or remove the look here. The gradient is an overlay (light at the top start corner, dark at the
+   bottom end), so it sits on each box's own grey. On Bg-Secondary it is the same as --u3-bg-glow (css/upgrades-ds3.css) and
+   .rp-opt (css/review-pay.css).
+   Boxes only: not buttons, inputs, chips, sheets, tab bars, docks or keypads, and not a box that already has its own gradient,
+   picture or colour. A new grey box: add its class to the list below. */
+:root{
+  --box-glow:linear-gradient(126.87deg,color-mix(in srgb,var(--bg-inverse) 5.6%,transparent) 2.61%,transparent 23.92%,transparent 63.88%,var(--bg-primary) 100%);
+  --box-glow-sheet:linear-gradient(126.87deg,color-mix(in srgb,var(--bg-inverse) 5.6%,transparent) 2.61%,transparent 23.92%,transparent 63.88%,color-mix(in srgb,var(--bg-primary) 50%,transparent) 100%);   /* on a sheet, which is grey itself: the dark end stops at the sheet's own grey */
+}
+/* Cashless and Wallet */
+#phone #screen :is(.rate,.w2-pl,.w2-bc,.w2-sum,.w2-pm,.w2-ck,.w2-nb,.w-tile,.w-bcard,.ptile,.wallet-row,.phys,.vpm-b,.vqrcard,.vwi,.m2-box,.px-panel,.actempty,.receipt,.vinfo2,.vq-tiers button),
+/* Bookings: cards, tickets, sending, reselling, upgrades */
+#phone #screen :is(.tp-card,.tp-lc,.sx-card,.fcard2,.fmem,.flb,.fsum,.u-rescard,.pbk-card,.ub-cards button,.u-closed,.u-addon,.u3-closed,.u3-banner,.u3-offercard),
+#phone>#screen.u-tneutral .tp-card.tp-card[data-tier]:not(.us-card):not(.on),   /* the tickets page: an older rule there is this specific */
+/* Event pages */
+#phone #screen :is(.ev-place,.ev-ess,.ev-soldmsg,.edp-venue,.edp-ess div,.pk-game),
+/* Homepage V2 */
+#phone #screen :is(.h2-none,.h2-g button,.h3-c,.h3-facts>div,.h4-visa,.h4-res,.h4-tr,.h5-plan,.h5-ex,.h5-top,.h7-note,.h7-off,.h9-c,.h8-wk,.h8-ag,.h2-ev){background-image:var(--box-glow)!important}
+/* Boxes inside sheets */
+#phone #sheet-wrap :is(.step3:not(.nt),.fopt,.eco,ol.io-steps,.io-cmprow,.zc.on,.rf-box,.bt-tab,.u3-bill--sum,.u3-exitcard,.w-cb,.w2-dm,.pq-note,.pk-game,.fcard2,.phys,.tp-card,.sx-card,.w2-pm,.vpm-b){background-image:var(--box-glow-sheet)!important}
+/* Boxes without a border of their own get the hairline of .rp-opt: the dark end is the page's colour, so the corner would get lost */
+#phone #screen :is(.rate,.ub-cards button,.w2-pm:not(.on),.w2-sum,.w-bcard,.u-rescard,.u3-offercard,.u3-banner,.vqrcard,.vwi,.fcard2,.fsum,.sx-card,.ev-place,.ev-ess,.edp-venue,.edp-ess div,.h7-off,.vinfo2):not(:focus-visible),
+#phone #sheet-wrap :is(.w-cb,ol.io-steps,.rf-box,.eco,.bt-tab,.u3-bill--sum,.fcard2,.sx-card,.w2-pm:not(.on)):not(:focus-visible){outline:.5px solid var(--border-tertiary);outline-offset:-.5px}

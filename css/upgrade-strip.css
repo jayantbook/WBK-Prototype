@@ -1,0 +1,52 @@
+/* The gold tickets, the shining headline and the "Ticket upgrades available for you" strip (js/upgrade-strip.js), shared by both designs.
+   Loads before booking-cards.css, which adjusts the same pieces on the home page and confirmations. In the Existing design the strip
+   sits in .x-strip, which carries the DS3 tokens (existing/css/existing.css). */
+.bc-upg-ic{position:relative;display:block;flex:none;width:52px;height:52px;margin:0 -2px 0 -4px}
+/* the same light that crosses the words passes over the tickets first, clipped to their shape */
+.bc-upg-ic::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 40%,color-mix(in srgb,var(--content-primary) 72%,transparent) 50%,transparent 60%) 100% 0/300% 100% no-repeat;-webkit-mask:url(../assets/ticket-upgrade-gold-sharp.png) center/contain no-repeat;mask:url(../assets/ticket-upgrade-gold-sharp.png) center/contain no-repeat}
+@keyframes bc-shine-ic{0%{background-position:100% 0}30%,100%{background-position:0 0}}
+.bc-upg-t{position:relative;flex:1;min-width:0;font-size:15px;line-height:22px;font-weight:600;letter-spacing:.1875px;background:linear-gradient(105deg,transparent 41%,var(--content-primary) 50%,transparent 59%) 100% 0/250% 100% no-repeat,linear-gradient(90deg,color-mix(in srgb,var(--content-warning) 40%,var(--content-primary)),color-mix(in srgb,var(--content-warning) 55%,var(--bg-brand-6)));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:var(--content-warning)}
+/* a light shine crosses the words once, as the strip comes into view (.is-shine, set by u3Shine in js/upgrades.js).
+   --shine-at is negative after a redraw, so a shine already running carries on and does not start again */
+@media (prefers-reduced-motion:no-preference){
+  .is-shine .bc-upg-ic::after{animation:bc-shine-ic 3.2s ease-in-out var(--shine-at,0s) 1 backwards}
+  .is-shine .bc-upg-t{animation:bc-shine 3.2s ease-in-out calc(.4s + var(--shine-at,0s)) 1 backwards}
+}
+@keyframes bc-shine{0%{background-position:100% 0,0 0}55%,100%{background-position:0 0,0 0}}
+@media (prefers-reduced-motion:reduce){.bc-upg-t{animation:none}.bc-upg-ic::after{display:none}}
+.bc-spark{position:absolute;inset:24px 0 0;pointer-events:none}
+.bc-spark i{position:absolute;width:12px;height:12px;background:var(--content-primary);opacity:.24;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+.bc-spark i:nth-child(1){left:12px;top:5px}
+.bc-spark i:nth-child(2){left:56%;top:1px;width:10px;height:10px}
+.bc-spark i:nth-child(3){left:74px;bottom:7px;width:8px;height:8px}
+
+/* ---------- tickets page: the upgrade pill (user's reference) ---------- */
+:is(#screen,.x-strip) .u3-mtban .bc-pill{position:relative;display:flex;align-items:center;gap:var(--strip-gap,8px);width:100%;min-height:80px;box-sizing:border-box;padding:8px var(--strip-end,16px) 8px 0;overflow:hidden;border:1px solid var(--border-tertiary);border-radius:20px;text-align:start;cursor:pointer;background:linear-gradient(95deg,color-mix(in srgb,var(--bg-brand-2) 36%,var(--bg-primary)) 0,color-mix(in srgb,var(--bg-brand-2) 28%,var(--bg-primary)) 45%,color-mix(in srgb,var(--bg-brand-2) 7%,var(--bg-primary)) 100%)}
+:is(#screen,.x-strip) .u3-mtban .bc-spark{inset:0}
+:is(#screen,.x-strip) .u3-mtban .bc-spark i:nth-child(1){left:12px;top:2px}
+:is(#screen,.x-strip) .u3-mtban .bc-spark i:nth-child(2){left:56px;top:7px;width:9px;height:9px}
+:is(#screen,.x-strip) .u3-mtban .bc-spark i:nth-child(3){position:absolute;left:51%;top:-4px;bottom:auto;width:12px;height:12px}
+:is(#screen,.x-strip) .u3-mtban .bc-spark i:nth-child(4){position:absolute;left:84%;bottom:-3px;width:12px;height:12px}
+:is(#screen,.x-strip) .u3-mtban .bc-spark i:nth-child(5){position:absolute;right:6px;bottom:11px;width:8px;height:8px}
+:is(#screen,.x-strip) .u3-mtban .bc-upg-ic{flex:none;align-self:stretch;position:relative;width:62px;height:auto;margin:0}
+/* the whole tilted art stays inside the pill: at 56px and -14deg it reaches about 27px left and 29px right of its centre */
+:is(#screen,.x-strip) .u3-mtban .bc-upg-ic img,:is(#screen,.x-strip) .u3-mtban .bc-upg-ic::after{position:absolute;left:5px;top:50%;width:56px;height:56px;margin-top:-28px;transform:rotate(-14deg)}
+:is(#screen,.x-strip) .u3-mtban .bc-upg-ic::after{content:"";right:auto;bottom:auto}
+:is(#screen,.x-strip) .u3-mtban .bc-pill-tx{position:relative;display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+:is(#screen,.x-strip) .u3-mtban .bc-upg-t{flex:none;align-self:flex-start;max-width:100%;font-size:15px;line-height:22px;font-weight:600;letter-spacing:.1875px}   /* DS3 body bold */
+:is(#screen,.x-strip) .u3-mtban .bc-pill-sub{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;min-height:20px;font-size:13px;line-height:20px;font-weight:400;letter-spacing:.13px;color:var(--content-secondary)}
+:is(#screen,.x-strip) .u3-mtban .bc-pill-sub .u3-price{display:inline-flex;vertical-align:bottom}
+:is(#screen,.x-strip) .u3-mtban .bc-pill-sub--low{font-weight:600;color:var(--content-warning)}
+:is(#screen,.x-strip) .u3-mtban .bc-pill-low{font-weight:600;color:var(--content-warning)}
+:is(#screen,.x-strip) .u3-mtban .bc-pill-off{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--content-brand-5)}
+:is(#screen,.x-strip) .u3-mtban .bc-pill-deal{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px}
+:is(#screen,.x-strip) .u3-mtban .bc-pill-deal>i{width:4px;height:4px;border-radius:50%;background:var(--content-secondary);opacity:.6}
+:is(#screen,.x-strip) .u3-mtban .bc-pill-alt{display:grid}
+:is(#screen,.x-strip) .u3-mtban .bc-pill-alt>span{grid-area:1/1;animation:bc-alt 8s ease-in-out infinite}
+:is(#screen,.x-strip) .u3-mtban .bc-pill-alt>span+span{animation-delay:-4s}
+@keyframes bc-alt{0%,44%{opacity:1;transform:none}50%,94%{opacity:0;transform:translateY(4px)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){:is(#screen,.x-strip) .u3-mtban .bc-pill-alt>span{grid-area:auto;animation:none}}   /* no turns: both lines show, one under the other */
+:is(#screen,.x-strip) .u3-mtban .bc-pill>svg{position:relative;flex:none;color:color-mix(in srgb,var(--content-warning) 55%,var(--bg-brand-6))}
+:is(#screen,.x-strip) .u3-mtban .bc-pill:active{transform:scale(.985)}
+:is(#screen,.x-strip) .u3-mtban .bc-pill:focus-visible{outline:2px solid var(--content-primary);outline-offset:2px}
+[dir="rtl"] #screen .u3-mtban .bc-pill>svg,#screen[dir="rtl"] .u3-mtban .bc-pill>svg{transform:scaleX(-1)}
