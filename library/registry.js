@@ -735,8 +735,8 @@
     },
     {
       id: 'qr-block', name: 'QR block', category: 'Media and icons', status: 'core',
-      description: 'Generated QR on a white box with sweep animation; venue and ticket variants. qrSvg(seed) draws the code.', whenToUse: 'Show to pay, entry, ticket QR.',
-      classes: ['.qrbox', '.qr-sweep', '.vqrbox', '.cqr', '.tp-qr'], source: ['js/app.js qrSvg(seed)', 'js/app.js SCREENS.qr (.qrbox)', 'js/venue.js SCREENS.vqr (.vqrbox)'], props: ['seed'], states: ['default', 'redeemed (.blur + stamp)'], dsTokens: ['--bg-inverse'],
+      description: 'A real, scannable QR on a white box: solid squares, never animated, readable from far away. Venue and ticket variants. qrCode(text) draws the code; qrSvg(seed) is its short form for the mock tickets.', whenToUse: 'Show to pay, entry, ticket QR.',
+      classes: ['.qrbox', '.vqrbox', '.cqr', '.tp-qr'], source: ['js/qr-code.js qrCode(text)', 'js/app.js qrSvg(seed)', 'js/app.js SCREENS.qr (.qrbox)', 'js/venue.js SCREENS.vqr (.vqrbox)'], props: ['seed'], states: ['default', 'redeemed (.blur + stamp)'], dsTokens: ['--bg-inverse'],
       renders: X => [V('Card QR', X.pick('sc:qr', '.qrbox')), V('Venue QR', X.pick('sc:vqr', '.vqrbox')), V('Redeemed', X.pick('sc:vband', '.vqrbox'), { state: 'disabled' }), V('Show QR button', X.pick('sc:umt', '.tp-qr'))], addedBy: BY, dateAdded: DT
     },
     {

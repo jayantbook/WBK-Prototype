@@ -132,21 +132,12 @@ function countTo(el, from, to, ms) {
   const step = now => { const p = Math.max(0, Math.min(1, (now - t0) / ms)), e = p === 1 ? 1 : 1 - Math.pow(2, -10 * p); el.textContent = Math.round(from + (to - from) * e); if (p < 1) el._cn = requestAnimationFrame(step); };
   el._cn = requestAnimationFrame(step);
 }
-// QR: dots ripple in from the centre; Show QR also counts down 30 s and refreshes the code
-var qrGen = 0, qrT0 = 0, qrRaf = 0, qrEnterAt = 0;
-function revealQR(box) {
-  if (!box || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  box.querySelectorAll('circle').forEach(el => el.animate([{ opacity: 0, transform: 'scale(0)' }, { opacity: 1, transform: 'scale(1.35)', offset: .6 }, { opacity: 1, transform: 'scale(1)' }], { duration: 520, delay: parseInt(el.style.getPropertyValue('--d')) + 120, easing: 'cubic-bezier(.3,.9,.3,1)', fill: 'backwards' }));
-}
+// Show QR counts down 30 s and refreshes the code. The QR itself never moves
+var qrGen = 0, qrT0 = 0, qrRaf = 0;
 function animateQR(entering) {
   cancelAnimationFrame(qrRaf);
-  if (entering) qrEnterAt = performance.now();
-  // a redraw right after arriving rebuilds the box, so the ripple is replayed on the new one
-  const fresh = () => performance.now() - qrEnterAt < 1500;
-  if (S.screen === 'vqr') { const b = document.querySelector('#screen .vqrbox'); if (b && !b._rev && fresh()) { b._rev = 1; revealQR(b); } return; }
   if (S.screen !== 'qr') return;
   if (entering) qrT0 = performance.now();
-  { const b = document.querySelector('#screen .qrbox'); if (b && !b._rev && fresh()) { b._rev = 1; revealQR(b); } }
   const loop = now => {
     if (S.screen !== 'qr') return;
     const arc = document.querySelector('#screen .qr-ring .arc'), secs = document.querySelector('#screen .qsecs'); if (!arc) return;
@@ -155,7 +146,7 @@ function animateQR(entering) {
     if (left <= 0) {
       qrGen++; qrT0 = performance.now();
       const box = document.querySelector('#screen .qrbox'), c = cur();
-      box.querySelector('svg').remove(); box.insertAdjacentHTML('afterbegin', qrSvg((c.qrId || c.id) * 7919 + qrGen * 131)); revealQR(box);
+      box.querySelector('svg').remove(); box.insertAdjacentHTML('afterbegin', qrSvg((c.qrId || c.id) * 7919 + qrGen * 131));
     }
     qrRaf = requestAnimationFrame(loop);
   };
@@ -366,14 +357,7 @@ const logRow = (r, last) => `<div class="li-row${r.rf ? ' rf' : ''}" ${r.rf ? `r
   <div class="rowtxt"><b>${r.a}</b><small>${r.b}</small></div>
   <div class="amt ${r.v > 0 ? 'pos' : 'neg'}"><div class="l">${r.v > 0 ? '+' : '-'}${r.unit ? ` ${Math.abs(r.v)} ${r.cat && PCAT[r.cat] ? (Math.abs(r.v) === 1 ? PCAT[r.cat].one : PCAT[r.cat].many) : (Math.abs(r.v) === 1 ? 'ride' : 'rides')}` : ` ${ic('sar', 12)}${fmt(Math.abs(r.v))}`}</div>${r.inv ? '<a>View invoice</a>' : ''}</div></div>${last ? '' : '<div class="divider"></div>'}`;
 
-function qrSvg(seed) {
-  let s = seed, r = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296, out = '';
-  const N = 25, inF = (x, y) => (x < 8 && y < 8) || (x > N - 9 && y < 8) || (x < 8 && y > N - 9);
-  const c0 = (N - 1) / 2, dot = (x, y) => `<circle cx="${x + .5}" cy="${y + .5}" r=".5" style="--d:${Math.round(Math.hypot(x - c0, y - c0) * 26)}ms"/>`;
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!inF(x, y) && r() > .46) out += dot(x, y);
-  const finder = (ox, oy) => { let o = ''; for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) { const d = Math.max(Math.abs(x - 3), Math.abs(y - 3)); if (d === 3 || d <= 1) o += dot(ox + x, oy + y); } return o; };
-  return `<svg viewBox="0 0 ${N} ${N}" fill="#000">${out}${finder(0, 0)}${finder(N - 7, 0)}${finder(0, N - 7)}</svg>`;
-}
+const qrSvg = seed => qrCode('WBK' + seed);   // js/qr-code.js: a real, scannable code
 // One segment per ride in the package; filled segments = rides still available.
 const rbar = (left, tot) => `<div class="rbar">${Array.from({ length: Math.max(tot, 1) }, (_, i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('')}</div>`;
 const ridesTot = c => c.rides.reduce((n, r) => n + (r.tot || r.n), 0);
@@ -861,7 +845,7 @@ const SCREENS = {
     const dayTap = () => { const cp = c.rides.length ? m2Order(c)[0] : null, later = cp && cp.date !== 'today' ? cp : null, n = cp && m2Live(cp) ? cp.n : 0; return `<div class="qb-tap" role="button" tabindex="0" data-act="qspend" data-k="rides" aria-label="Rides balance for ${later ? dayName(later.date) : 'today'}. Tap to simulate using a ride">Rides balance (${later ? dayName(later.date) : 'Today'})<b>${n ? `${n}<span class="ter" style="font-weight:400;padding:0 3px">/</span><span class="sec" style="font-weight:400">${cp.tot} left</span>` : '0'}</b></div>`; };
     return `${hdr({ lead: 'back', title: 'Show QR to pay', trailHtml: '<button class="bi" data-act="fam" aria-label="Share card"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M6 11H5.500A1.500 1.500 0 0 0 4 12.500v6A1.500 1.500 0 0 0 5.500 20h13a1.500 1.500 0 0 0 1.500-1.500v-6a1.500 1.500 0 0 0-1.500-1.500H18"/></svg></button>' })}
     <div class="body"><div class="qrwrap"><div class="qrcard qz${c.zone}"><div class="top"><div class="row"><div class="qzone">${ZONES[c.zone][0]}</div><div class="qlast">•••• ${c.last4}</div></div></div>
-        <div class="qrbox">${qrSvg((c.qrId || c.id) * 7919 + (window.qrGen || 0) * 131)}<div class="qr-sweep"></div></div>
+        <div class="qrbox">${qrSvg((c.qrId || c.id) * 7919 + (window.qrGen || 0) * 131)}</div>
         <div class="qbal n${(cashOnly() ? 0 : pkgAt(c.zone) ? 1 : PCATS.filter(k => c.rides.some(r => r.cat === k)).length) + 1}${pkgAt(c.zone) ? ' byday' : ''}">${cashOnly() ? '' : pkgAt(c.zone) ? dayTap() : PCATS.map(tap).join('')}<div class="qb-tap" role="button" tabindex="0" data-act="qspend" data-k="cash" aria-label="Cash balance. Tap to simulate a payment">Cash balance<b>${ic('sar', 16)}${c.cash}</b></div></div></div>
       ${OPT.pay === 'offline' ? `<div class="msg ok" style="margin-top:12px;padding:0"><p>Works offline. Your QR is stored on this phone.</p></div>` : ''}</div></div>
     <div class="qfoot"></div>

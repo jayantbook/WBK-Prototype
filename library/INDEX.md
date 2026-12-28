@@ -7,7 +7,7 @@ One id everywhere: page anchor `library/index.html#<id>` (http://localhost:5192/
 
 Most used: `tokens-colour`, `tokens-spacing`, `header`, `dock`, `sheet-info`, `button`, `toast`.
 
-Generated: 2026-12-23 · 105 components
+Generated: 2026-12-28 · 105 components
 
 ## Foundations (9)
 
@@ -49,7 +49,7 @@ _The smallest UI element that still works on its own. It cannot be split into sm
 - `icons-core` — Icon set (ic) — Media and icons — shared — .i — js/icons.js ICONS; js/icons.js ic(name, size)
 - `icons-lucide` — Icon set (lu / Lucide) — Media and icons — shared — (no classes) — js/lucide.js LUCIDE; js/upgrades.js lu(name, size)
 - `avatar` — Avatar and stories — Media and icons — shared — .avatar .fav .stories .story — js/app.js SCREENS.discover; js/family.js SCREENS.finv (.fav)
-- `qr-block` — QR block — Media and icons — shared — .qrbox .qr-sweep .vqrbox .cqr .tp-qr — js/app.js qrSvg(seed); js/app.js SCREENS.qr (.qrbox); js/venue.js SCREENS.vqr (.vqrbox)
+- `qr-block` — QR block — Media and icons — shared — .qrbox .vqrbox .cqr .tp-qr — js/qr-code.js qrCode(text); js/app.js qrSvg(seed); js/app.js SCREENS.qr (.qrbox); js/venue.js SCREENS.vqr (.vqrbox)
 - `ride-bar` — Ride segments bar — Media and icons — cashless — .rbar — js/app.js rbar(left, tot)
 - `paylogos` — Payment logos strip — Media and icons — shared — .paylogos .pl — js/paylogos.js; js/app.js SCREENS.pay (.paylogos)
 - `wallet-flag` — Round flag — Media and icons — wallet — .w-flag .w-flag-r — js/wallet.js FLAG_SA, FLAG_MA, curFlag(cur); css/wallet.css .w-flag, .w-flag-r; assets/flag-sa.png, assets/flag-ma.svg
