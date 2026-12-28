@@ -97,7 +97,7 @@
 .spk-row.spk-first{background:var(--bg-transparent-5)}
 .spk-row.rs.spk-first{background:radial-gradient(130% 110% at 12% 0,color-mix(in srgb,var(--seat-resell) 42%,transparent),transparent 62%),radial-gradient(90% 110% at 100% 0,color-mix(in srgb,var(--seat-resell) 34%,transparent),transparent 66%)}
 .spk-row:focus-visible{outline:2px solid var(--content-primary);outline-offset:-2px}
-.spk-row.out .tx b,.spk-ga.out .tx b{color:var(--content-secondary)}
+.spk-row.out .tx b{color:var(--content-secondary)}
 .spk-so{align-self:center;font-size:14px;color:var(--content-secondary)}
 .spk-pr{flex:none;display:flex;flex-direction:column;align-items:flex-end}
 .spk-pr b{font-size:20px;line-height:26px;font-weight:700}
@@ -241,17 +241,15 @@
 .spk-main.ga .spk-list{position:absolute;inset:0}
 .ga .spk-list h1{padding:12px 16px 6px;font-size:22px;line-height:28px;font-weight:700}
 .ga .spk-list h2{padding:18px 16px 4px;font-size:18px;line-height:24px;font-weight:700}
-.ga .spk-list .sub{padding:0 16px 4px;font-size:14px;line-height:20px;color:var(--content-secondary)}
+.ga .spk-list p.sub{padding:0 16px 4px;font-size:14px;line-height:20px;color:var(--content-secondary)}
 .ga .spk-rail{position:sticky}
-.spk-ga{display:flex;gap:14px;margin:0 16px;padding:14px 0;border-bottom:.5px solid var(--border-tertiary);color:var(--content-primary)}
-.spk-th{flex:none;width:96px;height:96px;border-radius:18px;object-fit:cover}
-.spk-ga.out .spk-th{opacity:.45}
-.spk-ga .tx{flex:1;min-width:0;display:flex;flex-direction:column}
-.spk-ga .tx>b{font-size:17px;line-height:24px;font-weight:600}
-.spk-ga .tx>small{display:flex;align-items:center;gap:5px;font-size:13px;line-height:20px;color:var(--content-secondary)}
-.spk-ga .ft{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:8px}
-.spk-step.s{height:48px;padding:0 2px}
-.spk-buy{display:inline-flex;align-items:center;gap:4px;height:44px;padding:0 20px;border-radius:999px;background:color-mix(in srgb,var(--seat-resell) 38%,transparent);color:var(--content-primary);font-size:16px;font-weight:600}
+/* ticket rows: the Cashless ticket row (.vlist > .tix in css/styles.css, and css/ticket-row.css for the Existing page). Here only what differs: this page's 16px sides, its dots and a sold-out type */
+.spk .vlist .tix{padding-left:16px;padding-right:16px}
+.spk .vlist .tix+.tix::before{left:128px;right:16px}
+.spk .tix .vd .spk-dot{display:inline-block;width:8px;height:8px;margin-right:6px}
+.spk .tix .price .n{font-size:20px}
+.spk .tix .price .n .sar{gap:4px}
+.spk .tix.out .th{opacity:.45}.spk .tix.out .fx,.spk .tix.out .price .n{color:var(--content-secondary)}
 /* a resell list on Review (js/event-buy.js) */
 .eb-rsl{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-size:14px;line-height:20px;color:var(--eb-sub,var(--content-secondary))}
 .eb-rsl i{width:10px;height:10px;border-radius:50%;background:var(--seat-resell,var(--bg-accent))}
