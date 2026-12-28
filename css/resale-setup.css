@@ -414,7 +414,7 @@ body:has(#uLook .seg[data-k="mtv"]) #uPanel .in-sw:has(> .seg[data-k="mtv"]){dis
 #sheet-wrap .rs-bellsh .u-cf-ic{background:color-mix(in srgb,var(--bg-accent) 18%,transparent)!important}
 #sheet-wrap .rs-bellsh .u-cf-ic svg{width:36px!important;height:36px!important;transform-origin:50% 10%;animation:alRing .7s ease-in-out .3s}
 #sheet-wrap .rs-bellsh>.bi{position:absolute;top:16px;right:20px;z-index:11;width:40px;height:40px}
-.rs-bellsh .u-cf-p+.u-cf-p{margin-top:-8px}
+#sheet-wrap .rs-bellsh .u-cf-p{max-width:none;font-size:17px;line-height:24px;letter-spacing:.085px}   /* DS3 Body-L */
 @media (prefers-reduced-motion:reduce){#sheet-wrap .rs-bellsh .u-cf-ic svg{animation:none}}
 /* Tickets page V2, More actions: Resell tickets while resale isn't open yet, Notify me on the right (js/resale-setup.js waitRow) */
 .rs-wait .rll-notify{flex:none;margin:0;width:124px}

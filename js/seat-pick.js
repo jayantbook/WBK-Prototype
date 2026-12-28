@@ -123,9 +123,9 @@ function usable(sec, n, together) {
 const best = (sec, n, together) => block(sec, n) || (together ? null : [...freeSet()[sec]].slice(0, n).length === n ? [...freeSet()[sec]].slice(0, n) : null);
 
 // ---------- this page's state ----------
-// view: list | map; qty: tickets wanted (0 any); tog: seated together; kind: '' | resell | primary; secs: sections filter; price: [from, to] or null; sort: low | rec | view
+// view: list | map; qty: tickets wanted (0 any); tog: seated together; kind: '' | resell | primary; secs: sections filter; types: ticket types filter (events without seats); price: [from, to] or null; sort: low | rec | view
 // sheet: null | { k: qty | filters | section | sort | price | sec | lot | rep, ... }; sec: the one section open; leg: legend open
-const fresh = () => ({ view: 'list', qty: 0, tog: true, kind: '', secs: [], price: null, sort: 'low', sheet: null, leg: false, at: 0 });
+const fresh = () => ({ view: 'list', qty: 0, tog: true, kind: '', secs: [], types: [], price: null, sort: 'low', sheet: null, leg: false, at: 0 });
 const M = st => st.m || (st.m = Object.assign(fresh(), GA[st.evId] ? { sort: 'rec' } : stage(st.evId) === 'out' && !lots(st.evId).length ? {} : { sheet: { k: 'qty' }, at: Date.now() }, st.only ? { kind: 'resell', sheet: null } : {}));
 let cur = null;   // the page on screen: { st, ev, o, id }
 
@@ -133,14 +133,16 @@ const span = id => { const p = lots(id).map(l => l.each).concat(GA[id] ? GA[id].
 const RANK = { vv: 0, vip: 1, a: 2, bc: 3, br: 4, cc: 5, cr: 6 };
 function rows(st, id, m) {
   m = m || M(st); const n = m.qty, inP = p => !m.price || (p >= m.price[0] && p <= m.price[1]), out = [];
-  if (m.kind !== 'primary') lots(id).forEach(l => { if (n && l.n !== n) return; if (n > 1 && m.tog && !l.together) return; if (m.secs.length && !(l.secs || []).some(s => m.secs.includes(s))) return; if (inP(l.each)) out.push({ lot: l, price: l.each, tier: l.tier, sec: (l.secs || [])[0] }); });
+  if (m.kind !== 'primary') lots(id).forEach(l => { if (n && l.n !== n) return; if (m.types.length && !m.types.includes(l.type[0])) return; if (n > 1 && m.tog && !l.together) return; if (m.secs.length && !(l.secs || []).some(s => m.secs.includes(s))) return; if (inP(l.each)) out.push({ lot: l, price: l.each, tier: l.tier, sec: (l.secs || [])[0] }); });
   if (m.kind !== 'resell' && !GA[id]) Object.keys(ven()).forEach(s => { if (isGone(s) || (m.secs.length && !m.secs.includes(s))) return; const t = TIER(s), p = T()[t][2]; if (inP(p) && best(s, n || 1, m.tog)) out.push({ sec: s, price: p, tier: t }); });
   const c = s => { const a = ven()[s].at; return Math.abs(a[0]) / 1000; }, tie = (a, b) => !!b.lot - !!a.lot || String(a.sec).localeCompare(String(b.sec));
   if (!GA[id]) out.sort(m.sort === 'low' ? (a, b) => a.price - b.price || RANK[b.tier] - RANK[a.tier] || tie(a, b) : m.sort === 'view' ? (a, b) => RANK[a.tier] + c(a.sec) - RANK[b.tier] - c(b.sec) || tie(a, b) : (a, b) => RANK[b.tier] - RANK[a.tier] || String(a.sec).localeCompare(String(b.sec)) || !!a.lot - !!b.lot);
   else if (m.sort === 'low') out.sort((a, b) => a.price - b.price);
   return out;
 }
-const filtered = m => m.secs.length + (m.price ? 1 : 0) + (m.kind ? 1 : 0);
+const filtered = m => m.secs.length + m.types.length + (m.price ? 1 : 0) + (m.kind ? 1 : 0);
+// events without seats: the organiser's ticket types that fit the filters
+const gaTypes = (id, m) => { if (m.kind === 'resell') return []; const l = GA[id].filter(t => (!m.types.length || m.types.includes(t[0])) && (!m.price || (t[3] >= m.price[0] && t[3] <= m.price[1])) && !(m.kind === 'primary' && gaGone(id, t[0]))); return m.sort === 'low' ? l.sort((a, b) => a[3] - b[3]) : l; };
 
 // ---------- drawing ----------
 const sv = (d, w = 20, sw = 1.8) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -168,15 +170,15 @@ const mapSvg = (id, m) => { const L = lots(id), has = new Set(L.flatMap(l => l.s
 const row = (r, id) => { const l = r.lot;
   if (GA[id]) return gaLot(l);
   return `<button class="spk-row${l ? ' rs' : ''}" ${l ? A('lot', l.key) : A('prim', r.sec)} data-sec="${r.sec}" data-price="${r.price}"><span class="tx"><b>${l ? l.title : secTitle(r.sec)}</b><small>${l ? dot('rs') + `<span>Resell list · ${tix(l.n)}${tog(l)}</span>` : dot('pr') + 'Primary tickets'}</small></span>${priceBox(r.price)}</button>`; };
-const emptyBox = id => (lots(id).length || stage(id) !== 'out') ? `<div class="spk-none">${I.tk}<b>No listings match these filters</b><p>Try more sections, another price or a different number of tickets.</p><button ${A('reset')}>Reset filters</button></div>` : '';
+const emptyBox = id => GA[id] ? (rail(cur.st, id) ? `<div class="spk-none">${I.tk}<b>No tickets match these filters</b><p>Try another ticket type, price or number of tickets.</p><button ${A('reset')}>Reset filters</button></div>` : '') : (lots(id).length || stage(id) !== 'out') ? `<div class="spk-none">${I.tk}<b>No listings match these filters</b><p>Try more sections, another price or a different number of tickets.</p><button ${A('reset')}>Reset filters</button></div>` : '';
 // ticket types with nothing left from the organiser. Once a number of tickets is chosen the list only shows what has that many together, so these go
 const outRows = m => { if (m.qty || m.kind || m.secs.length || m.price) return ''; const t = Object.keys(T()).filter(k => Object.keys(ven()).filter(s => TIER(s) === k).every(isGone)); return t.sort((a, b) => T()[a][2] - T()[b][2]).map(k => `<div class="spk-row out"><span class="tx"><b>${T()[k][1]}</b><small>${dot('no')}Primary tickets</small></span><span class="spk-so">Sold out</span></div>`).join(''); };
 
 const chip = (p, l, on, x) => `<button class="spk-chip${on ? ' on' : ''}" ${A(p, null, `aria-pressed="${!!on}"`)}>${l}${x ? I.x.replace(/20/g, '14') : ''}</button>`;
 const rail = (st, id) => { const m = M(st), L = lots(id).length, ga = !!GA[id], q = m.qty ? tix(m.qty) + (m.qty > 1 && m.tog && !ga ? ' · together' : '') : 'Tickets';
-  if ((ga || stage(id) === 'out') && !L) return '';   // nothing to filter: only the organiser's few ticket types, or nothing left to buy
+  if (stage(id) === 'out' && !L) return '';   // nothing left to buy: nothing to filter
   const sec = m.secs.length === 1 ? m.secs[0] : m.secs.length ? m.secs.length + ' sections' : 'Section';
-  return `<div class="spk-rail" data-sc="rail"><button class="spk-chip ic" ${A('filters')} aria-label="Filters${filtered(m) ? ', ' + filtered(m) + ' on' : ''}">${I.filt}${filtered(m) ? '<i class="bdg"></i>' : ''}</button>${chip('qty', q, m.qty)}${ga ? '' : chip(m.secs.length === 1 ? 'secx' : 'section', sec, m.secs.length, m.secs.length === 1)}${chip('price', m.price ? `${num(m.price[0])} to ${num(m.price[1])} SAR` : 'Price', m.price)}${L ? chip('resell', dot('rs') + 'Only resell', m.kind === 'resell', m.kind === 'resell') + chip('primary', dot('pr') + 'Only primary', m.kind === 'primary', m.kind === 'primary') : ''}</div>`; };
+  return `<div class="spk-rail" data-sc="rail"><button class="spk-chip ic" ${A('filters')} aria-label="Filters${filtered(m) ? ', ' + filtered(m) + ' on' : ''}">${I.filt}${filtered(m) ? '<i class="bdg"></i>' : ''}</button>${ga && !L ? '' : chip('qty', q, m.qty)}${ga ? chip('sort', I.sort + SORT[m.sort][0], m.sort !== 'rec') + chip('type', m.types.length === 1 ? GA[id].find(t => t[0] === m.types[0])[1] : m.types.length ? m.types.length + ' types' : 'Type', m.types.length) : chip(m.secs.length === 1 ? 'secx' : 'section', sec, m.secs.length, m.secs.length === 1)}${chip('price', m.price ? `${num(m.price[0])} to ${num(m.price[1])} SAR` : 'Price', m.price)}${L ? chip('resell', dot('rs') + 'Only resell', m.kind === 'resell', m.kind === 'resell') + chip('primary', dot('pr') + 'Only primary', m.kind === 'primary', m.kind === 'primary') : ''}</div>`; };
 const SORT = { rec: ['Recommended', 'In the order the organiser lists them'], view: ['Best view', 'Closest to the stage first'], low: ['Lowest price', 'Lowest price per ticket first'] };
 
 const legend = (id, m) => { const L = lots(id), r = (c, t, x = '') => `<li><i class="spk-sw ${c}">${x}</i>${t}</li>`, rep = '<svg viewBox="0 0 12 12" width="12" height="12"><use href="#spkRep"/></svg>';
@@ -201,7 +203,8 @@ const sheet = (cls, body, foot) => `<div class="spk-dim" ${A('close')} aria-hidd
 const qtyGrid = m => `<div class="spk-qg" role="group" aria-label="Number of tickets">${[1, 2, 3, 4, 5, 6].map(n => `<button class="${m.qty === n ? 'on' : ''}" ${A('setqty', n, `aria-pressed="${m.qty === n}"`)}>${n}</button>`).join('')}</div>`;
 const sw = (p, l, on) => `<button class="spk-swr" role="switch" aria-checked="${on}" ${A(p)}><span>${l}</span><i class="${on ? 'on' : ''}"></i></button>`;
 const range = (id, m) => { const [lo, hi] = span(id), p = m.price || [lo, hi]; return `<div class="spk-rng" data-lo="${lo}" data-hi="${hi}" style="--a:${hi > lo ? (p[0] - lo) / (hi - lo) : 0};--b:${hi > lo ? (p[1] - lo) / (hi - lo) : 1}"><p><b class="a">${sar(p[0])}</b><span>to</span><b class="b">${sar(p[1])}</b></p><div class="spk-trk"><input type="range" min="${lo}" max="${hi}" value="${p[0]}" data-i="0" aria-label="Lowest price"><input type="range" min="${lo}" max="${hi}" value="${p[1]}" data-i="1" aria-label="Highest price"></div></div>`; };
-const viewBtn = (st, id) => { const n = rows(st, id).length; return `<button class="spk-cta" ${A('close')}>${n ? `View ${n} ${n === 1 ? 'listing' : 'listings'}` : 'No listings match'}</button>`; };
+const viewBtn = (st, id) => { const ga = !!GA[id], n = rows(st, id).length + (ga ? gaTypes(id, M(st)).filter(t => !gaGone(id, t[0])).length : 0), w = ga ? 'result' : 'listing'; return `<button class="spk-cta" ${A('close')}>${n ? `View ${n} ${w}${n === 1 ? '' : 's'}` : `No ${w}s match`}</button>`; };
+const typeChips = (id, m) => `<div class="spk-kind" role="group" aria-label="Ticket type">${GA[id].map(t => `<button class="spk-chip${m.types.includes(t[0]) ? ' on' : ''}" ${A('settype', t[0], `aria-pressed="${m.types.includes(t[0])}"`)}>${t[1]}</button>`).join('')}</div>`;
 const heroImg = () => `<div class="spk-hero" style="background-image:url('${cur.o.A}${cur.ev.poster}')"></div>`;
 const chipSeats = (l, warn) => `<div class="spk-seats-h${warn ? ' best' : ''}"><span>${warn || (l.length === 1 ? '1 seat in this list' : l.length + ' seats in this list')}</span></div><div class="spk-sc">${l.map(t => `<b>${new Set(l.map(x => x.section)).size > 1 ? t.section + ' · ' : ''}${t.row}-${t.seat}</b>`).join('')}</div>`;
 const fact = (i, t, p) => `<div class="spk-fact">${i}<span><b>${t}</b><small>${p}</small></span></div>`;
@@ -210,8 +213,9 @@ const ABOUT = { vv: 'Seats beside the stage, the closest to the performers.', vi
 const bar = (s, n, why, btn) => `<div class="spk-bar">${s.why ? `<p class="spk-why" role="status">${sv('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>', 14, 2)}<span>${why}</span></p>` : ''}<button class="spk-lock" ${A('why')} aria-label="${tix(n)}. The number is locked"><small>Qty ${I.lock}</small><b>${n}</b></button>${btn}</div>`;
 const SHEET = {
   qty: (st, id, m) => sheet('fit', `<div class="spk-sh"><h2 id="spkT">How many tickets?</h2>${m.qty ? X() : ''}</div><div class="spk-sb">${qtyGrid(m)}${GA[id] ? '' : sw('tog', 'Seated together', m.tog)}${GA[id] ? '' : '<ul class="spk-note"><li>Ages 15 and over</li></ul>'}</div>`),
-  filters: (st, id, m) => sheet('tall', head('Filters') + `<div class="spk-sb" data-sc="sheet"><h3>How many tickets</h3>${qtyGrid(m)}${GA[id] ? '' : sw('tog', 'Seated together', m.tog)}${lots(id).length ? `<hr><h3>Show only</h3><div class="spk-kind">${chip('resell', dot('rs') + 'Resell listings', m.kind === 'resell')}${chip('primary', dot('pr') + 'Primary tickets', m.kind === 'primary')}</div>` : ''}<hr><h3>Price per ticket</h3>${range(id, m)}</div>`, `<div class="spk-sf">${viewBtn(st, id)}</div>`),
+  filters: (st, id, m) => sheet('tall', head('Filters') + `<div class="spk-sb" data-sc="sheet">${GA[id] && !lots(id).length ? '' : `<h3>How many tickets</h3>${qtyGrid(m)}`}${GA[id] ? '' : sw('tog', 'Seated together', m.tog)}${GA[id] ? `${lots(id).length ? '<hr>' : ''}<h3>Ticket type</h3>${typeChips(id, m)}` : ''}${lots(id).length ? `<hr><h3>Show only</h3><div class="spk-kind">${chip('resell', dot('rs') + 'Resell listings', m.kind === 'resell')}${chip('primary', dot('pr') + 'Primary tickets', m.kind === 'primary')}</div>` : ''}<hr><h3>Price per ticket</h3>${range(id, m)}</div>`, `<div class="spk-sf">${viewBtn(st, id)}</div>`),
   price: (st, id, m) => sheet('fit', head('Price per ticket') + `<div class="spk-sb">${range(id, m)}</div>`, `<div class="spk-sf">${viewBtn(st, id)}</div>`),
+  type: (st, id, m) => sheet('fit', head('Ticket type') + `<div class="spk-sb">${typeChips(id, m)}</div>`, `<div class="spk-sf">${viewBtn(st, id)}</div>`),
   sort: (st, id, m) => sheet('fit', head('Sort by') + `<div class="spk-sb spk-opts" role="radiogroup" aria-label="Sort by">${(GA[id] ? ['rec', 'low'] : ['rec', 'view', 'low']).map(k => `<button class="${m.sort === k ? 'on' : ''}" role="radio" aria-checked="${m.sort === k}" ${A('setsort', k)}><span><b>${SORT[k][0]}</b><small>${SORT[k][1]}</small></span><i>${m.sort === k ? I.check : ''}</i></button>`).join('')}</div>`),
   section: (st, id, m, s) => { const Z = [['C zone', ['cr', 'cc']], ['B zone', ['br', 'bc']], ['A zone', ['a']], ['VIP zone', ['vip', 'vv']]], of = k => Object.keys(ven()).filter(x => TIER(x) === k && (!isGone(x) || lots(id).some(l => l.secs.includes(x)))).sort();
     const box = (all, p, v, l) => { const n = all.filter(x => s.d.includes(x)).length, on = all.length && n === all.length; return `<button class="spk-ck${on ? ' on' : n ? ' some' : ''}" role="checkbox" aria-checked="${on ? 'true' : n ? 'mixed' : 'false'}" aria-label="${l}" ${A(p, v)}>${on ? I.check : n ? I.minus : ''}</button>`; };
@@ -220,6 +224,9 @@ const SHEET = {
   sec: (st, id, m, s) => { const tk = s.ids.map(ticket), t = T()[TIER(s.sec)], n = tk.length, inCart = !st.lot && s.ids.length === (st.cart || []).length && s.ids.every(x => st.cart.some(c => c.id === x)), apart = n > 1 && !block1(s.ids);
     return sheet('det', `<div class="spk-sb" data-sc="sheet">${heroImg()}<div class="spk-dh"><span><h2 id="spkT">${secTitle(s.sec)}</h2><small>${dot('pr')}Primary tickets</small></span>${priceBox(t[2], 1)}</div>${chipSeats(tk, 'Best available seats picked for you')}<div class="spk-facts">${fact(I.seat, 'Best available seats', apart ? 'These seats aren’t next to each other.' : n > 1 ? 'Next to each other, as close to the stage as we can.' : 'As close to the stage as we can.')}</div><h3>Ticket info</h3><p>${ABOUT[TIER(s.sec)]}</p></div>`,
       bar(s, n, `Ticket quantity is locked to <b>${tix(n)}${n > 1 && !apart ? ' together' : ''}</b>`, inCart ? `<button class="spk-out" ${A('uncart')}><span>Remove from cart</span></button>` : `<button class="spk-cta sp" ${A('add')}><span>Book now</span>${sar(n * t[2])}</button>`)); },
+  // events without seats: the info icon on a ticket row
+  ga: (st, id, m, s) => { const t = GA[id].find(x => x[0] === s.key); return sheet('det', `<div class="spk-sb" data-sc="sheet">${heroImg()}<div class="spk-dh"><span><h2 id="spkT">${t[1]}</h2><small>${dot('pr')}Primary tickets</small></span>${priceBox(t[3], 1)}</div><h3>Ticket info</h3><p>${t[2]}</p><p>${t[6]}</p></div>`,
+    `<div class="spk-bar"><button class="spk-cta sp" ${A('gaadd', s.key)}><span>Add ticket</span>${sar(t[3])}</button></div>`); },
   // a resell list: one seller's tickets, bought whole
   lot: (st, id, m, s) => { const l = lots(id).find(x => x.key === s.key); if (!l) return ''; const under = r2(l.std - l.each), one = l.n === 1, inCart = st.lot && st.lot.key === l.key;
     return sheet('det', `<div class="spk-sb" data-sc="sheet">${heroImg()}<div class="spk-dh"><span><h2 id="spkT">${l.title}</h2><small>${dot('rs')}<span>Resell ${one ? 'ticket' : 'tickets'} · ${tix(l.n)}${tog(l)}</span></small></span>${priceBox(l.each, 1)}</div>${l.seats ? chipSeats(l.tk) : ''}${under > 0 ? `<p class="spk-under">${sar(under)} under the standard price per ticket</p>` : ''}
@@ -233,15 +240,21 @@ const SHEET = {
 const block1 = ids => { const l = ids.map(seatOf).sort((a, b) => a.n - b.n); return l.every((s, i) => s.sec === l[0].sec && s.row === l[0].row && (!i || s.n === l[i - 1].n + 1)); };
 
 // ---------- events without seats ----------
-const gaThumb = () => `<img class="spk-th" src="${cur.o.A}${cur.ev.poster}" alt="">`;
-const gaLot = l => `<div class="spk-ga">${gaThumb()}<div class="tx"><b>${l.title}</b><small>${dot('rs')}Resell list · ${tix(l.n)}</small><div class="ft"><button class="spk-buy" ${A('lot', l.key)} aria-label="Buy ${tix(l.n)}, ${l.title}, ${l.each} riyals each">Buy${I.next}</button>${priceBox(l.each)}</div></div></div>`;
+// Rows: the Cashless ticket row (js/events.js eEntryRow, .vlist > .tix), with its stepper, info icon and price. The Existing page gets its styles from css/ticket-row.css
+const G20 = (d, box = 20) => `<span class="i" style="width:20px;height:20px"><svg viewBox="0 0 ${box} ${box}" fill="currentColor" aria-hidden="true">${d}</svg></span>`;   // the DS3 icons ic() draws, for the page that doesn't have ic()
+const GI = { minus: G20('<path d="M5 9.170h10v1.670H5z"/>'), plus: G20('<path d="M10.830 5v4.170H15v1.660h-4.170V15H9.170v-4.170H5V9.170h4.170V5z"/>'),
+  info: G20('<path transform="translate(1.33 1.33)" fill-rule="evenodd" d="M6.67 1.33 C3.72 1.33 1.33 3.72 1.33 6.67 C1.33 9.61 3.72 12 6.67 12 C9.61 12 12 9.61 12 6.67 C12 3.72 9.61 1.33 6.67 1.33 Z M0 6.67 C0 2.98 2.98 0 6.67 0 C10.35 0 13.33 2.98 13.33 6.67 C13.33 10.35 10.35 13.33 6.67 13.33 C2.98 13.33 0 10.35 0 6.67 Z M5.33 5.33 L7.33 5.33 L7.33 10 L6 10 L6 6.67 L5.33 6.67 L5.33 5.33 Z"/><path d="M7.330 4.670h1.330v1.330H7.330z"/>', 16) };
+const gaRow = (title, lines, left, price, cls = '') => `<div class="tix${cls}"><div class="th"><img class="ev-th" src="${cur.o.A}${cur.ev.poster}" alt="" draggable="false"></div><div class="ct"><div class="sub">${title}${lines.map(l => `<div class="vd">${l}</div>`).join('')}</div><div class="qp">${left}<div class="price plain"><div class="n">${sar(price)}</div><div class="d"><span>Per ticket</span></div></div></div></div></div>`;
+const gaType = (t, n, full) => gaRow(`<button class="fx" ${A('gainfo', t[0])} aria-label="${t[1]} ticket details">${t[1]}${GI.info}</button>`, [t[2], dot('pr') + 'Primary tickets'],
+  `<div class="step${n ? '' : ' z'}"><button class="bi s" ${A('gless', t[0])} aria-label="Remove one ${t[1]} ticket" ${n ? '' : 'disabled'}>${GI.minus}</button><span>${n}</span><button class="bi s" ${A('gmore', t[0])} aria-label="Add one ${t[1]} ticket" ${full ? 'disabled' : ''}>${GI.plus}</button></div>`, t[3]);
+const gaOut = t => gaRow(`<span class="fx">${t[1]}</span>`, [t[2]], '<span class="ev-out">Sold out</span>', t[3], ' out');
+const gaLot = l => gaRow(`<span class="fx">${l.title}</span>`, [`${dot('rs')}Resell list · ${tix(l.n)}`], `<button class="ev-buy" ${A('lot', l.key)} aria-label="Buy ${tix(l.n)}, ${l.title}, ${l.each} riyals each">Buy${I.next}</button>`, l.each);
 const gaGone = (id, k) => { const v = stage(id); return v === 'out' || (v === 'high' && GAFEW[id].includes(k)); };
 function gaPage(st, id) {
-  const m = M(st), all = rows(st, id), types = m.kind === 'resell' ? [] : GA[id].filter(t => !m.price || (t[3] >= m.price[0] && t[3] <= m.price[1])), n = k => (st.cart || []).filter(t => t.k === k).length, full = (st.cart || []).length >= MAX;
-  const prim = types.map(t => gaGone(id, t[0]) ? (m.kind === 'primary' ? '' : `<div class="spk-ga out">${gaThumb()}<div class="tx"><b>${t[1]}</b><small>${t[2]}</small><div class="ft"><span class="spk-so">Sold out</span>${priceBox(t[3])}</div></div></div>`)
-    : `<div class="spk-ga">${gaThumb()}<div class="tx"><b>${t[1]}</b><small>${t[2]}</small><small>${dot('pr')}Primary tickets</small><div class="ft"><span class="spk-step s"><button ${A('gless', t[0])} aria-label="Remove one ${t[1]} ticket" ${n(t[0]) ? '' : 'disabled'}>${I.minus}</button><b>${n(t[0])}</b><button ${A('gmore', t[0])} aria-label="Add one ${t[1]} ticket" ${full ? 'disabled' : ''}>${I.plus}</button></span>${priceBox(t[3])}</div></div></div>`).join('');
+  const m = M(st), all = rows(st, id), types = gaTypes(id, m), n = k => (st.cart || []).filter(t => t.k === k).length, full = (st.cart || []).length >= MAX;
+  const prim = types.map(t => gaGone(id, t[0]) ? gaOut(t) : gaType(t, n(t[0]), full)).join('');
   const L = all.map(r => gaLot(r.lot)).join('');
-  return `<div class="spk-main ga"><div class="spk-list" data-sc="list"><h1>Select tickets</h1>${rail(st, id)}${prim ? `<h2>Tickets</h2>${prim}` : ''}${L ? `<h2>Resell listings</h2><p class="sub">Tickets sold by other customers. Each list is bought whole, on its own.</p>${L}` : ''}${!prim && !L ? emptyBox(id) : ''}</div></div>`;
+  return `<div class="spk-main ga"><div class="spk-list" data-sc="list"><h1>Select tickets</h1>${rail(st, id)}${prim ? `<h2>Tickets</h2><div class="vlist">${prim}</div>` : ''}${L ? `<h2>Resell listings</h2><p class="sub">Tickets sold by other customers. Each list is bought whole, on its own.</p><div class="vlist">${L}</div>` : ''}${!prim && !L ? emptyBox(id) : ''}</div></div>`;
 }
 
 // ---------- the page ----------
@@ -352,13 +365,14 @@ function act(el, st) {
   const p = el.dataset.p, v = el.dataset.v, m = M(st), id = st.evId, s = m.sheet;
   switch (p) {
     case 'close': if (s && s.k === 'rep' && s.back) { m.sheet = s.back; return 'draw'; } m.sheet = null; return 'draw';
-    case 'filters': case 'sort': case 'price': case 'qty': return open(m, { k: p });
+    case 'filters': case 'sort': case 'price': case 'qty': case 'type': return open(m, { k: p });
     case 'section': return open(m, { k: 'section', d: m.secs.slice(), ex: '' });
     case 'setqty': m.qty = +v; if (s && s.k === 'qty') { m.sheet = null; if (s.next) { const ids = best(s.next, m.qty, m.tog); if (!ids) return { toast: `No ${tix(m.qty)}${m.qty > 1 && m.tog ? ' together' : ''} left in ${s.next}` }; delete SCR[id + 'list']; return open(m, { k: 'sec', sec: s.next, ids }); } } delete SCR[id + 'list']; return 'draw';
     case 'tog': m.tog = !m.tog; return 'draw';
     case 'resell': case 'primary': m.kind = m.kind === p ? '' : p; delete SCR[id + 'list']; return 'draw';
     case 'setsort': m.sort = v; m.sheet = null; delete SCR[id + 'list']; return 'draw';
-    case 'reset': Object.assign(m, { secs: [], price: null, kind: '', qty: 0 }); return 'draw';
+    case 'settype': m.types = m.types.includes(v) ? m.types.filter(x => x !== v) : m.types.concat(v); delete SCR[id + 'list']; return 'draw';
+    case 'reset': Object.assign(m, { secs: [], types: [], price: null, kind: '', qty: 0 }); return 'draw';
     case 'legend': m.leg = !m.leg; return 'draw';
     case 'view': m.view = m.view === 'map' ? 'list' : 'map'; m.secs = []; m.leg = false; return 'draw';
     case 'secx': m.secs = []; return 'draw';
@@ -388,6 +402,9 @@ function act(el, st) {
     case 'gopay': return review(st);
     case 'repno': m.sheet = null; return 'draw';
     case 'repyes': if (s.to === 'lot') { const l = lots(id).find(x => x.key === s.key); return l ? buyLot(st, l) : 'draw'; } st.lot = null; if (s.ga) { m.sheet = null; return gaAdd(st, id, s.ga); } toCart(st, s.ids.map(ticket)); if (s.back) return review(st); m.sheet = null; return 'draw';
+    case 'gainfo': return open(m, { k: 'ga', key: v });
+    case 'gaadd': m.sheet = null;   // the info sheet's button: closes it, then the same as plus
+    // falls through
     case 'gmore': if (st.lot) return open(m, { k: 'rep', to: 'cart', ga: v }); return gaAdd(st, id, v);
     case 'gless': { const i = (st.cart || []).map(t => t.k).lastIndexOf(v); if (i >= 0) st.cart.splice(i, 1); if (st.cart && !st.cart.length) { st.cart = null; st.sumOpen = false; } return 'draw'; }
   }

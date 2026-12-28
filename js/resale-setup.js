@@ -297,17 +297,16 @@ setTimeout(ebSync, 0);   // after upgrades.js has made UBOOK
 // "Your alert is on": the sheet every resale Notify me opens, seller and buyer (the Existing design has the same one, existing/js/resell.js
 // alertSheet). Built on the centred confirm sheet (.u-confirm). X or a tap outside closes it. Just turned on (S.bellNew): a white Okay. Opened again from Alert on: Turn off alert.
 // S.bell: 'sell' (seller, U.resellAlert), 'org' (buyer, tell me if resale opens, U.buyerAlert), 'listed' (buyer, nothing listed yet, S.rlAlert), 'tn' (Tribute Night, S.e.notify)
-const IF_ORG = 'If the organiser opens resell';
-const BELL_X = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742"/><path d="m2 2 20 20"/><path d="M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05"/></svg>';   // Lucide bell-off
+const IF_ORG = 'if the organiser opens resell';
 const alertSheet = k => '<div class="drawer u-sheet u-confirm rs-bellsh" role="dialog" aria-labelledby="uSheetT">' + bi('close', 'sheetx') + '<div class="db u-cf"><span class="u-cf-ic" aria-hidden="true">' + (window.BELL_ON || '') + '</span><div class="u-cf-t" id="uSheetT">Your alert is on</div>'
-  + '<p class="u-cf-p">' + (k === 'listed' ? 'When tickets are listed' : k === 'sell' && (RX().min || RX().t === 'def') ? 'When resell opens' : RX().min ? 'If resell opens' : IF_ORG) + ', we’ll tell you by push notification, WhatsApp and email.</p><p class="u-cf-p">' + (k === 'sell' ? 'Then you can list your ticket for resell.' : 'Then you can buy a resell ticket.') + '</p></div>'
-  + '<div class="u-cf-b">' + (S.bellNew ? '<button class="btn" data-act="sheetx">Okay</button>' : '<button class="btn sec" data-act="rs_belloff" data-k="' + k + '">' + BELL_X + 'Turn off alert</button>') + '</div></div>';
+  + '<p class="u-cf-p">We’ll tell you ' + (k === 'listed' ? 'when tickets are listed' : k === 'sell' && (RX().min || RX().t === 'def') ? 'when resell opens' : RX().min ? 'if resell opens' : IF_ORG) + '. ' + (k === 'sell' ? 'Then you can list your ticket for resell.' : 'Then you can buy a resell ticket.') + '</p></div>'
+  + '<div class="u-cf-b">' + (S.bellNew ? '<button class="btn" data-act="sheetx">Okay</button>' : '<button class="btn sec" data-act="rs_belloff" data-k="' + k + '">' + window.BELL_X + 'Turn off alert</button>') + '</div></div>';
 // saved with the prototype's settings, so it is still on when they come back (both designs read it)
 const saveAlert = (key, on) => { U()[key] = on; let c = {}; try { c = JSON.parse(localStorage.getItem('wbk.tu.v1')) || {}; } catch (e) {} c[key] = on; try { localStorage.setItem('wbk.tu.v1', JSON.stringify(c)); } catch (e) {} };
 const setBuyer = on => saveAlert('buyerAlert', on);
 // was: the alert was already on before this tap
 const openBell = (k, was) => { S.bellNew = !was; const sc = document.querySelector('#screen .ebk, #screen .rll, #screen .body'), y = sc ? sc.scrollTop : 0; S.bell = k; S.sheet = 'rsbell'; draw(); const n = document.querySelector('#screen .ebk, #screen .rll, #screen .body'); if (n) n.scrollTop = y; };
-const BOUGHT_WHY = ['It was a gift from the organiser', 'You bought it on resell', 'You’ve asked for a refund'];
+const BOUGHT_WHY = ['It was a gift from the organiser', 'You asked for a refund', 'This ticket type can’t be resold'];
 // Were these tickets bought on resale (a booking made on the Resell lists, d.resale)? The tapped ticket, else the open booking's tickets
 const allBought = ids => { const nos = ids.map(id => (/^el(.+)_\d+$/.exec(id) || [])[1]).filter(Boolean), os = window.EBUY ? EBUY.orders() : [];
   return !!nos.length && nos.length === ids.length && nos.every(no => (os.find(o => o.no === no) || {}).resale); };

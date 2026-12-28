@@ -1,0 +1,25 @@
+/* The Cashless ticket row for the Existing page, which doesn't load css/styles.css and css/stepper.css: the same values, only inside the DS3 buy pages (.eb-ds3).
+   Loaded by existing/index.html only. Change the row in css/styles.css (.vlist .tix, .price) or css/stepper.css: copy it here. */
+.eb-ds3 .tix{position:relative;display:flex;gap:16px;padding:16px 20px;color:var(--content-primary)}
+.eb-ds3 .tix+.tix::before{content:"";position:absolute;top:0;left:132px;right:20px;height:1px;background:var(--bg-transparent-10)}
+.eb-ds3 .tix .th{position:relative;flex:none;width:96px;height:96px;border-radius:16px;overflow:hidden;background:var(--bg-transparent-5)}
+.eb-ds3 .tix .ev-th{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.eb-ds3 .tix .ct{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.eb-ds3 .tix .sub{display:flex;flex-direction:column;gap:8px}
+.eb-ds3 .tix .fx{display:flex;align-items:flex-start;justify-content:space-between;gap:4px;width:100%;text-align:left;font-size:17px;line-height:24px;font-weight:600}
+.eb-ds3 .tix .i{flex:none;display:grid;place-items:center}.eb-ds3 .tix .i svg{display:block;width:100%;height:100%}
+.eb-ds3 .tix .fx .i{color:var(--content-secondary)}
+.eb-ds3 .tix .vd{font-size:12px;line-height:16px;color:var(--content-secondary)}
+.eb-ds3 .tix .qp{display:flex;justify-content:space-between;align-items:center;gap:8px;height:44px}
+.eb-ds3 .tix .price{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.eb-ds3 .tix .price .n{display:flex;align-items:center;gap:4px;line-height:24px;font-weight:600}
+.eb-ds3 .tix .price .d{display:flex;align-items:center;justify-content:flex-end;gap:2px;font-size:10px;line-height:14px;color:var(--content-secondary);white-space:nowrap}
+.eb-ds3 .tix .ev-out{flex:none;font-size:13px;line-height:20px;font-weight:700;color:var(--content-tertiary)}
+.eb-ds3 .tix .ev-buy{display:flex;align-items:center;gap:4px;height:40px;padding:0 14px;border-radius:99px;background:var(--bg-transparent-10);color:var(--content-primary);font-size:15px;font-weight:600}
+.eb-ds3 .step{display:inline-flex;align-items:center;justify-content:space-between;flex:none;width:96px;height:36px;padding:0 6px;border-radius:999px;background:color-mix(in srgb,var(--bg-accent) 9%,transparent);box-shadow:inset 0 0 0 1px var(--bg-accent)}
+.eb-ds3 .step.z{background:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--border-secondary) 66%,transparent)}
+.eb-ds3 .step .bi{position:relative;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:var(--bg-accent);transition:transform .1s ease-out}
+.eb-ds3 .step .bi::after{content:"";position:absolute;inset:-10px -6px}
+.eb-ds3 .step .bi[disabled]{color:var(--content-disabled);cursor:default}
+.eb-ds3 .step .bi:not([disabled]):active{transform:scale(.9)}
+.eb-ds3 .step>span{flex:1;min-width:0;text-align:center;font-size:15px;line-height:20px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--content-primary)}

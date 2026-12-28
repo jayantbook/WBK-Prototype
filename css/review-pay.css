@@ -180,8 +180,8 @@
 @keyframes rpFade{from{opacity:0}}
 @keyframes rpStep{from{transform:scaleX(0)}}
 /* buttons give a little under the finger, on both steps */
-.eb-ds3 :is(.spk-cta,.spk-lock,.spk-out,.spk-buy,.spk-chip,.spk-x,.eb-rb,.spk-qg button,.apbtn,.rp-top button,.rp-add,.rp-pro button){transition:transform .15s,background-color .2s,color .2s}
-.eb-ds3 :is(.spk-cta,.spk-lock,.spk-out,.spk-buy,.spk-chip,.spk-x,.eb-rb,.spk-qg button,.apbtn,.rp-top button,.rp-add,.rp-pro button):active{transform:scale(.96)}
+.eb-ds3 :is(.spk-cta,.spk-lock,.spk-out,.ev-buy,.spk-chip,.spk-x,.eb-rb,.spk-qg button,.apbtn,.rp-top button,.rp-add,.rp-pro button){transition:transform .15s,background-color .2s,color .2s}
+.eb-ds3 :is(.spk-cta,.spk-lock,.spk-out,.ev-buy,.spk-chip,.spk-x,.eb-rb,.spk-qg button,.apbtn,.rp-top button,.rp-add,.rp-pro button):active{transform:scale(.96)}
 /* the ticket sheet: its bar arrives just after it, and the note about the number pops up from the bar */
 .spk.pop .spk-bar{animation:rpRise .34s .12s cubic-bezier(.2,.8,.2,1) backwards}
 .spk .spk-why{transform-origin:20px 100%;animation:rpTip .28s cubic-bezier(.3,1.4,.5,1)}

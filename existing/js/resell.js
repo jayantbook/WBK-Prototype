@@ -135,21 +135,22 @@ X.resaleRow = t => {
   if (blocked()) return `<div class="rs-ntf"><span><b>This ticket can’t be resold</b><small>${!min && !boughtResale() && RX().why === 'refund' ? 'Your refund is in progress.' : 'It’s still valid for entry.'}</small></span><button class="rs-i" data-a="resell" data-seat="${t.seat}" aria-label="Why this ticket can’t be resold">${ic.info}</button></div>`;
   if (!notYet()) return ''; const on = alertOn();
   return `<div class="rs-ntf"><span><b>Resell isn’t open yet</b><small>${min ? 'Get notified when it opens.' : RX().t === 'def' ? 'Opens when more tickets sell.' : 'The organiser hasn’t opened it.'}</small></span><button class="${on ? 'on' : ''}" data-a="rs-tknotify" aria-pressed="${on}">${on ? window.BELL_ON + 'Alert on' : window.BELL_OFF + 'Notify me'}</button></div>`; };
-// Notify me tapped (seller: on the ticket; buyer: seat map and Resell lists): the alert is on, how we will tell them, what they can do then.
+// Notify me tapped (seller: on the ticket; buyer: seat map and Resell lists): the alert is on, when we will tell them (never through which channel), what they can do then.
 // "If" when the organiser decides: resale may never open
+// ds3: on the buy pages that are DS3 (new seat selection, EBUY.newPick) the sheet is the DS3 one too (.dim.rs-ds3), like js/resale-setup.js alertSheet
 // X or a tap outside closes it. Just turned on (S().bellNew): a white Okay. Opened again from Alert on: Turn off alert
-const alertSheet = (when, next, close, off) => `<div class="dim"><div class="bs rs-alert" role="dialog" aria-labelledby="rsT">${grab}<button class="ib rs-x" data-a="${close}" aria-label="Close">${ic.close}</button><div class="ico"><span class="rs-bell">${window.BELL_ON}</span></div><h3 id="rsT">Your alert is on</h3>
-  <p>${when}, we’ll tell you by push notification, WhatsApp and email.</p><p>${next}</p>
-  <div class="foot">${S().bellNew ? `<button class="btn light" data-a="${close}">Okay</button>` : `<button class="btn" data-a="${off}">Turn off alert</button>`}</div></div></div>`;
-const IF_ORG = 'If the organiser opens resell', ifOrg = () => RX().min ? 'If resell opens' : IF_ORG;
-V.ralert = () => V.preview() + (notYet() ? alertSheet(RX().min || RX().t === 'def' ? 'When resell opens' : IF_ORG, 'Then you can list your ticket for resell.', 'rs-back', 'rs-alertoff') : '');
+const alertSheet = (when, next, close, off, ds3) => `<div class="dim${ds3 ? ' rs-ds3' : ''}"><div class="bs rs-alert" role="dialog" aria-labelledby="rsT">${grab}<button class="ib rs-x" data-a="${close}" aria-label="Close">${ic.close}</button><div class="ico"><span class="rs-bell">${window.BELL_ON}</span></div><h3 id="rsT">Your alert is on</h3>
+  <p>We’ll tell you ${when}. ${next}</p>
+  <div class="foot">${S().bellNew ? `<button class="btn light" data-a="${close}">Okay</button>` : `<button class="btn" data-a="${off}">${window.BELL_X}Turn off alert</button>`}</div></div></div>`;
+const IF_ORG = 'if the organiser opens resell', ifOrg = () => RX().min ? 'if resell opens' : IF_ORG;
+V.ralert = () => V.preview() + (notYet() ? alertSheet(RX().min || RX().t === 'def' ? 'when resell opens' : IF_ORG, 'Then you can list your ticket for resell.', 'rs-back', 'rs-alertoff') : '');
 V.rclosed = () => {
   const r = RX(), why = S().rsBought ? 'resale' : r.why;
   const one = (t, p, b, c) => V.preview() + bsheetL(t, p, b, c);
   if (r.t === 'off') return one('Resell isn’t available', 'The organiser doesn’t allow resell for this event. Your ticket is still valid.', [GOT]);
   // minimum effort: one sheet for every ticket that can't be resold (the same as DS3, js/resale-setup.js resellSheet)
   if (r.min && why !== 'ev') return V.preview() + `<div class="dim"><div class="bs rs-bought" role="dialog" aria-labelledby="rsT">${grab}<div class="ico">${ic.warnBig}</div><h3 id="rsT">This ticket can’t be resold</h3><p>This can happen when:</p>
-    <ul class="rs-why">${['It was a gift from the organiser', 'You bought it on resell', 'You’ve asked for a refund'].map(i => `<li>${i}</li>`).join('')}</ul><p class="rs-still">Your ticket is still valid for entry.</p>
+    <ul class="rs-why">${['It was a gift from the organiser', 'You asked for a refund', 'This ticket type can’t be resold'].map(i => `<li>${i}</li>`).join('')}</ul><p class="rs-still">Your ticket is still valid for entry.</p>
     <div class="foot"><button class="btn light" data-a="rs-back">Back</button></div></div></div>`;
   if (why === 'gift') return one('This ticket can’t be resold', 'It was a gift from the organiser, and gifts can’t be resold. Your ticket is still valid.', [GOT]);
   if (why === 'resale') return one('This ticket can’t be resold', 'You bought it on resell, and the organiser doesn’t allow it to be resold again. Your ticket is still valid.', [GOT]);
@@ -194,7 +195,7 @@ Object.assign(ON, { resales: () => go('resales'), toastm: el => toast(el.dataset
 V.rlists = () => { const s = S(), ev = RLISTS.EV[s.rlId] || RLISTS.EV.tribute;
   return RLISTS.html({ id: s.rlId, tab: s.rlTab || 'detail', more: s.rlMore, buy: s.rlBuy, terms: s.rlTerms, termsErr: s.rlTermsErr, method: s.rlPay, closed: DEMO && s.rlId === 'elissa' && s.rlBuy == null && !evOpen() ? RX().t : '', alert: EBUY.openFor(s.rlId) ? s.rlAlert : buyerOn(), edp: s.rlEdp && { about: s.rlAbout, faq: s.rlFaq }, eb: s.rlEdp && s.eb }, { a: 'data-a', scroll: 'scroll', A: 'assets/', R: '../assets/', back: 'rl_hdrback', logos: typeof PAYLOGOS !== 'undefined' ? PAYLOGOS : [], tint: RLISTS.color('assets/' + ev.poster),
     sar: n => `<span class="sar">${X.sar}${n}</span>`, pay: typeof PAYLOGOS !== 'undefined' ? PAYLOGOS.map(p => `<span class="pl">${p}</span>`).join('') : '' }) + (s.rlOffers && s.rlEdp && (!s.eb || s.eb.step === 2) ? offersSheet() : '')
-    + (s.rlBell ? alertSheet(s.rlBell === 'listed' ? 'When tickets are listed' : ifOrg(), 'Then you can buy a resell ticket.', 'rl_bellx', 'rl_belloff') : ''); };   // rlBell: the buyer just turned an alert on
+    + (s.rlBell ? alertSheet(s.rlBell === 'listed' ? 'when tickets are listed' : ifOrg(), 'Then you can buy a resell ticket.', 'rl_bellx', 'rl_belloff', EBUY.newPick(s.rlId)) : ''); };   // rlBell: the buyer just turned an alert on
 // Card offers on the event page: the bank and card offers sheet (same offers and terms as the DS3 sheet in js/events.js)
 const OFFERS = [['ANB', 'offer-anb.png', '25% OFF, up to', 300], ['Mastercard', 'offer-mastercard.png', '15% OFF, up to', 75]];
 const OTERMS = ['This offer is valid for a limited time only and may be subject to change without notice.', 'Offer requires a minimum purchase of $50.', 'Offer cannot be combined with any other discounts.', 'ANB reserves the rights to modify or cancel this offer at any time.'];
