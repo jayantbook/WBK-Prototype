@@ -152,7 +152,8 @@ const NOTES = {
   'urev:addons': ['Review and pay', 'Check your add-ons, price details and payment method before paying.', 'Choose how to pay, then pay. Tap Edit extras to change them.'],
   // Existing design, Ticket Upgrades flow (the rest of the flow, from the ticket choice on, is the DS3 one above)
   'x:home': ['WBK Home', 'The existing home page. While upgrades are open, a banner for your booking offers them.', 'Tap Ticket upgrade available, or the banner to open the booking.'],
-  'x:home:off': ['WBK Home', 'Upgrades are closed or sold out, so the booking card shows without an upgrade offer.', 'Tap the booking to open it.'],
+  'x:home:off': ['WBK Home', 'Upgrades are sold out, so the booking card shows without an upgrade offer.', 'Tap the booking to open it.'],
+  'x:home:closed': ['WBK Home', 'Upgrades are closed. The booking keeps its banner, without the upgrade strip.', 'Tap the banner to open the booking.'],
   'x:intro': ['Upgrade your tickets', 'The DS3 explainer sheet. It shows once per session, before the ticket choice.', 'Tap See upgrades to choose tickets.'],
   'x:tix': ['Booking tickets', 'Your tickets for this booking, with an upgrade banner on top. Its second line follows Phase and Stock in Config.', 'Tap the banner to upgrade, or a ticket to open it.'],
   'x:tix:off': ['Booking tickets', 'Upgrades are closed or sold out, so there is no banner (a short note shows when closed).', 'Tap a ticket to open it.'],
@@ -164,7 +165,7 @@ function exKey() {
   const U = window.__uCtx().U, off = U.phase === 'closed' || U.stock === 'none';
   if (S.sheet === 'uintro') return 'x:intro';
   const fr = document.querySelector('iframe.existing-frame:not(.sheet)');
-  if (!fr) return S.screen === 'discover' ? (off ? 'x:home:off' : 'x:home') : null;
+  if (!fr) return S.screen === 'discover' ? (U.phase === 'closed' ? 'x:home:closed' : off ? 'x:home:off' : 'x:home') : null;
   try {
     const rc = fr.contentDocument.querySelector('iframe.revcard');
     if (rc) { const k = rc.contentWindow.eval('S.screen'); return NOTES[k] ? k : null; }

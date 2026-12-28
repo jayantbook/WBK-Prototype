@@ -52,6 +52,7 @@
   --u3-content-brand2: #af91ff;                       /* Content-Brand 2 */
   --u3-content-brand3: #779aff;                       /* Content-Brand 3 */
   --u3-content-brand7: #ff4848;                       /* Content-Brand 7 */
+  --u3-bg-glow: linear-gradient(126.87deg,var(--u3-bg-tertiary) 2.61%,var(--u3-bg-secondary) 23.92%,var(--u3-bg-secondary) 63.88%,var(--u3-bg-primary) 100%);   /* neutral grey gradient box, as .rp-opt in css/review-pay.css (owner's request) */
   /* Borders */
   --u3-border-primary: var(--border-primary);         /* Border-Primary #e4e4e7 (the one selected item) */
   --u3-border-tertiary: var(--border-tertiary);   /* Border-Tertiary 10%, one value for the whole prototype */
@@ -125,6 +126,7 @@
 .u3-btn--full{width:100%}
 .u3-btn--cta{background:var(--u3-bg-accent);color:var(--u3-content-light-fixed)}
 .u3-btn--primary{background:var(--u3-bg-primary-inverse);color:var(--u3-content-primary-inverse)}
+.u3-btn--secondary{background:transparent;color:var(--u3-content-primary);box-shadow:inset 0 0 0 1px var(--u3-border-tertiary)}   /* same look as .btn.sec */
 .u3-btn--tertiary{background:transparent;color:var(--u3-content-primary);box-shadow:inset 0 0 0 1px var(--u3-border-tertiary)}
 .u3-btn--quiet{background:var(--u3-bg-t10);color:var(--u3-content-primary)}   /* Transparent/10% (ConfirmScreen "Back to home") */
 .u3-btn--link::after{content:"";position:absolute;inset:-11px -4px}
@@ -265,7 +267,7 @@
 /* ---------- 16. Tier card: composed from Ticket row, Ticket badge, TicketTags, Add button, Stepper, Tag ---------- */
 .u3-tiers{display:flex;flex-direction:column;gap:12px;padding:0 20px}
 .u3-tier{position:relative;display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:30px;box-shadow:inset 0 0 0 .5px var(--u3-border-tertiary);color:var(--u3-content-primary);transition:box-shadow .15s var(--u3-ease-out)}
-.u3-tier.is-on{box-shadow:inset 0 0 0 1px var(--u3-border-secondary);background:var(--u3-bg-secondary)}
+.u3-tier.is-on{box-shadow:inset 0 0 0 1px var(--u3-border-primary);background:var(--u3-bg-secondary)}
 .u3-tier__notes{display:flex;flex-wrap:wrap;gap:2px 12px;margin-bottom:-4px}
 .u3-tier__top{display:flex;align-items:flex-start;gap:12px}
 .u3-tier__titles{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:start}
@@ -711,7 +713,7 @@
 .u3-pick{margin:0 20px 20px}
 .u3-pick__head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px;margin-bottom:8px}
 .u3-pick__head h2{margin:0}
-.u3-pick__list{padding:0 16px;border-radius:16px;background:var(--u3-bg-secondary)}
+.u3-pick__list{padding:0 16px;border-radius:16px;box-shadow:inset 0 0 0 .5px var(--u3-border-tertiary);background:var(--u3-bg-glow)}
 .u3-pick.is-other .u3-pick__list,.u3-pick.is-cant .u3-pick__list{background:transparent;box-shadow:inset 0 0 0 .5px var(--u3-border-tertiary)}
 .u3-pick.is-other .u3-pick__list{opacity:.6}   /* still tappable: it starts a new selection */
 /* the ticket picker is neutral too (user's request): grey tier badges and a white tick box instead of tier colour and pink */
@@ -1075,3 +1077,12 @@ body[data-flow="upgrade"] #sheet-wrap:not(.u-tdark) .u-sheet[data-tier]:not(.uq-
 #sheet-wrap .u-sheet:has(>.u-foot--stack>.btn+.btn)>.db{padding-bottom:calc(var(--sp-6) + 164px)!important}
 /* Review and pay, checked-in upgrade: warning right above the terms and Pay */
 .u3-cinote{margin:16px 0 0}
+
+/* Ticket upgrade: the button that moves each step forward is pink (owner, 28 Dec), as Continue on Choose tickets already is.
+   Older rules force these white, so they are named here by what they do: intro sheet, Continue, ticket details,
+   Pay by card, View my tickets. Not Apple Pay: Apple allows its button in black or white only. */
+:is(#screen,#sheet-wrap) :is([data-act="u_intro_go"],[data-act="u_checkout"]:not(.u3-btn--secondary),[data-act="u_tdgo"],[data-act="u_viewtix"],[data-act="u_viewadd"],.u3-pay--card):not(:disabled){background:var(--btn-cta-bg)!important;color:var(--btn-cta-content)!important}
+
+/* Choose your upgrade, and the order box on Review and pay: their boxes have the same grey gradient as the ones on Choose tickets. The selected tier is told by its outline and tick;
+   a sold-out one stays outline only, as the tickets that can't be picked. #ubody: not the Compare tiers row on the intro sheet */
+#ubody :is(.u3-inforow,.u3-tier:not(.is-soldout),.u3-cmprow:not(:active),.u3-ordercard){background:var(--u3-bg-glow)}

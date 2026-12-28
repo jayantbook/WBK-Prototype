@@ -364,18 +364,12 @@ svg{display:block;flex:none}
 .tk .tag[data-cat="VIP"]{background:#7b49ff;color:#fff}
 .actions .btn{height:52px}
 
-/* ===== upgrade banner: copy of the revamped component (.u-ub), values as it renders there ===== */
-.u-ub{--ub-acc:#de8419;display:flex;align-items:center;gap:10px;width:100%;min-height:68px;margin-bottom:20px;padding:12px;border-radius:24px;text-align:start;background:color-mix(in srgb,var(--ub-acc) 12%,var(--x-bg));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ub-acc) 14%,transparent)}
+/* ===== upgrade strip on the booking page: the shared one (../css/upgrade-strip.css, ../js/upgrade-strip.js); .x-strip has its DS3 tokens, further down ===== */
+.x-strip{margin-bottom:20px;--strip-gap:6px;--strip-end:10px}   /* 8px narrower than in DS3 (the page's 24px margins): less space around the chevron keeps the headline on one line */
+.x-strip .u3-price{align-items:center;gap:2px;white-space:nowrap}
+.x-strip .u3-price svg{width:13px;height:13px}
 .bk-up{display:inline-flex;align-items:center;gap:4px;margin:0 0 4px;padding:2px 10px 2px 6px;border-radius:999px;font-style:normal;font-size:12px;line-height:18px;font-weight:600;color:#de8419;background:color-mix(in srgb,#de8419 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,#de8419 22%,transparent)}
 .bk-up svg{flex:none;width:16px;height:16px}
-.u-ub-ic,.u-ub-go{flex:none;display:grid;place-items:center;width:40px;height:40px}
-.u-ub-ic{border-radius:12px;background:var(--ub-acc);color:var(--x-ink)}
-.u-ub-go{border-radius:50%;background:color-mix(in srgb,var(--ub-acc) 28%,transparent)}
-.u-ub-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.u-ub-tx b{font-size:16px;line-height:22px;font-weight:700;background:linear-gradient(100deg,var(--x-text) 0,var(--x-text) 40%,var(--x-sub) 50%,var(--x-text) 60%,var(--x-text) 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:ubShimmer 2.4s linear infinite}
-.u-ub-tx em{font-style:normal;font-size:14px;line-height:20px}
-@keyframes ubShimmer{0%{background-position:100% 0}65%,100%{background-position:0 0}}
-@media (prefers-reduced-motion:reduce){.u-ub-tx b{animation:none}}
 /* pink frame around the QR: four lines, each half a side, that run clockwise around it (one loop moves them one side, 174px, so the start and end look the same) */
 .qrwrap{position:relative;width:178px;height:178px;margin:0 auto;padding:8px}
 .qr-run{position:absolute;inset:0;width:178px;height:178px;overflow:visible;fill:none;stroke:var(--x-pink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
@@ -785,7 +779,7 @@ html.sheetonly .sb{visibility:hidden}   /* the home indicator stays: the sheet c
 .ebk{--eb-redon:var(--x-ink);--eb-bg:var(--x-bg);--eb-surf:var(--x-surface);--eb-surf2:var(--x-line);--eb-text:var(--x-text);--eb-sub:var(--x-sub);--eb-line:var(--x-line);--eb-light:var(--x-light);
   --eb-pink:var(--x-pink);--eb-green:var(--x-green);--eb-red:var(--x-red);--eb-yellow:var(--x-yellow);--eb-orange:var(--x-amber);--eb-on:var(--x-white);--eb-inv:var(--x-white);--eb-ink:var(--x-ink)}
 /* Minimum effort: ticket selection, Review and Pay in the DS3 look (../css/seat-pick.css). DS3 tokens with the values of ../css/styles.css, only here */
-.ebk.eb-ds3{--bg-primary:#0b0b0e;--bg-secondary:#18181b;--bg-tertiary:#252528;--bg-transparent-5:rgba(255,255,255,.05);--bg-transparent-10:rgba(255,255,255,.1);--bg-accent:#ff2c79;--bg-brand-5:#b3e100;--bg-brand-6:#ff7f29;
+.ebk.eb-ds3,.x-strip{--bg-primary:#0b0b0e;--bg-brand-2:#7b49ff;--bg-secondary:#18181b;--bg-tertiary:#252528;--bg-transparent-5:rgba(255,255,255,.05);--bg-transparent-10:rgba(255,255,255,.1);--bg-accent:#ff2c79;--bg-brand-5:#b3e100;--bg-brand-6:#ff7f29;
   --bg-info-strong:#1746cc;--bg-negative-strong:#cc3939;--bg-inverse:#fff;--content-primary:#e4e4e7;--content-secondary:#a1a1aa;--content-tertiary:#56565d;--content-disabled:rgba(255,255,255,.3);--content-negative:#ff6c6c;
   --content-positive:#22c55e;--bg-positive:#0f3e21;--bg-positive-strong:#15803d;--content-warning:#fcc800;--content-brand-5:#b3e100;--content-inverse:#18181b;--border-secondary:rgba(255,255,255,.3);--border-tertiary:rgba(255,255,255,.1);--overlayer:rgba(0,0,0,.7);
   --btn-cta-bg:#ff2c79;--btn-cta-content:#fff}
@@ -921,6 +915,7 @@ body:has(.revcard.on) #app>.sb{background:var(--x-bg)}
 @media (prefers-reduced-motion:reduce){.rs-bell svg{animation:none}}
 /* Elissa ticket banner: the poster is square, so crop to the faces (about a quarter down), not the middle */
 .etk .ban[src*="elissa"]{object-position:50% 27%}
+.etk .ban[src*="cs2"]{object-position:50% 38%}   /* Counter-Strike 2: the face and the whole logo show */
 .etk .ban[src*="event-2-dec"]{object-position:50% -138px}   /* Tribute Night: starts just below the poster's title, so both artists show whatever the banner's height */
 /* Bought on resale: "This ticket can't be resold" (resell.js V.rclosed). Centred like the other sheets: the list sits as one
    centred block (bullets lined up inside it), same size and colour as the lines around it, even 12px steps between them */

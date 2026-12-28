@@ -11,20 +11,29 @@ const canUpgrade = () => S().tickets.filter(t => t.st === 'ok' && t.id && t.up);
 const picked = () => (S().upSel || []);
 const plural = n => n + (n === 1 ? ' ticket' : ' tickets');
 
-// entry point on the booking page: the same banner component as the revamped booking (markup copied; its styles are in existing.css)
+// entry point on the booking page: the same strip as the DS3 booking (../js/upgrade-strip.js), with the same rules for its second line (u3MtBanner in ../js/upgrades.js)
 const IC_UP = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.75h14A2.25 2.25 0 0 1 21.25 7v2.25C20 9.55 19.25 10.7 19.25 12s.75 2.45 2 2.75V17A2.25 2.25 0 0 1 19 19.25H5A2.25 2.25 0 0 1 2.75 17v-2.25C4 14.45 4.75 13.3 4.75 12S4 9.55 2.75 9.25V7A2.25 2.25 0 0 1 5 4.75Z"/><path d="M12 15.5V8.5"/><path d="M9 11.5l3-3 3 3"/></svg>';
-const IC_GO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>';
 // the sidebar Config panel (Phase, Stock) is saved by the prototype in localStorage; this frame reads it and redraws when it changes
 const cfg = () => { try { return JSON.parse(localStorage.getItem('wbk.tu.v1')) || {}; } catch (e) { return {}; } };
 window.addEventListener('storage', e => { if (e.key === 'wbk.tu.v1' && !document.querySelector('.revcard')) draw(); });
+const PRICES = { GA1: 500, Premium: 950, VIP: 1650 };   // as TIERS in ../js/upgrades.js
+let shineAt = 0;
 X.upgradeBar = () => {
   const n = canUpgrade().length, c = cfg();
   if (!UP || S().tab !== 'tickets' || !n) return '';
   if (c.phase === 'closed') return '<p class="u-ub-closed" role="note">Ticket upgrades have closed for this event.</p>';
   if (c.stock === 'none') return '';
-  const title = 'Ticket upgrade available', off = c.phase === 'pred' || c.phase === 'cid';
-  const sub = c.stock === 'low' ? 'Only a few seats left' : off ? '30% off the price difference' : n === 1 ? '1 ticket can be upgraded' : n + ' tickets can be upgraded';
-  return `<button class="u-ub" data-a="u-start" aria-label="${title}. ${sub}"><span class="u-ub-ic" aria-hidden="true">${IC_UP}</span><span class="u-ub-tx"><b>${title}</b><em>${sub}</em></span><span class="u-ub-go" aria-hidden="true">${IC_GO}</span></button>`;
+  // the tickets that can move up now and the lowest extra price for them (VIP can be sold out on its own, Stock in the sidebar)
+  const off = c.phase === 'pred' || c.phase === 'cid', tiers = c.stock === 'out' ? ['Premium'] : ['Premium', 'VIP'];
+  const extra = t => tiers.map(k => PRICES[k] - PRICES[t.cat]).filter(p => p > 0), can = canUpgrade().filter(t => extra(t).length);
+  if (!can.length) return '';
+  const all = tiers.map(k => can.map(t => PRICES[k] - PRICES[t.cat]).filter(p => p > 0)).filter(a => a.length), min = Math.min(...all.flat());
+  const from = all.length > 1 || all.some(a => a.some(p => p !== a[0])), total = S().tickets.length;
+  const shown = document.querySelector('.x-strip'); if (!shown) shineAt = Date.now();   // the light crosses once when the page opens; a redraw carries it on
+  return '<div class="x-strip">' + UPSTRIP.html({ act: 'data-a="u-start"', assets: '../assets/', shine: Date.now() - shineAt, title: 'Ticket upgrades available for you',
+    count: total === 1 ? 'Your ticket can upgrade' : can.length + ' of ' + total + ' tickets can upgrade',
+    price: (from ? 'From ' : '') + `<span class="u3-price">${X.sar}<span>${Math.round(min * (off ? .7 : 1))}</span></span>`, each: can.length === 1 ? 'extra' : 'extra each',
+    off: off ? '30% OFF' : '', low: c.stock === 'low' ? 'Only a few seats left' : '' }) + '</div>';
 };
 
 // the booking row on the Bookings tab: one line saying upgrades are available, in the same state words as the banner
@@ -73,7 +82,7 @@ function openRevampedUpgrade(ids) {
   const close = screen => {
     const U = f.contentWindow.__U && f.contentWindow.__U();
     if (U && U.orders.length) {   // show the upgraded tickets on the existing booking too
-      S().tickets = U.tickets.map(t => ({ id: t.id, seat: t.seat.seat, row: t.seat.row, blk: t.seat.blk, cat: NAMES[t.tier], price: t.paid, st: 'ok', up: t.kind === 'primary' && t.tier !== 'vip' }));
+      S().tickets = U.tickets.map(t => ({ id: t.id, seat: t.seat.seat, row: t.seat.row, blk: t.seat.blk, cat: NAMES[t.tier], price: t.paid, st: 'ok', up: t.kind === 'primary' && t.tier !== 'vip' && !t.upg }));
     }
     f.remove();
     if (screen === 'usel' && !(U && U.orders.length)) draw();
