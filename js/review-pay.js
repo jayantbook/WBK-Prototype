@@ -41,7 +41,7 @@ function html(st, ev, o) {
   const tk = (t, i) => `<div class="rp-tk"><span class="eb-tile t-${t.tone} wide" aria-hidden="true">${t.code}</span><span class="tx"><b>${t.type}</b><small>${t.seat ? `${t.section} · Row ${t.row} · Seat ${t.seat}` : t.sub || ''}</small></span><span class="pr">${sar(t.price)}</span>${t.seat ? `<button ${A('map', st.lot && st.lot.seats ? st.lot.seats[i].sec : t.section)} aria-label="Show ${t.section}, row ${t.row}, seat ${t.seat} on the seat map">${I.eye}</button>` : ''}</div>`;
   const sum = `<section class="rp-sum${p.sum ? ' open' : ''}"><div class="rp-amb" aria-hidden="true"><img src="${P}" alt=""></div><div class="rp-bk">
       <div class="rp-ev"><div><h1>${ev.name}</h1><p><span>${I.cal}${when[0].replace(/, \d{4}$/, '')}</span><span>${I.clock}${when[1] || ''}</span><span>${I.pin}${ev.venue.split(', ').pop()}</span></p></div><img src="${P}" alt=""></div>
-      <button class="rp-n" ${A('sum')} aria-expanded="${p.sum}"><span>${st.lot ? '<i class="spk-dot rs" aria-hidden="true"></i>Resell list · ' : ''}${tix(L.length)}</span>${sar(b.t)}${chev(p.sum)}</button>
+      <button class="rp-n" ${A('sum')} aria-expanded="${p.sum}"><span>${st.lot ? '<i class="spk-dot rs" aria-hidden="true"></i>Resell list · ' : ''}${ev.count || tix(L.length)}</span>${sar(b.t)}${chev(p.sum)}</button>
       ${fold(p.sum, L.map(tk).join(''))}</div></section>`;
   const tip = `<button class="rp-tip${p.tip && !p.sum ? '' : ' off'}" ${A('sum')}${p.tip && !p.sum ? '' : ' inert'}>Check what’s in your booking</button>`;
   // Save with: webook credit, points and promo code

@@ -298,9 +298,10 @@ setTimeout(ebSync, 0);   // after upgrades.js has made UBOOK
 // alertSheet). Built on the centred confirm sheet (.u-confirm). X or a tap outside closes it. Just turned on (S.bellNew): a white Okay. Opened again from Alert on: Turn off alert.
 // S.bell: 'sell' (seller, U.resellAlert), 'org' (buyer, tell me if resale opens, U.buyerAlert), 'listed' (buyer, nothing listed yet, S.rlAlert), 'tn' (Tribute Night, S.e.notify)
 const IF_ORG = 'If the organiser opens resell';
+const BELL_X = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742"/><path d="m2 2 20 20"/><path d="M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05"/></svg>';   // Lucide bell-off
 const alertSheet = k => '<div class="drawer u-sheet u-confirm rs-bellsh" role="dialog" aria-labelledby="uSheetT">' + bi('close', 'sheetx') + '<div class="db u-cf"><span class="u-cf-ic" aria-hidden="true">' + (window.BELL_ON || '') + '</span><div class="u-cf-t" id="uSheetT">Your alert is on</div>'
   + '<p class="u-cf-p">' + (k === 'listed' ? 'When tickets are listed' : k === 'sell' && (RX().min || RX().t === 'def') ? 'When resell opens' : RX().min ? 'If resell opens' : IF_ORG) + ', we’ll tell you by push notification, WhatsApp and email.</p><p class="u-cf-p">' + (k === 'sell' ? 'Then you can list your ticket for resell.' : 'Then you can buy a resell ticket.') + '</p></div>'
-  + '<div class="u-cf-b">' + (S.bellNew ? '<button class="btn" data-act="sheetx">Okay</button>' : '<button class="btn sec" data-act="rs_belloff" data-k="' + k + '">Turn off alert</button>') + '</div></div>';
+  + '<div class="u-cf-b">' + (S.bellNew ? '<button class="btn" data-act="sheetx">Okay</button>' : '<button class="btn sec" data-act="rs_belloff" data-k="' + k + '">' + BELL_X + 'Turn off alert</button>') + '</div></div>';
 // saved with the prototype's settings, so it is still on when they come back (both designs read it)
 const saveAlert = (key, on) => { U()[key] = on; let c = {}; try { c = JSON.parse(localStorage.getItem('wbk.tu.v1')) || {}; } catch (e) {} c[key] = on; try { localStorage.setItem('wbk.tu.v1', JSON.stringify(c)); } catch (e) {} };
 const setBuyer = on => saveAlert('buyerAlert', on);
@@ -324,7 +325,7 @@ function resellSheet() {
   if (why === 'refund') return sheet('Your refund is in progress', p('You can’t resell this ticket while your refund request is open.'), btn('primary', 'rsx_refund', 'View refund') + btn('tertiary', 'sheetx', 'Got it'));
   if (r.alert) return alertSheet('sell');   // Notify me was tapped: this sheet turns into "Your alert is on"
   return sheet('Resell isn’t open yet', p(r.min ? 'You can’t list tickets for this event yet. Your ticket is still valid.' : r.t === 'def' ? 'Resell opens when more tickets for this event sell. Your ticket is still valid.' : 'The organiser hasn’t opened resell for this event. Your ticket is still valid.') + p('Get an alert when resell opens.', 1),
-    btn('cta al-cta', 'u_resellnotify', BELL + 'Notify me', ' style="gap:var(--sp-2)" aria-pressed="false"') + btn('tertiary', 'sheetx', 'Not now'));
+    btn('cta al-cta', 'u_resellnotify', BELL + 'Notify me', ' style="gap:var(--sp-2)" aria-pressed="false"') + btn('tertiary', 'sheetx', 'Not now')).replace('u3-sheet"', 'u3-sheet rs-asksh"');
 }
 
 function init() {

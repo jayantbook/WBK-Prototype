@@ -1,0 +1,41 @@
+/* Homepage V2, the list behind every service (js/home-lists.js). Rows and header come from css/home-ai.css; new classes start with .h6 */
+.h6-hdr.two{height:158px}
+.h6-bar{position:absolute;left:0;right:0;top:110px;padding:0 20px 12px}
+.h6-bar .ev-chip{position:relative;height:36px;padding:0 14px;font-size:14px;line-height:20px}
+.h6-bar .ev-chip::after{content:"";position:absolute;inset:-4px 0}
+.h6-bar .ev-chip.on{background:var(--bg-inverse);border-color:transparent;color:var(--content-inverse);font-weight:var(--fw-semibold)}
+.h6-city{flex:none;display:flex;align-items:center;gap:8px;height:44px;color:var(--content-primary)}
+.h6-city .h4-hd{display:flex;flex-direction:column;align-items:flex-start}
+.h6-city .h4-hd b{font-size:15px;line-height:19px;font-weight:var(--fw-semibold)}
+.h6-city .h4-hd small{font-size:12px;line-height:15px;color:var(--content-secondary)}
+.h6-body{padding-bottom:120px}
+.h6-body.two{padding-top:170px}
+.h6-n{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:6px}
+.h6-n p{margin:0;font-size:15px;line-height:22px;font-weight:var(--fw-semibold);color:var(--content-primary)}
+.h6-n small{display:block;font-size:13px;line-height:20px;font-weight:var(--fw-regular);color:var(--content-secondary)}
+.h6-n button{flex:none;min-height:44px;margin:-10px 0;font-size:13px;line-height:20px;font-weight:var(--fw-semibold);color:var(--content-primary);text-decoration:underline;text-underline-offset:3px}
+.h6-body .h5-why{color:var(--content-secondary);font-weight:var(--fw-regular);display:flex;align-items:center;gap:4px}
+.h6-rt{display:inline-flex;align-items:center;gap:3px;font-weight:var(--fw-semibold);color:var(--content-primary)}
+.h6-rt svg{color:var(--content-warning)}
+.h6-food+.h6-food{border-top:1px solid var(--border-tertiary)}
+.h6-food{padding-bottom:14px}
+.h6-food .h2-slots{margin-top:2px}
+.h6-cards{display:flex;flex-direction:column;gap:16px;padding-top:8px}
+.h6-cards .h2-ev.k-flight,.h6-cards .h2-ev.k-pack{width:100%}
+.h6-cards .k-pack .h2-pic{height:190px}
+.h6-body .h4-visa{width:100%;margin:0 0 16px}
+.h5-row .h2-shirt{width:58px;height:58px;margin-top:4px}
+/* Visa package, WBK+ */
+.h6-pg{padding-top:8px}
+.h6-pg h2{margin:8px 0;font-size:22px;line-height:28px;font-weight:var(--fw-bold);color:var(--content-primary)}
+.h6-pg>p{margin:0;font-size:15px;line-height:22px;color:var(--content-secondary)}
+.h6-pg ul{list-style:none;margin:16px 0;padding:0}
+.h6-pg li{display:flex;align-items:center;gap:14px;padding:10px 0}
+.h6-pg li b{display:block;font-size:15px;line-height:22px;font-weight:var(--fw-semibold);color:var(--content-primary)}
+.h6-pg li small{font-size:13px;line-height:20px;color:var(--content-secondary)}
+.h6-pg .btn{width:100%;margin-top:16px}
+/* Explore: how many there are */
+.h2-g button{padding-top:8px;padding-bottom:8px}
+.h2-g button>span{display:flex;flex-direction:column;min-width:0}
+.h2-g button small{font-size:13px;line-height:18px;color:var(--content-secondary)}
+:is(.h6-city,.h6-n button):focus-visible{outline:2px solid var(--border-primary);outline-offset:2px;border-radius:8px}

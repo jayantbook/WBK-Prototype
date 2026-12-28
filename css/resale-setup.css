@@ -404,6 +404,13 @@ body.rs-allsold .u-sendbar{display:none!important}
 /* sidebar: Tickets page sits in the left Design card (#uLook), so the right panel does not repeat it */
 body:has(#uLook .seg[data-k="mtv"]) #uPanel .in-sw:has(> .seg[data-k="mtv"]){display:none}
 /* "Your alert is on" (js/resale-setup.js alertSheet): pink bell on a pink tint, it rings once as the sheet opens */
+/* Notify me sheets (Resell isn't open yet, Your alert is on): DS3 Title Section heading */
+#sheet-wrap :is(.rs-bellsh .u-cf-t,.rs-asksh .dh .h22){font-size:22px;line-height:28px;font-weight:var(--fw-bold);letter-spacing:-.11px}
+/* Your alert is on: no line above the button; Turn off alert is a filled grey button with a crossed-out bell */
+#sheet-wrap .rs-bellsh .u-cf-b{border-top:0;padding-top:4px}
+#sheet-wrap .rs-bellsh .btn.sec{gap:8px;background:var(--bg-transparent-10);box-shadow:none}
+#sheet-wrap .rs-bellsh .btn.sec:active{background:color-mix(in srgb,var(--content-primary) 18%,transparent)}
+#sheet-wrap .rs-bellsh .btn.sec svg{flex:none;width:20px;height:20px}
 #sheet-wrap .rs-bellsh .u-cf-ic{background:color-mix(in srgb,var(--bg-accent) 18%,transparent)!important}
 #sheet-wrap .rs-bellsh .u-cf-ic svg{width:36px!important;height:36px!important;transform-origin:50% 10%;animation:alRing .7s ease-in-out .3s}
 #sheet-wrap .rs-bellsh>.bi{position:absolute;top:16px;right:20px;z-index:11;width:40px;height:40px}

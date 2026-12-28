@@ -1,0 +1,152 @@
+/* Homepage V2 (js/home-v2.js). Everything is under an .h2- class, so the current home is not affected.
+   Reuses .hx-ev, .hx-img, .hx-heart, .hx-rail, .hx-car, .hx-cat, .hsrch, .dsc-hdr, .ev-chip, .story and .cf-row from the shared styles. */
+
+/* header: city, chat, profile; the services row joins it once the grid has scrolled away */
+.h2-hdr{transition:height .25s cubic-bezier(.3,.7,.3,1)}
+.h2-hdr.st{height:158px}
+.h2-hdr .h2-city{font-size:16px;line-height:24px;height:44px;width:auto}
+.h2-hdr .h2-city svg{flex:none}
+.h2-hdr .h2-chat{color:var(--content-primary)}
+.h2-strip{position:absolute;left:0;right:0;top:110px;opacity:0;pointer-events:none;transform:translateY(-6px);transition:opacity .18s ease,transform .25s cubic-bezier(.3,.7,.3,1)}
+.h2-hdr.st .h2-strip{opacity:1;pointer-events:auto;transform:none}
+/* the search box has scrolled away: its icon stays in front, the services swipe beside it */
+.h2-strip{display:flex;padding-left:20px}
+.h2-find{position:relative;flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:color-mix(in srgb,var(--bg-inverse) 14%,transparent);color:var(--content-primary)}
+.h2-find::after{content:"";position:absolute;inset:-4px}
+.h2-find:focus-visible{outline:2px solid var(--border-primary);outline-offset:2px}
+.h2-strip .ev-chips{flex:1;min-width:0;padding:0 20px 12px 10px;-webkit-mask-image:linear-gradient(90deg,transparent,var(--bg-inverse) 10px);mask-image:linear-gradient(90deg,transparent,var(--bg-inverse) 10px)}
+#screen .h2-sv{display:flex;align-items:center;gap:6px;padding:0 14px 0 10px}
+.h2-sv svg{flex:none;width:18px;height:18px}
+.h2-strip .ev-chip,.h2-days .ev-chip{height:36px;padding:0 14px;font-size:14px;line-height:20px}
+:is(.h2-strip,.h2-days) .ev-chip{position:relative}
+:is(.h2-strip,.h2-days) .ev-chip::after{content:"";position:absolute;inset:-4px 0}   /* 44px to tap */
+.h2-days .ev-chip.on{background:var(--bg-inverse);border-color:transparent;color:var(--content-inverse);font-weight:var(--fw-semibold)}
+
+.h2-body{padding-top:114px;padding-bottom:110px}
+.h2-body .hsrch{position:relative;bottom:auto;margin:4px 20px 0}
+.h2-cats{gap:16px 4px;padding:20px 12px 4px}
+.h2-cats .hx-cat{min-height:56px}
+.h2-body .u-hz{margin-top:20px}
+
+/* sections */
+.h2-sec{padding-top:28px}
+.h2-h{align-items:flex-start;gap:12px;padding:0 20px 14px;text-transform:none;line-height:28px}
+.h2-h h2{margin:0;font-size:22px;line-height:28px;font-weight:var(--fw-bold);letter-spacing:-.11px;color:var(--content-primary)}
+.h2-h p{margin:0;font-size:13px;line-height:20px;font-weight:var(--fw-regular);color:var(--content-secondary)}
+.h2-all{flex:none;display:flex;align-items:center;gap:4px;min-height:44px;margin:-8px 0;position:relative;font-size:15px;line-height:22px;font-weight:var(--fw-semibold);color:var(--content-secondary)}
+.h2-body .hx-rail{padding:0 20px;scroll-padding:0 20px}
+.h2-body .hx-rail::-webkit-scrollbar,.h2-body .hx-car::-webkit-scrollbar{display:none}
+.h2-days{padding:0 20px 14px}
+.h2-none{margin:0 20px;padding:20px;border-radius:24px;background:var(--bg-secondary);font-size:15px;line-height:22px;color:var(--content-secondary)}
+
+/* the card base: picture, when, title, where, price */
+.h2-ev{position:relative;width:167px;gap:0}
+.h2-ev.k-match,.h2-ev.k-food{width:250px}
+.h2-open{display:flex;flex-direction:column;align-items:stretch;gap:2px;width:100%;text-align:start;border-radius:28px}
+.h2-pic{display:block;overflow:hidden;border-radius:24px;margin-bottom:8px}
+.k-show .h2-pic{height:222px}
+.k-food .h2-pic{height:140px}
+/* one rail with several kinds: the same picture height for all */
+[data-h2="day"] .h2-pic{height:167px}
+.h2-pic img{display:block;width:100%;height:100%;object-fit:cover}
+.k-exp .h2-pic img{object-position:50% 20%;transform:scale(1.35);transform-origin:50% 25%}
+.h2-w{font-size:13px;line-height:20px;font-weight:var(--fw-semibold);color:var(--content-primary);font-variant-numeric:tabular-nums}
+.h2-w.soon{color:var(--content-warning)}
+.h2-t{font-size:15px;line-height:22px;font-weight:var(--fw-semibold);color:var(--content-primary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.h2-s{font-size:13px;line-height:20px;color:var(--content-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.h2-p{display:flex;align-items:baseline;gap:5px;margin-top:4px;font-size:15px;line-height:22px;font-weight:var(--fw-semibold);color:var(--content-primary)}
+.h2-p small{font-size:13px;font-weight:var(--fw-regular);color:var(--content-secondary)}
+.h2-sar{display:inline-flex;align-items:center;gap:2px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.h2-heart{color:var(--content-primary);background:color-mix(in srgb,var(--surface-base) 72%,transparent)}
+.h2-heart[aria-pressed="true"]{color:var(--bg-accent)}
+/* 44px to tap, 40px to see */
+.h2-heart::after{content:"";position:absolute;inset:-2px}
+.h2-tag{position:absolute;left:8px;top:12px;z-index:1;height:24px;display:flex;align-items:center;gap:5px;padding:0 10px;border-radius:var(--r-full);font-size:12px;line-height:16px;font-weight:var(--fw-semibold);background:color-mix(in srgb,var(--surface-base) 80%,transparent);color:var(--content-primary)}
+.h2-tag.live{background:var(--bg-negative-strong);color:var(--btn-cta-content)}
+.h2-tag.live::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.h2-tag.low{color:var(--content-warning)}
+.h2-tag.ok{color:var(--content-positive)}
+
+/* no picture yet: the name on the event's colour */
+.h2-noimg{display:flex;align-items:flex-end;width:100%;height:100%;padding:16px;box-sizing:border-box;background:linear-gradient(150deg,color-mix(in srgb,var(--c) 78%,var(--surface-base)),color-mix(in srgb,var(--c) 26%,var(--surface-base)))}
+.h2-word{font-size:26px;line-height:28px;font-weight:900;letter-spacing:-.5px;color:var(--btn-cta-content);overflow-wrap:anywhere}
+.h2-word.long{font-size:20px;line-height:23px}
+
+/* match */
+.h2-vs{display:flex;align-items:center;justify-content:center;gap:14px;height:100%;background:linear-gradient(100deg,color-mix(in srgb,var(--c1) 46%,var(--surface-base)) 0 50%,color-mix(in srgb,var(--c2) 46%,var(--surface-base)) 50% 100%)}
+.h2-vs i{font-style:normal;font-size:13px;line-height:20px;font-weight:var(--fw-semibold);color:var(--content-primary)}
+.h2-crest{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--bg-inverse) 85%,transparent);color:var(--btn-cta-content);font-size:18px;line-height:24px;font-weight:900}
+
+/* auction: a drawn shirt until there are photos */
+.h2-lot{display:grid;place-items:center;height:100%;background:radial-gradient(circle at 50% 40%,var(--bg-tertiary),var(--bg-secondary))}
+.h2-shirt{width:112px;height:112px;margin-top:14px}
+.h2-shirt .k{fill:color-mix(in srgb,var(--surface-base) 30%,transparent)}
+.h2-shirt text{font:900 28px/1 var(--font);fill:var(--btn-cta-content)}
+.c-negative-strong{color:var(--bg-negative-strong)}
+.c-brand-8{color:var(--content-warning)}
+.c-inverse{color:var(--bg-inverse)}
+:is(.c-inverse,.c-brand-8) .h2-shirt text{fill:var(--content-inverse)}
+
+/* experience and restaurant */
+.h2-rate{display:flex;align-items:center;gap:4px}
+.h2-rate svg{color:var(--content-warning);flex:none}
+.h2-rate b{font-weight:var(--fw-semibold);color:var(--content-primary)}
+.h2-lvl{display:flex;gap:2px}
+.h2-lvl i{color:var(--content-tertiary)}
+.h2-lvl i.on{color:var(--content-primary)}
+.h2-slots{display:flex;gap:6px;margin-top:10px}
+.h2-slots button{flex:1;display:grid;place-items:center;padding:0;height:44px;border-radius:var(--r-m);background:var(--btn-secondary-bg);border:1px solid var(--btn-secondary-border);font-size:13px;line-height:20px;font-weight:var(--fw-semibold);color:var(--content-primary);white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* main events: the posters of the current home, with the name, date and price as text */
+.h2-body .hx-car{margin-top:0}
+.h2-m{position:relative;overflow:hidden;text-align:start}
+.h2-mi{position:absolute;inset:0}
+.h2-mi>img{display:block;width:100%;height:100%;object-fit:cover}
+.h2-mi .h2-word{display:none}
+.h2-m::after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(color-mix(in srgb,var(--surface-base) 0%,transparent),color-mix(in srgb,var(--surface-base) 92%,transparent) 72%)}
+.h2-mt{position:absolute;left:12px;right:12px;bottom:10px;z-index:1;display:flex;flex-direction:column}
+.h2-mt b{font-size:13px;line-height:18px;font-weight:var(--fw-semibold);color:var(--content-primary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.h2-mt small{font-size:12px;line-height:16px;color:var(--content-primary);opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hx-b .h2-mt{left:20px;right:20px;bottom:18px;gap:2px}
+.hx-b .h2-mt b{font-size:22px;line-height:28px;font-weight:var(--fw-bold)}
+.hx-b .h2-mt small{font-size:15px;line-height:22px}
+.h2-m .h2-tag{z-index:2}
+.h2-m .h2-crest{width:46px;height:46px;font-size:13px}
+.h2-m .h2-vs{gap:8px;padding-bottom:40px;box-sizing:border-box}
+
+/* named stories, seasons */
+.h2-stories{padding-top:16px!important}
+.h2-stories button,.h2-org button{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;width:72px;font-size:12px;line-height:16px;color:var(--content-secondary);text-align:center}
+.h2-stories .story{width:60px;height:60px;box-sizing:border-box}
+.h2-org button{width:84px}
+.h2-org img{width:72px;height:72px;border-radius:50%;object-fit:cover;background:var(--bg-secondary)}
+
+/* Explore */
+.h2-x h1{margin:6px 20px 12px;font-size:30px;line-height:34px;font-weight:var(--fw-bold);letter-spacing:-.15px;color:var(--content-primary)}
+.h2-g{padding:24px 20px 0}
+.h2-g h2{margin:0 0 12px;font-size:18px;line-height:24px;font-weight:var(--fw-bold);color:var(--content-primary)}
+.h2-g>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.h2-g button{display:flex;align-items:center;gap:12px;min-height:60px;padding:0 16px;border-radius:16px;background:var(--bg-secondary);text-align:start;color:var(--content-primary)}
+.h2-g svg{width:24px;height:24px;flex:none}
+.h2-g b{font-size:15px;line-height:20px;font-weight:var(--fw-semibold)}
+
+/* bottom bar: labels stay on while scrolling, so nothing has to be remembered */
+.dsc-foot.h2-foot.compact{height:102px}
+.dsc-foot.h2-foot.compact .dtabs{width:283px;height:62px}
+.dsc-foot.h2-foot.compact .dtab{width:72px;height:54px;padding:8px 0;justify-content:flex-start}
+.dsc-foot.h2-foot.compact .dtab>span:last-child{max-height:14px;opacity:1}
+.dsc-foot.h2-foot.compact .dfab{width:62px;height:62px}
+
+/* pressed and keyboard focus */
+.h2-open:active .h2-pic,.h2-m:active,.h2-g button:active,.h2-slots button:active{opacity:.85}
+:is(.h2-open,.h2-m,.h2-heart,.h2-all,.h2-slots button,.h2-g button,.h2-stories button,.h2-org button,.h2-city):focus-visible{outline:2px solid var(--border-primary);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.h2-hdr,.h2-strip{transition:none}}
+
+/* city sheet */
+.h2-cities{display:flex;flex-direction:column;gap:8px;padding:4px 20px 24px}
+/* the current home's cards, with this page's heading style */
+.h2-body .yah-sec .hx-h{text-transform:none;letter-spacing:-.11px;padding-bottom:14px}
+/* sidebar: css/upgrades.css hides every block of the left column it does not know (as css/design-switch.css does for .design-pick) */
+body[data-flow] #side .side-body>.in-sw.h2-pick.h2-pick{display:grid!important}
+.h2-pick .seg{display:grid;grid-template-columns:1fr 1fr}
+.h2-pick .seg button{width:100%}

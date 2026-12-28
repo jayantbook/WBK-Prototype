@@ -1,0 +1,92 @@
+/* Homepage V2, the card for the next booking (js/home-stage.js). All classes start with .h3 */
+.h3{margin:20px 20px 0}
+.h2-body>.h3:first-child{margin-top:4px}
+.h3+.hsrch{margin-top:20px}
+.h3-bar{display:flex;align-items:center;gap:4px;min-height:32px;margin-bottom:6px;font-size:13px;line-height:20px;color:var(--content-secondary)}
+.h3-bar>span{flex:1}
+.h3-more{position:relative;display:flex;align-items:center;gap:4px;height:32px;padding:0 4px;font-size:13px;line-height:20px;font-weight:var(--fw-semibold);color:var(--content-primary)}
+.h3-x{position:relative;display:grid;place-items:center;width:32px;height:32px;margin-right:-8px;color:var(--content-secondary)}
+:is(.h3-more,.h3-x)::after{content:"";position:absolute;inset:-6px}   /* 44px to tap */
+.h3-c{position:relative;overflow:hidden;isolation:isolate;padding:16px;border-radius:24px;background:var(--bg-secondary);display:flex;flex-direction:column;gap:14px}
+.h3-amb{position:absolute;z-index:-1;left:-10%;top:-40px;width:120%;height:220px;object-fit:cover;filter:blur(36px);opacity:.42;-webkit-mask-image:linear-gradient(var(--bg-inverse) 30%,transparent);mask-image:linear-gradient(var(--bg-inverse) 30%,transparent)}
+
+.h3-head{display:flex;align-items:center;gap:14px;width:100%;text-align:start}
+.h3-head img{flex:none;width:64px;height:64px;border-radius:16px;object-fit:cover}
+.h3-ht{display:flex;flex-direction:column;min-width:0}
+.h3-eye{font-size:13px;line-height:20px;font-weight:var(--fw-semibold);color:var(--content-primary)}
+.h3-ht>b{font-size:18px;line-height:24px;font-weight:var(--fw-bold);letter-spacing:-.09px;color:var(--content-primary)}
+.h3-ht small{font-size:13px;line-height:20px;color:var(--content-secondary)}
+.s-day .h3-ht>b,.s-in .h3-ht>b{font-size:22px;line-height:28px}
+.h3-in{display:inline-flex;align-items:center;gap:4px;color:var(--content-positive)}
+
+.h3-facts{display:flex;gap:8px}
+.h3-facts>div{flex:1;display:flex;flex-direction:column;padding:10px 14px;border-radius:16px;background:var(--bg-transparent-5)}
+.h3-facts small{font-size:12px;line-height:16px;color:var(--content-secondary)}
+.h3-facts b{font-size:18px;line-height:24px;font-weight:var(--fw-bold);color:var(--content-primary);font-variant-numeric:tabular-nums}
+.s-day .h3-facts>div,.s-in .h3-facts>div{background:color-mix(in srgb,var(--surface-base) 45%,transparent)}
+.h3-seats{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.h3-seats li{display:flex;justify-content:space-between;gap:12px;font-size:15px;line-height:22px;color:var(--content-secondary)}
+.h3-seats li>span:last-child{text-align:end;color:var(--content-primary)}
+.h3-seats b{font-weight:var(--fw-semibold);color:var(--content-primary)}
+
+.h3-qr{width:100%;gap:8px}
+.h3-two{display:flex;gap:8px;margin-top:-6px}
+.h3-two .btn{flex:1;min-width:0;width:auto;padding-left:8px;padding-right:8px;white-space:nowrap}
+.h3-off{margin:-2px 0 0;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;line-height:20px;color:var(--content-secondary)}
+.h3-with{margin:0;font-size:15px;line-height:22px;color:var(--content-primary)}
+
+.h3-rows{display:flex;flex-direction:column}
+.h3-row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 0;text-align:start;color:var(--content-secondary)}
+.h3-row+.h3-row,.h3-head+.h3-row{border-top:1px solid var(--border-tertiary)}
+.h3-ric{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--bg-transparent-5);color:var(--content-primary)}
+.h3-rt{flex:1;min-width:0;display:flex;flex-direction:column}
+.h3-rt b{font-size:15px;line-height:22px;font-weight:var(--fw-semibold);color:var(--content-primary)}
+.h3-rt small{font-size:13px;line-height:20px;color:var(--content-secondary)}
+.h3-end{font-size:15px;line-height:22px;font-weight:var(--fw-semibold);color:var(--content-primary)}
+.h3-up{display:flex;align-items:center;gap:12px;width:calc(100% + 32px);margin:0 -16px -16px;padding:12px 16px;min-height:60px;text-align:start;background:color-mix(in srgb,var(--content-warning) 12%,transparent);color:var(--content-warning)}
+.h3-up img{flex:none;width:36px;height:36px;object-fit:contain}
+.h3-up span{flex:1;display:flex;flex-direction:column}
+.h3-up>span:last-child,.h3-up .i{flex:none}
+.h3-up b{font-size:15px;line-height:22px;font-weight:var(--fw-semibold);color:var(--content-primary)}
+.h3-up small{display:flex;gap:4px;font-size:13px;line-height:20px;color:var(--content-secondary)}
+.h3-up .h2-sar{display:inline-flex;flex:none;flex-direction:row}
+
+/* for this event only: parking, food, upgrade */
+.h3-ex{display:flex;gap:8px;padding:0 20px}
+.h3-ex button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border-radius:16px;background:var(--bg-secondary);text-align:start;color:var(--content-primary)}
+.h3-ex svg{margin-bottom:8px}
+.h3-ex .h2-sar svg{margin:0}
+.h3-ex b{font-size:15px;line-height:20px;font-weight:var(--fw-semibold)}
+.h3-ex small{display:flex;gap:4px;font-size:13px;line-height:20px;color:var(--content-secondary);white-space:nowrap}
+
+/* the services in one row on the day, under the ticket */
+.h2-row{padding:16px 20px 0}
+.h2-row .ev-chip{height:36px;padding:0 14px;font-size:14px;line-height:20px;position:relative}
+.h2-row .ev-chip::after{content:"";position:absolute;inset:-4px 0}
+
+/* the next day */
+.h3-rate{display:flex;flex-direction:column;align-items:center;gap:6px}
+.h3-rate>b{font-size:18px;line-height:24px;font-weight:var(--fw-bold);color:var(--content-primary);text-align:center}
+.h3-rate>div{display:flex}
+.h3-rate button{display:grid;place-items:center;width:48px;height:48px;color:var(--content-secondary)}
+.h3-rate button.on{color:var(--content-warning)}
+.h3-why{margin:0;padding-top:14px;border-top:1px solid var(--border-tertiary);font-size:13px;line-height:20px;color:var(--content-secondary)}
+.h3-nx{display:flex;align-items:center;gap:12px;width:100%;margin-top:-6px;text-align:start}
+.h3-nx .h2-pic{flex:none;width:64px;height:64px;margin:0;border-radius:16px}
+.h3-nx .h2-pic .h2-word{font-size:11px;line-height:12px}
+.h3-nx .h2-pic .h2-noimg{padding:6px}
+.h3-nx .h2-pic .h2-vs{gap:2px}
+.h3-nx .h2-pic .h2-vs i{display:none}
+.h3-nx .h2-pic .h2-crest{width:28px;height:28px;font-size:9px;box-shadow:none}
+.h3-nx>span:last-child{flex:1;min-width:0;display:flex;flex-direction:column}
+
+/* ticket sheet opened from Home: one ticket after the other */
+.h3-pg{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}
+.h3-pg b{font-size:15px;line-height:22px;font-weight:var(--fw-semibold);color:var(--content-primary);font-variant-numeric:tabular-nums}
+.h3-pg .bi{width:44px;height:44px}
+.h3-pg .bi[disabled]{color:var(--content-disabled)}
+
+/* sidebar */
+#side .h3-pick{margin-top:var(--sp-3);display:flex;flex-direction:column;gap:var(--sp-2)}
+#side .h3-pick[hidden],#side .h3-pick .seg.seg[hidden]{display:none}
+:is(.h3-head,.h3-more,.h3-x,.h3-row,.h3-up,.h3-ex button,.h3-rate button,.h3-nx):focus-visible{outline:2px solid var(--border-primary);outline-offset:2px;border-radius:12px}
