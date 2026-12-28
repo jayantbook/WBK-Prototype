@@ -254,7 +254,7 @@ function gaPage(st, id) {
   const m = M(st), all = rows(st, id), types = gaTypes(id, m), n = k => (st.cart || []).filter(t => t.k === k).length, full = (st.cart || []).length >= MAX;
   const prim = types.map(t => gaGone(id, t[0]) ? gaOut(t) : gaType(t, n(t[0]), full)).join('');
   const L = all.map(r => gaLot(r.lot)).join('');
-  return `<div class="spk-main ga"><div class="spk-list" data-sc="list"><h1>Select tickets</h1>${rail(st, id)}${prim ? `<h2>Tickets</h2><div class="vlist">${prim}</div>` : ''}${L ? `<h2>Resell listings</h2><p class="sub">Tickets sold by other customers. Each list is bought whole, on its own.</p><div class="vlist">${L}</div>` : ''}${!prim && !L ? emptyBox(id) : ''}</div></div>`;
+  return `<div class="spk-main ga"><div class="spk-list" data-sc="list">${rail(st, id)}<h1>Select tickets</h1>${prim ? `${L ? '<h2>Tickets</h2>' : ''}<div class="vlist">${prim}</div>` : ''}${L ? `<h2>Resell listings</h2><p class="sub">Tickets sold by other customers. Each list is bought whole, on its own.</p><div class="vlist">${L}</div>` : ''}${!prim && !L ? emptyBox(id) : ''}</div></div>`;
 }
 
 // ---------- the page ----------
