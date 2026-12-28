@@ -3705,6 +3705,19 @@ function syncPanel() {
 // "Reset prototype" in the top bar also clears upgrade state
 const rb = document.getElementById('reset'); if (rb) rb.addEventListener('click', () => { U = fresh0(); INTRO_SEEN.up = INTRO_SEEN.send = false; INTRO_NEXT = null; save(); });
 buildPanel();
+// Existing design: the upgrade steps run in a frame of their own (openRevampedUpgrade in existing/js/upgrade.js), out of reach of the
+// sidebar. A sidebar change is saved by the main page; take it in here and do what the panel's own handlers above do.
+if (new URLSearchParams(location.search).get('embed')) window.addEventListener('storage', e => {
+  if (e.key !== KEY || !e.newValue) return; let st; try { if (!window.parent.EXISTING) return; st = JSON.parse(e.newValue) || {}; } catch (x) { return; }
+  const ch = ['cfgv', 'tdet', 'phase', 'stock', 'pay', 'adn', 'introv'].filter(k => k in st && st[k] !== U[k]); if (!ch.length) return;
+  ch.forEach(k => { U[k] = st[k]; });
+  if (ch.includes('cfgv') && U.cfgv === 'v1' && U.v2auto) { U.asg = {}; U.v2auto = false; }
+  if (ch.includes('phase')) U.midDisc = false;
+  if (ch.includes('phase') || ch.includes('stock')) { U.so = {}; U.pd = {}; reconcileSel(); }
+  if (U.adn === 'no') adnOff();
+  if (!['upick', 'ucfg', 'uadd', 'urev'].includes(S.screen) || (ch.length === 1 && ch[0] === 'pay')) return;   // Pay result only matters at Pay
+  const y = (document.getElementById('ubody') || {}).scrollTop || 0; draw(); const b = document.getElementById('ubody'); if (b) b.scrollTop = y;
+});
 PAGE_INFO['Upgrade · WBK Home card'] = PAGE_INFO['Upgrade · WBK Home card'];
 window.confNew = () => U.confv !== 'summary';
 // what the intro sheet design options (intro-options.js) need from the open booking
