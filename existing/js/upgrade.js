@@ -22,7 +22,7 @@ X.upgradeBar = () => {
   const n = canUpgrade().length, c = cfg();
   if (!UP || S().tab !== 'tickets' || !n) return '';
   if (c.phase === 'closed') return '<p class="u-ub-closed" role="note">Ticket upgrades have closed for this event.</p>';
-  if (c.stock === 'none') return '';
+  if (c.stock === 'none' || c.u3stop || (c.u3n || 0) >= 2) return '';   // "Stop upgrade offers" in a message hides the strip, as in DS3 (u3Stopped)
   // the tickets that can move up now and the lowest extra price for them (VIP can be sold out on its own, Stock in the sidebar)
   const off = c.phase === 'pred' || c.phase === 'cid', tiers = c.stock === 'out' ? ['Premium'] : ['Premium', 'VIP'];
   const extra = t => tiers.map(k => PRICES[k] - PRICES[t.cat]).filter(p => p > 0), can = canUpgrade().filter(t => extra(t).length);

@@ -1080,8 +1080,9 @@ body[data-flow="upgrade"] #sheet-wrap:not(.u-tdark) .u-sheet[data-tier]:not(.uq-
 
 /* Ticket upgrade: the button that moves each step forward is pink (owner, 28 Dec), as Continue on Choose tickets already is.
    Older rules force these white, so they are named here by what they do: intro sheet, Continue, ticket details,
-   Pay by card, View my tickets. Not Apple Pay: Apple allows its button in black or white only. */
-:is(#screen,#sheet-wrap) :is([data-act="u_intro_go"],[data-act="u_checkout"]:not(.u3-btn--secondary),[data-act="u_tdgo"],[data-act="u_viewtix"],[data-act="u_viewadd"],.u3-pay--card):not(:disabled){background:var(--btn-cta-bg)!important;color:var(--btn-cta-content)!important}
+   Pay by card, View my tickets, and the sheets when paying hits a problem (Try again, Confirm and pay, Choose another
+   upgrade). Not Apple Pay: Apple allows its button in black or white only. */
+:is(#screen,#sheet-wrap) :is([data-act="u_intro_go"],[data-act="u_checkout"]:not(.u3-btn--secondary),[data-act="u_tdgo"],[data-act="u_viewtix"],[data-act="u_viewadd"],.u3-pay--card,[data-act="u_busyretry"],.btn.cta[data-act="u_rpgo"],.btn.cta[data-act="u_rpback"]):not(:disabled){background:var(--btn-cta-bg)!important;color:var(--btn-cta-content)!important}
 
 /* Choose your upgrade, and the order box on Review and pay: their boxes have the same grey gradient as the ones on Choose tickets. The selected tier is told by its outline and tick;
    a sold-out one stays outline only, as the tickets that can't be picked. #ubody: not the Compare tiers row on the intro sheet */

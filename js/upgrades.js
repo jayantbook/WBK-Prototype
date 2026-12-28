@@ -1598,17 +1598,22 @@ SCREENS.uorig = function () {
     + '<div class="rsec"><div class="t13 sec">Paid by: Card</div><div class="t13 sec" style="margin-top:4px">Your invoice was sent to your email.</div></div></div></div>'
     + '</div><div class="dock solid u-dock"><button class="btn cta u-full wh" data-act="' + (ev ? 'u_ev' : 'u_mytix') + '"' + (ev ? ' data-i="' + U.ordEv + '"' : '') + '>View my tickets</button></div>';
 };
+const inExisting = () => { try { return window.parent !== window && !!window.parent.EXISTING; } catch (e) { return false; } };   // these pages are open in the Existing design's frame
 SCREENS.udone = function () {
   const o = U.last || { lines: [], extras: [], total: 0, id: '' }, ok = o.lines.filter(l => !l.failed), bad = o.lines.filter(l => l.failed);
   const svc = (o.total - (o.refunded || 0)) - ok.reduce((a, l) => a + l.price, 0) - o.extras.reduce((a, l) => a + l.price, 0);   // service fee, so the lines add up to the total
-  const n = ok.length, title = n ? C('upg.done.title', { n }) : C('upg.done.title.extrasOnly');
-  return (S.sumView ? hdr({ lead: 'close', two: true, center: true, title: 'Order summary', sub: 'Order <bdi dir="ltr">' + (o.id || '') + '</bdi>' }) : hdr({ lead: 'close' })) + '<div class="body' + (S.sumView ? '' : ' u-res') + '" style="padding-bottom:170px">' + (S.sumView ? '' : u3Result('ok', wi('checkmark-1', 32), title, n ? 'Your new seats and QR codes are ready in My Tickets.' : 'Your extras are ready in Add-ons. Your tickets haven’t changed.'))
-    + (bad.length ? u3ResNote(lu('triangle-alert', 24), '', C('upg.done.partial.line', { name: 'one of your upgrades' })) : '')
+  const n = ok.length, lost = !n && bad.length > 0, many = bad.length > 1, ex = inExisting();   // lost: every upgrade failed. ex: the Existing design calls the page Bookings and has no Add-ons tab
+  const title = n ? C('upg.done.title', { n }) : lost ? 'Your ' + (many ? 'upgrades' : 'upgrade') + ' didn’t go through' : C('upg.done.title.extrasOnly');
+  const lead = n ? 'Your new seats and QR codes are ready in ' + (ex ? 'Bookings' : 'My Tickets') + '.'
+    : lost ? 'We couldn’t issue your new ' + (many ? 'tickets' : 'ticket') + '.' + (o.extras.length ? ' Your add-ons are booked.' : '')
+    : ex ? 'Your add-ons are booked for this event. Your tickets haven’t changed.' : 'Your extras are ready in Add-ons. Your tickets haven’t changed.';
+  return (S.sumView ? hdr({ lead: 'close', two: true, center: true, title: 'Order summary', sub: 'Order <bdi dir="ltr">' + (o.id || '') + '</bdi>' }) : hdr({ lead: 'close' })) + '<div class="body' + (S.sumView ? '' : ' u-res') + '" style="padding-bottom:170px">' + (S.sumView ? '' : (lost ? u3Result('fail', lu('triangle-alert', 32), title, lead) : u3Result('ok', wi('checkmark-1', 32), title, lead)))
+    + (lost ? u3ResNote(wi('credit-card-1', 24), 'You’ve been refunded ' + money0(o.refunded, 13), 'Your original ' + (many ? 'tickets are' : 'ticket is') + ' still valid.') : bad.length ? u3ResNote(lu('triangle-alert', 24), '', C('upg.done.partial.line', { name: 'one of your upgrades' })) : '')
     + '<div class="h22" style="padding:12px ' + (S.sumView ? '24px 16px' : '20px 12px') + '">Your order</div>' + (S.sumView ? '' : '<div class="u-rescard">')
     + '<div class="order os-o"><div class="tile"><img src="assets/' + EV().img + '" alt="" width="68" height="68" style="width:68px;height:68px;border-radius:var(--r-m);object-fit:cover"></div>'
-    + '<div class="meta"><div class="t12 sec">' + (n ? 'Ticket upgrade' : 'Add-ons') + '</div><div class="h22">' + EVT() + '</div><div class="t12 sec">' + EV().dl + ' · ' + EV().time + '</div><div class="t12 sec">' + EV().venue + '</div></div></div>'
+    + '<div class="meta"><div class="t12 sec">' + (n || lost ? 'Ticket upgrade' : 'Add-ons') + '</div><div class="h22">' + EVT() + '</div><div class="t12 sec">' + EV().dl + ' · ' + EV().time + '</div><div class="t12 sec">' + EV().venue + '</div></div></div>'
     + o.lines.map(l => '<div class="line os"><div class="ctn"><div>' + tierTile(l.to) + '</div><div class="tx"><div>' + tname(l.to) + '</div><div>' + (l.failed ? 'Your original ticket is still valid. ' + ltr(seatTxt0(l.oldSeat)) : ltr(seatTxt0(l.seat)) + (l.ci ? ' · ' + T('checked in', 'مسجّلة الدخول') : '')) + '</div></div>' + (l.failed ? '<span class="pill os-pill fail">Refunded</span>' : '') + '</div></div>').join('')
-    + o.extras.map(l => '<div class="line os"><div class="ctn"><div>' + addTile({ id: l.xid, cat: l.cat }) + '</div><div class="tx"><div>' + (l.n > 1 ? N(l.n) + ' × ' : '') + pname(l.xid) + '</div><div>' + (l.scope === 'pt' ? T('In your tickets', 'ضمن تذاكرك') : T('QR pass in Add-ons', 'رمز QR في الإضافات')) + '</div></div></div></div>').join('') + (S.sumView ? '' : '</div>')
+    + o.extras.map(l => '<div class="line os"><div class="ctn"><div>' + addTile({ id: l.xid, cat: l.cat }) + '</div><div class="tx"><div>' + (l.n > 1 ? N(l.n) + ' × ' : '') + pname(l.xid) + '</div><div>' + (l.scope === 'pt' ? T('In your tickets', 'ضمن تذاكرك') : ex ? 'With this booking' : T('QR pass in Add-ons', 'رمز QR في الإضافات')) + '</div></div></div></div>').join('') + (S.sumView ? '' : '</div>')
     + (() => {
       const tix = ok.reduce((a, l) => a + l.price, 0), ext = o.extras.reduce((a, l) => a + l.price, 0), tot = o.total - (o.refunded || 0);
       const dd = String(TODAY0.getDate()).padStart(2, '0') + '/' + String(TODAY0.getMonth() + 1).padStart(2, '0') + '/' + TODAY0.getFullYear();
@@ -1627,7 +1632,7 @@ SCREENS.udone = function () {
         + '<div class="rsec"><div class="t13 sec">Paid by: ' + (U.pm === 'card' ? 'Card' : APPLE + ' Pay') + '</div><div class="t13 sec" style="margin-top:4px">You will receive your invoice by email, please view it to confirm your payment.</div></div></div></div>';
     })()
     + (ok.some(l => l.ci) ? u3ResNote(lu('info', 24), '', ciMsg(ok.filter(l => l.ci).map(l => l.to), ok.filter(l => l.ci).length)) : '')
-    + '</div><div class="dock solid u-dock"><button class="btn cta u-full wh" data-act="' + (S.sumView ? 'u_mytix' : !ok.length && o.extras.length ? 'u_viewadd' : 'u_viewtix') + '">' + (!ok.length && o.extras.length ? 'View add-ons' : o.extras.length ? 'View tickets and add-ons' : 'View my tickets') + '</button></div>';
+    + '</div><div class="dock solid u-dock"><button class="btn cta u-full wh" data-act="' + (S.sumView ? 'u_mytix' : !ex && !ok.length && o.extras.length ? 'u_viewadd' : 'u_viewtix') + '">' + (ex ? 'View my tickets' : !ok.length && o.extras.length ? 'View add-ons' : o.extras.length ? 'View tickets and add-ons' : 'View my tickets') + '</button></div>';
 };
 
 // ---------- sheets ----------
