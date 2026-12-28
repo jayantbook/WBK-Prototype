@@ -914,7 +914,9 @@ body:has(.revcard.on) #app>.sb{background:var(--x-bg)}
 /* "Your alert is on" (V.ralert in js/resell.js): the pink bell in a circle, it rings once as the sheet opens */
 .rs-bell{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:color-mix(in srgb,var(--x-pink) 18%,transparent)}
 .rs-bell svg{width:36px;height:36px;transform-origin:50% 10%;animation:alRing .7s ease-in-out .3s}
+.bs:is(.rs-alert,.rs-ask) h3{font-size:22px;line-height:28px}   /* Notify me sheets: the same heading size as DS3 */
 .bs.rs-alert{position:relative}.rs-x{position:absolute;top:12px;right:12px}
+.bs.rs-alert .foot{border-top:0;padding-top:4px}   /* no line above the button, as in DS3 */
 .bs.rs-alert p{margin:10px 24px 0}.bs.rs-alert p+p{margin:4px 24px 20px}
 @media (prefers-reduced-motion:reduce){.rs-bell svg{animation:none}}
 /* Elissa ticket banner: the poster is square, so crop to the faces (about a quarter down), not the middle */

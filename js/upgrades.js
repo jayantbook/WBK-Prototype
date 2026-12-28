@@ -162,7 +162,7 @@ function switchBook(id) {
 function withBook(id, fn) { const cur = bookId(); switchBook(id); try { return fn(); } finally { switchBook(cur); } }
 const bookTickets = id => (id === bookId() ? U.tickets : ((U.books || {})[id] || freshBook(id)).tickets);
 
-const nsOf = t => t.ns || (t.tier === 'ga1' && t.ev === undefined ? { gate: 'B', inner: '3', date: dShort(EV().d), fcfs: true } : null);
+const nsOf = t => t.ns || (t.tier === 'ga1' && t.ev === undefined ? { gate: (window.UBOOKS && UBOOKS.gateNow) || 'B', inner: '3', date: dShort(EV().d), fcfs: true } : null);
 const tLabel = t => nsOf(t) ? (t.tn || tname(t.tier)) + ' · Not seated · ' + nsOf(t).date : (t.tn || tname(t.tier)) + ' · ' + (t.seat.blk === TIERS[t.tier].name[0] ? '' : 'Block ' + t.seat.blk + ' · ') + 'Row ' + t.seat.row + ' · Seat ' + t.seat.seat;
 const seatLtr = s => ltr(seatTxt0(s));
 const seatTxt0 = s => /^GA1$/i.test(s.blk) ? 'Not seated' : 'Block ' + s.blk + ' · Row ' + s.row + ' · Seat ' + s.seat;
@@ -1039,7 +1039,6 @@ const addonsEmpty = () => !adnOn() ? '<div class="uo-empty uo-empty--none"><span
   : '<div class="uo-empty"><div class="uo-ics" aria-hidden="true">' + [XI.merch, XI.zones, XI.up, XI.premium, XI.food].map(i => '<span>' + i + '</span>').join('') + '</div><h2>Add extras to your booking</h2><p>Parking, lounge, food and merch for your event day.</p><button class="btn cta" data-act="u_explore">Buy add-ons</button></div>';
 // Tickets page header, "Strip" version (user's reference, sidebar "Tickets header image"): the event name in the nav with a More
 // button, the poster dimmed behind it, and a sideways row of date, time, gate opening and venue. Gate opening is sample data.
-const _MOF = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const gateTime = t => { const m = /(\d+):(\d+)\s*([AP]M)/.exec(t || ''); if (!m) return ''; const v = (((+m[1] % 12) + (m[3] === 'PM' ? 12 : 0)) * 60 + +m[2] - 90 + 1440) % 1440, h = Math.floor(v / 60); return (h % 12 || 12) + ':' + String(v % 60).padStart(2, '0') + ' ' + (h < 12 ? 'AM' : 'PM'); };
 // Cashless bookings always use the simple header; the Tickets header image setting belongs to the Bookings flow
 const himgNow = () => (bkFlow() === 'cashless' ? 'simple' : U.himg);
@@ -1086,7 +1085,7 @@ function stripHero(img, d, time, venue, q) {
   const col = (k, v) => '<div class="mts-c" role="listitem"><span class="mts-k u3-t-caption-1 u3-c2">' + k + '</span>' + v + '</div>';
   const txt = v => '<span class="mts-v u3-t-body-bold u3-c1">' + v + '</span>';
   return '<div class="mt-hero mt-strip" id="mtHero"><img class="ub-art" src="assets/' + img + '" alt="" width="390" height="230"><div class="u3 mts" role="list" aria-label="' + T('Event details', 'تفاصيل الفعالية') + '">'
-    + col(T('Date', 'التاريخ'), txt(d.getDate() + ' ' + _MOF[d.getMonth()])) + col(T('Time', 'الوقت'), txt(time)) + col(T('Gate open', 'فتح البوابة'), txt(gateTime(time)))
+    + col(T('Date', 'التاريخ'), txt(dShort(d))) + col(T('Time', 'الوقت'), txt(time)) + col(T('Gate open', 'فتح البوابة'), txt(gateTime(time)))
     + col(T('Venue', 'المكان'), '<button class="mts-v mts-venue u3-t-body-bold u3-c1" data-act="u_maps" data-q="' + q + '">' + venue.split(',')[0] + '</button>')
     + '<div class="mts-c mts-more" role="listitem"><button class="mts-all u3-t-body-s-bold u3-c1" data-act="tabtoast" data-m="' + T('Event details', 'تفاصيل الفعالية') + '">' + T('See all details', 'عرض كل التفاصيل') + '</button></div></div></div>';
 }
@@ -1265,12 +1264,12 @@ const csCard = (n, act) => '<button class="ub-ev"' + stkStyle(U.tickets) + ' dat
 // home screens: only for the Ticket Upgrades sub flow of Bookings (design-switch.js records the sub flow on <body>)
 // the Existing home has one booking card, always the same: the hidden upgrade scenario (phase, stock, flow) does not reach it
 // the home screen always offers the Counter-Strike booking, whichever one was opened last
-// Existing design home entry point (user's reference): gold card, big headline, booking and ticket count, gold button, the event poster with the gold tickets on it
+// Earlier Existing design home card, replaced by the shared banner (csBanner, below): gold card, big headline, booking and ticket count, gold button, the event poster with the gold tickets on it
 const xheCard = () => { const n = U.tickets.length, st = U.stock === 'low' ? 'Only a few seats left' : discOn() ? DISC + '% off the price difference' : '';
   return '<div class="u-hz u-hz2 xhe"><div class="xhe-card"><div class="xhe-in"><div class="xhe-tx"><h2 class="xhe-t">Upgrade your <br>tickets</h2><p class="xhe-s">' + EV().short + ' | ' + n + (n === 1 ? ' ticket' : ' tickets') + '</p>' + (st ? '<p class="xhe-st">' + st + '</p>' : '')
     + '<button class="hu-cta xhe-cta" data-book="' + bookId() + '" data-act="u_start_home">Upgrade tickets' + lu('chevron-right', 18) + '</button></div>'
     + '<button class="xhe-art" data-book="' + bookId() + '" data-act="u_mytix" aria-label="Open booking"><img class="xhe-poster" src="assets/' + EV().img + '" alt="" width="112" height="112"><img class="xhe-tix" src="assets/ticket-upgrade-gold-sharp.png" alt="" width="96" height="96"></button></div></div></div>'; };
-const exHomeCard = () => showBanner() && eligNow().length ? xheCard() : '<div class="u-hz u-hz2 ub-body">' + csCard(U.tickets.length, 'u_start_home') + '</div>';   // follows the Config panel (phase, stock) like the revamped card
+const exHomeCard = () => showBanner() && eligNow().length ? csBanner() : '<div class="u-hz u-hz2 ub-body">' + csCard(U.tickets.length, 'u_start_home') + '</div>';   // follows the Config panel (phase, stock) like the revamped card
 const homeCard = () => withBook('cs', homeCardCs);
 // DS3 home entry point for ticket upgrades (user's reference): gold tickets and headline over the booking, with one gold button
 function huEntry() {
@@ -1282,7 +1281,7 @@ function huEntry() {
     + '<div class="hu-wrap' + (deal ? ' hu-wrap--off' : '') + '">' + off + '<div class="hu-card"><button class="hu-main" data-book="' + id + '" data-act="u_mytix"><img class="hu-art" src="assets/' + e.img + '" alt="" width="78" height="78"><span class="hu-tx"><small>' + (e.off === 0 ? 'Today' : e.dm) + ' · ' + e.time + '</small><b>' + EVT() + '</b><span>' + e.city + '</span></span></button>'
     + '<div class="hu-foot"><span class="hu-can"><small>' + T('You can upgrade', 'يمكنك ترقية') + '</small><b>' + can + '</b></span><button class="hu-cta" data-book="' + id + '" data-act="u_start_home">' + T('Upgrade tickets', 'ترقية التذاكر') + lu('chevron-right', 18) + '</button></div></div></div></div>';
 }
-// Home contextual banner (user's artwork). The picture opens the booking's tickets; its gold strip starts the upgrade. huEntry above is the earlier card.
+// Home contextual banner (user's artwork), the same in DS3 and Existing. The picture opens the booking's tickets; its gold strip starts the upgrade. huEntry above is the earlier card.
 function csBanner() {
   const id = bookId(), deal = discOn();
   const off = deal ? '<p class="hu-off">' + PCT_SVG + T('Get ' + DISC + '% off on price difference', 'خصم ' + N(DISC) + '٪ على فرق السعر') + '</p>' : '';
@@ -3721,6 +3720,21 @@ window.__U = () => U;   // for debugging
 window.__uCtx = () => {
   const from = i => !!(OEV[i] && OEV[i].sentBy), qr = /^o(\d+)_/.exec(U.qrSel || '');
   return { U, hidden: u3Hidden('mt'), ci: ciOn(), addOnly: addOnly(), evFrom: from(OEV[U.ev] ? U.ev : 0), anyFrom: OEV.some(o => o.isNew && o.sentBy), qrFrom: !!qr && from(+qr[1]) };
+};
+// Homepage V2 (js/home-stage.js) reads the bookings here, so its card and the Bookings tab can never differ. off and phase also set: the stage picked for Home moves a booking's day
+window.UBOOKS = {
+  ids: () => bkBooks(),
+  off: (id, n) => { if (n != null && BOOKS[id]) BOOKS[id].off = n; return BOOKS[id] && BOOKS[id].off; },
+  phase: v => { if (v && v !== U.phase) { U.phase = v; reconcileSel(); save(); syncPanel(); } return U.phase; },
+  open: id => switchBook(id), qr: id => (id ? (U.qrSel = id) : U.qrSel), pass: i => { U.aq = i; }, cat: (k, from) => { U.cat = k; U.u3from = from; },   // add-ons opened from Home: which category, and where the cross goes back to
+  list: () => bkBooks().map(id => withBook(id, () => {
+    const e = EV(), up = showBanner() ? eligNow() : [], price = k => { const x = EXTRAS.find(a => a.id === k); return adnOn() && x ? x.price : 0; };
+    return { id, title: e.title, short: e.short, img: e.img, off: e.off, dm: e.dm, time: e.time, end: e.end, venue: e.venue, gate: gateTime(e.time),
+      tickets: RANK.slice().reverse().flatMap(f => U.tickets.filter(t => t.tier === f)).map(t => ({ id: t.id, tier: t.tier, name: tname(t.tier), seat: t.seat, paid: t.paid, gate: (nsOf(t) || {}).gate, inner: (nsOf(t) || {}).inner })),
+      sent: sentRecs('my', 0).map(r => ({ name: r.who.name.split(' ')[0] === 'Anyone' ? 'someone' : r.who.name.split(' ')[0], n: r.tickets.length, st: r.st })),
+      addons: U.addons.map((a, i) => ({ i, park: xById(a.xid) && xById(a.xid).cat === 'parking', at: (xById(a.xid) || {}).at })),
+      upg: up.length ? { n: up.length, from: Math.min(...up.flatMap(t => RANK.filter(k => TIERS[k].rank > TIERS[t.tier].rank && left(k) > 0).map(k => diff(t.tier, k).price))) } : null, parkPrice: price('park'), foodPrice: price('snack') };
+  })),
 };
 const flowSec = document.querySelector('#side [data-sec="flows"]'); if (flowSec) flowSec.hidden = false;
 syncFlows.last = null; renderFlows(); syncPanel();

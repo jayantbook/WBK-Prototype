@@ -127,9 +127,9 @@
 [dir="rtl"] #screen .u3-mtban .bc-pill>svg,#screen[dir="rtl"] .u3-mtban .bc-pill>svg{transform:scaleX(-1)}
 
 /* ---------- Tickets page header, "Strip" version (user's reference): DS3 type styles and colour tokens only ---------- */
-#screen.u-strip:has(#mtHero) .hdr .ttl{opacity:1;transform:none;display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font-size:15px;line-height:22px;font-weight:600;letter-spacing:.1875px;color:var(--content-primary)}   /* DS3 body bold */
-#screen.u-strip:has(#mtHero) .hdr .mid{min-width:0;flex-direction:column;justify-content:center}
-#screen.u-strip .hdr .mts-n{text-align:center;font-size:12px;line-height:16px;font-weight:400;color:var(--content-secondary)}   /* DS3 caption 1 */
+#screen.u-strip:has(#mtHero) .hdr .ttl{opacity:1;transform:none;display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start;font-size:15px;line-height:22px;font-weight:600;letter-spacing:.1875px;color:var(--content-primary)}   /* DS3 body bold */
+#screen.u-strip:has(#mtHero) .hdr .mid{min-width:0;flex-direction:column;justify-content:center;align-items:flex-start;text-align:start;padding-inline-start:4px}   /* name and ticket count start next to Back */
+#screen.u-strip .hdr .mts-n{text-align:start;font-size:12px;line-height:16px;font-weight:400;color:var(--content-secondary)}   /* DS3 caption 1 */
 .u-strip #ubody>.mt-hero.mt-strip{display:block;position:relative;padding:0 0 4px}
 .u-strip #ubody>.mt-strip>img.ub-art{position:absolute;z-index:0;left:0;top:-122px;width:100%;height:190px;margin:0;border-radius:0;object-fit:cover;opacity:.26;filter:blur(14px) saturate(1.2);pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,black 35%,transparent);mask-image:linear-gradient(to bottom,black 35%,transparent)}
 .u-strip .mts{position:relative;z-index:1;display:flex;margin:0;padding:16px 0;overflow-x:auto;scrollbar-width:none;background:color-mix(in srgb,var(--bg-primary) 50%,transparent);border-block:1px solid var(--border-tertiary);-webkit-mask-image:linear-gradient(to right,black calc(100% - 20px),transparent);mask-image:linear-gradient(to right,black calc(100% - 20px),transparent)}
@@ -137,7 +137,7 @@
 .u-strip .mts{cursor:grab}
 .u-strip .mts.dragging{cursor:grabbing}
 [dir="rtl"] .u-strip .mts{-webkit-mask-image:linear-gradient(to left,black calc(100% - 20px),transparent);mask-image:linear-gradient(to left,black calc(100% - 20px),transparent)}
-.u-strip .mts-c{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 16px;white-space:nowrap}
+.u-strip .mts-c{flex:none;display:flex;flex-direction:column;align-items:flex-start;text-align:start;gap:4px;padding:0 16px;white-space:nowrap}
 .u-strip .mts-c:first-child{padding-inline-start:20px}
 .u-strip .mts-c:last-child{padding-inline-end:20px}
 .u-strip .mts-c+.mts-c{border-inline-start:1px solid var(--border-tertiary)}

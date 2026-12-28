@@ -105,7 +105,7 @@ V.rdone = () => {
 const bsheet = (title, text, yes, yesL, no, noL) => `<div class="dim"><div class="bs" role="dialog" aria-labelledby="rsT">${grab}<div class="ico">${ic.warnBig}</div><h3 id="rsT">${title}</h3><p>${text}</p>
   <div class="foot"><button class="btn ${yes === 'rs-notify' ? 'pink' : 'light'}" data-a="${yes}">${yesL}</button><button class="btn" data-a="${no}">${noL}</button></div></div></div>`;
 // why the ticket can't be listed: only the real reason, with the action that fits it (Docs/resale-availability-spec.md)
-const bsheetL = (title, text, btns) => `<div class="dim"><div class="bs" role="dialog" aria-labelledby="rsT">${grab}<div class="ico">${ic.warnBig}</div><h3 id="rsT">${title}</h3><p>${text}</p>
+const bsheetL = (title, text, btns, cls) => `<div class="dim"><div class="bs${cls ? ' ' + cls : ''}" role="dialog" aria-labelledby="rsT">${grab}<div class="ico">${ic.warnBig}</div><h3 id="rsT">${title}</h3><p>${text}</p>
   <div class="foot">${btns.map(([a, l, pink], i) => `<button class="btn${pink === 'on' ? ' al-btn al-on' : pink ? ' pink' : i ? '' : ' light'}${a === 'rs-notify' && pink !== 'on' ? ' al-btn' : ''}" data-a="${a}"${a === 'rs-notify' ? ` aria-pressed="${pink === 'on'}"` : ''}>${l}</button>`).join('')}</div></div></div>`;   // as the other sheets: main button first, the second one plain
 const NOT_NOW = ['rs-back', 'Not now'], GOT = ['rs-back', 'Got it'];
 // Notify me / Alert on: the same alert as DS3 (resellAlert in wbk.tu.v1). Tap Notify me: it turns into Alert on (pink border, dark pink fill,
@@ -145,7 +145,7 @@ const IF_ORG = 'If the organiser opens resell', ifOrg = () => RX().min ? 'If res
 V.ralert = () => V.preview() + (notYet() ? alertSheet(RX().min || RX().t === 'def' ? 'When resell opens' : IF_ORG, 'Then you can list your ticket for resell.', 'rs-back', 'rs-alertoff') : '');
 V.rclosed = () => {
   const r = RX(), why = S().rsBought ? 'resale' : r.why;
-  const one = (t, p, b) => V.preview() + bsheetL(t, p, b);
+  const one = (t, p, b, c) => V.preview() + bsheetL(t, p, b, c);
   if (r.t === 'off') return one('Resell isn’t available', 'The organiser doesn’t allow resell for this event. Your ticket is still valid.', [GOT]);
   // minimum effort: one sheet for every ticket that can't be resold (the same as DS3, js/resale-setup.js resellSheet)
   if (r.min && why !== 'ev') return V.preview() + `<div class="dim"><div class="bs rs-bought" role="dialog" aria-labelledby="rsT">${grab}<div class="ico">${ic.warnBig}</div><h3 id="rsT">This ticket can’t be resold</h3><p>This can happen when:</p>
@@ -154,8 +154,8 @@ V.rclosed = () => {
   if (why === 'gift') return one('This ticket can’t be resold', 'It was a gift from the organiser, and gifts can’t be resold. Your ticket is still valid.', [GOT]);
   if (why === 'resale') return one('This ticket can’t be resold', 'You bought it on resell, and the organiser doesn’t allow it to be resold again. Your ticket is still valid.', [GOT]);
   if (why === 'refund') return one('Your refund is in progress', 'You can’t resell this ticket while your refund request is open.', [['rs-refund', 'View refund', 1], GOT]);
-  if (r.t === 'def') return one('Resell isn’t open yet', alertLine('Resell opens when more tickets for this event sell. Your ticket is still valid.'), notifyBtns(NOT_NOW));
-  return one('Resell isn’t open yet', alertLine('The organiser hasn’t opened resell for this event. Your ticket is still valid.'), notifyBtns(NOT_NOW));
+  if (r.t === 'def') return one('Resell isn’t open yet', alertLine('Resell opens when more tickets for this event sell. Your ticket is still valid.'), notifyBtns(NOT_NOW), 'rs-ask');
+  return one('Resell isn’t open yet', alertLine('The organiser hasn’t opened resell for this event. Your ticket is still valid.'), notifyBtns(NOT_NOW), 'rs-ask');
 };
 // Resell tab (Figma: Resell tickets, "Resell tab - Logged in - Active lists", node 9112:13032).
 // Your lists: a sample earlier listing, then this booking's tickets you listed. Buy tickets: other fans' listings.
