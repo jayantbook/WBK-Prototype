@@ -148,5 +148,8 @@
 .h2-body .yah-sec .hx-h{text-transform:none;letter-spacing:-.11px;padding-bottom:14px}
 /* sidebar: css/upgrades.css hides every block of the left column it does not know (as css/design-switch.css does for .design-pick) */
 body[data-flow] #side .side-body>.in-sw.h2-pick.h2-pick{display:grid!important}
+/* Flow: Homepage V2 shows its own settings and nothing of Bookings or Cashless; no other flow shows them */
+body:not([data-pick="home"]) #side .in-sw.h2-pick.h2-pick.h2-pick,body[data-pick="home"] #uPanel,body[data-pick="home"] #side .in-sw.in-sw:has(#cardSw),body[data-pick="home"] .demo-link{display:none!important}
+#side .h2-pick>.h3-pick:first-child{margin-top:0}
 .h2-pick .seg{display:grid;grid-template-columns:1fr 1fr}
 .h2-pick .seg button{width:100%}

@@ -23,7 +23,8 @@
   let sub = 'upgrade'; try { sub = q.get('sub') || localStorage.getItem(SKEY) || 'upgrade'; } catch (e) { sub = q.get('sub') || 'upgrade'; }
   if (!SUBS.some(s => s[0] === sub)) sub = 'upgrade';
   subSel.value = sub; if (window.enhanceSelect) window.enhanceSelect(subSel);
-  const isBk = () => flowSel && flowSel.value === 'upgrade';
+  const isHv = () => !!flowSel && flowSel.value === 'home';   // Homepage V2: the Bookings pages in DS3, without the Bookings settings
+  const isBk = () => flowSel && (flowSel.value === 'upgrade' || isHv());
   // Profile has its own sub-flow list; the dropdown shows the list that belongs to the selected flow
   const WSUBS = [['wallet', 'Wallet']];
   const isWl = () => flowSel && flowSel.value === 'wallet';
@@ -54,15 +55,15 @@
   let bkHome = true, byTab = false;   // every Bookings sub flow starts on the webook home page
   const exHome = () => design === 'existing' && (isWl() || (isBk() && bkHome));
   const atHome = () => !frame && typeof S !== 'undefined' && ['vhome', 'discover'].includes(S.screen);
-  const tp = () => isBk() && sub === 'sendtp';
+  const tp = () => isBk() && !isHv() && sub === 'sendtp';
   // Send and Resell use the plain booking; only Ticket Upgrades loads the upgrade one (?up=1)
   let exScreen = 'details';   // 'bookings' while the Bookings tab of the bottom bar is being opened
   const exSrc = () => 'existing/index.html' + (!isBk() ? '' : (sub === 'sendtp' ? '?tp=1&' : sub === 'resell' ? '?rs=1&' : sub === 'send' ? '?' : '?up=1&') + 'screen=' + exScreen) + (DEMO ? '&demo=resell&who=' + (q.get('who') || '') : '');
-  const showSub = () => { fillSubs(); subBox.hidden = !isBk() && !isWl(); };
+  const showSub = () => { fillSubs(); subBox.hidden = (!isBk() && !isWl()) || isHv(); };
   // take the revamped phone to the start of the chosen sub-flow
-  const goRevamped = () => { if (design === 'revamped' && isBk() && window.uSubflow) window.uSubflow(sub); };
+  const goRevamped = () => { if (design === 'revamped' && isBk() && window.uSubflow) window.uSubflow(isHv() ? 'upgrade' : sub); };
   // Cashless has no existing version: it is always revamped and the Design switch is hidden
-  const revampedOnly = () => !!flowSel && flowSel.value === 'cashless';   // Resell has both designs too
+  const revampedOnly = () => !!flowSel && (flowSel.value === 'cashless' || isHv());   // Resell has both designs too
   let wanted = 'revamped';
   function apply(v) {
     introAfter = null;
@@ -72,7 +73,7 @@
     pick.hidden = revampedOnly();
     cardBox.hidden = !(design === 'existing' && tp()); showCard();
     document.body.dataset.design = isWl() ? 'revamped' : design;
-    document.body.dataset.sub = sub;   // the home booking card shows for Ticket Upgrades only
+    document.body.dataset.sub = isHv() ? 'upgrade' : sub;   // the home booking card shows for Ticket Upgrades only
     document.body.dataset.pdesign = isWl() ? design : '';   // Profile only: the home is always DS3 (the existing home is gone, Dec 2026)
     pick.querySelectorAll('button[data-design]').forEach(b => { const on = b.dataset.design === design; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     if (design === 'existing' && !isWl() && !(isBk() && bkHome)) {

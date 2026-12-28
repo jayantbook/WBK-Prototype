@@ -1,7 +1,8 @@
 /* Homepage V2. Step 1, "Living here", is here; step 3, "Visiting", is js/home-visit.js (plan: Docs/Roadmaps/homepage-v2.md). Styles: css/home-v2.css
    A second version of the home page beside the current one. The current home (app.js discover, upgrades.js uhome) is not changed:
    this file is loaded last, wraps those two screens and the bottom bar, and hands back the current ones while the switch is on Current.
-   Switch: sidebar "Homepage" (Current first, the default), saved in wbk.home. Share link: ?home=v2.
+   Its own flow in the sidebar's Flow list (Homepage V2, ?flow=home; ?home=v2 alone opens it too). Its settings (Style, Person, Stage, Case) show
+   only there. Every other flow has the current home page.
    Phones inside the two-phone demos (embed, role, demo) always keep the current home.
    Explore is a view of the home screen (S.h2x), not a screen of its own, so Back, the design switch and the tabs work as they do on home.
    Real events (Six Kings, Tribute Night, Counter-Strike 2, Boulevard World, Wonder Garden) read their names, dates and prices from the
@@ -10,11 +11,12 @@
 (function () {
 'use strict';
 if (typeof SCREENS === 'undefined' || typeof S === 'undefined') return;
-const q = new URLSearchParams(location.search), KEY = 'wbk.home', CKEY = 'wbk.home.city';
+const q = new URLSearchParams(location.search), CKEY = 'wbk.home.city';
 if (q.get('embed') || q.get('role') || q.get('demo')) return;
 const load = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
-let on = (q.get('home') || load(KEY, 'current')) === 'v2';
+const inFlow = () => document.body.dataset.pick === 'home';   // Flow: Homepage V2 (js/upgrades.js)
+let on = inFlow();
 const CITIES = ['Riyadh', 'Jeddah'];
 let city = CITIES.includes(load(CKEY)) ? load(CKEY) : CITIES[0];
 let day = 'today';
@@ -366,22 +368,21 @@ window.updateIntroInfo = function () {
   box.innerHTML = '<span class="in-k">You are on</span><b>' + n[0] + '</b><p>' + n[1] + '</p><div class="in-rows"><div class="in-row"><span>Try</span><p>' + n[2] + '</p></div></div>';
 };
 
-// ---------- sidebar switch ----------
-const flow = document.querySelector('#side .flow-pick');   // right after Flow, above the design settings
+// ---------- sidebar settings ----------
+const flow = document.querySelector('#side .flow-pick');   // right after Flow
 if (flow) {
-  const p = document.createElement('div'); p.className = 'in-sw h2-pick';
-  p.innerHTML = '<span class="in-k">Homepage</span><div class="seg" role="group" aria-label="Homepage"><button type="button" data-home="current">Current</button><button type="button" data-home="v2">V2</button></div>';
-  flow.after(p);
-  const lookShow = window.H2LOOK ? H2LOOK.control(p) : () => {};
-  const tripShow = window.H2TRIP ? H2TRIP.control(p) : () => {};
-  const stageShow = window.H2STAGE ? H2STAGE.control(p) : () => {};
-  const caseShow = window.H2CASE ? H2CASE.control(p) : () => {};
-  const show = () => p.querySelectorAll('[data-home]').forEach(b => { const y = (b.dataset.home === 'v2') === on; b.classList.toggle('on', y); b.setAttribute('aria-pressed', y); });
-  p.addEventListener('click', e => { const b = e.target.closest('button[data-home]'); if (!b || (b.dataset.home === 'v2') === on) return;
-    on = b.dataset.home === 'v2'; save(KEY, b.dataset.home); S.h2x = 0; show(); stageShow(); tripShow(); caseShow(); lookShow();
-    const u = new URL(location.href); if (on) u.searchParams.set('home', 'v2'); else u.searchParams.delete('home'); history.replaceState(null, '', u);   // the address is the share link
-    draw(); if (['discover', 'uhome'].includes(S.screen)) toTop(); });
-  show();
+  const p = document.createElement('div'); p.className = 'in-sw h2-pick'; flow.after(p);   // only in the Homepage V2 flow (css/home-v2.css)
+  const shows = [window.H2LOOK, window.H2TRIP, window.H2STAGE, window.H2CASE].filter(Boolean).map(x => x.control(p));
+  // the Flow list turns the page on and off. The address follows, so it stays the share link
+  const PAR = ['style', 'mode', 'trip', 'from', 'to', 'origin', 'stage', 'event', 'case']; let kept = {};
+  const sel = document.getElementById('flowSel');
+  if (sel) sel.addEventListener('change', () => {
+    const y = inFlow(), u = new URL(location.href), s = u.searchParams;
+    if (y === on) { if (s.has('flow') && !document.documentElement.dataset.lock) { s.set('flow', sel.value); history.replaceState(null, '', u); } return; }   // between the other flows: only keep the address right
+    on = y; S.h2x = 0; s.set('flow', sel.value); s.delete('home');
+    if (y) Object.keys(kept).forEach(k => s.set(k, kept[k])); else { kept = {}; PAR.forEach(k => { if (s.has(k)) { kept[k] = s.get(k); s.delete(k); } }); }
+    history.replaceState(null, '', u); shows.forEach(f => f()); draw();
+  });
 }
 if (window.H2CASE) H2CASE.start();
 if (window.H2STAGE) H2STAGE.sync();
