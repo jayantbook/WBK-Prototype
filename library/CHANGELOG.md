@@ -2,6 +2,9 @@
 
 Newest first. The librarian adds an entry for every registry change.
 
+## 2026-12-28
+- QR block: a real, scannable code with solid squares and no animation, drawn by `js/qr-code.js` in both designs. The dots, the reveal, the scan line (.qr-sweep) and the Live QR setting are gone.
+
 ## 2026-12-07
 - Token docs updated (Developer, shared changes): weights are 400 / 600 / 700 / 900 only (--fw-regular and --fw-medium 400, --fw-semibold 600, --fw-bold 700); --u3-border-tertiary / -dimmed equal --border-tertiary 10% / --border-dimmed 5%; sheet scrim is --overlayer 70%; tab bar veil 90% on touch screens. Entries: Colour tokens, Type scale, Elevation, Bottom tab bar; AI-GUIDE token rules.
 

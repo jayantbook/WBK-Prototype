@@ -17,7 +17,7 @@ const Z = { front: 3, next: 2, prev: 1, back: 0 };
 function place(cards, at) {
   const n = cards.length;
   cards.forEach((c, i) => { const d = (i - at + n) % n, pos = posOf(d, n);
-    c.dataset.pos = pos; c.style.transform = c.style.filter = c.style.zIndex = c.style.opacity = ''; c.classList.remove('is-up', 'is-out', 'is-rev');
+    c.dataset.pos = pos; c.style.transform = c.style.filter = c.style.zIndex = c.style.opacity = ''; c.classList.remove('is-up', 'is-out');
     if (pos === 'front') c.removeAttribute('aria-hidden'); else c.setAttribute('aria-hidden', 'true');
     c.querySelectorAll('[tabindex],button').forEach(b => { b.tabIndex = pos === 'front' ? 0 : -1; }); });
 }
@@ -48,7 +48,7 @@ function wire(car) {
     const land = () => { at = to; last[key] = cards[at].dataset.id; car.classList.remove('is-moving', 'is-tucking'); place(cards, at); if (then) then(); };
     if (calm()) { land(); up.animate([{ opacity: .3 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' }); return; }   // reduced motion: a short fade, nothing travels
     const w = out.offsetWidth, ms = v ? Math.max(170, Math.min(OUT, (WAY * w - Math.abs((drag0 || {}).dx || 0)) / Math.abs(v))) : OUT; drag0 = null;   // a fast throw leaves faster
-    car.style.setProperty('--out', ms + 'ms'); car.classList.add('is-moving'); up.classList.add('is-up', 'is-rev'); out.classList.add('is-out');   // is-rev: its QR opens up from the centre (css/qr-live.css)
+    car.style.setProperty('--out', ms + 'ms'); car.classList.add('is-moving'); up.classList.add('is-up'); out.classList.add('is-out');
      void car.offsetWidth;
     up.style.zIndex = 3; out.style.zIndex = 4; behind(up, step, 1); up.style.opacity = 1;
     out.style.transform = 'translateX(' + dir * WAY * 100 + '%) rotate(' + dir * 12 + 'deg)';
@@ -71,7 +71,7 @@ function wire(car) {
     const step = dx < 0 ? 1 : -1, p = Math.min(1, Math.abs(dx) / (drag.w * .6)), up = card(step), other = card(-step);
     card(0).style.zIndex = 4; card(0).style.transform = 'translateX(' + dx + 'px) rotate(' + dx / drag.w * 10 + 'deg)';
     if (other !== up && other !== card(0)) { other.style.zIndex = 2; behind(other, -step, 0); }
-    up.style.zIndex = 3; behind(up, step, p); up.style.opacity = 1; up.classList.add('is-up'); if (other !== up && other !== card(0)) other.classList.remove('is-up'); drag.dx = dx;   // is-up: its live QR text fades in (css/qr-live.css)
+    up.style.zIndex = 3; behind(up, step, p); up.style.opacity = 1; up.classList.add('is-up'); if (other !== up && other !== card(0)) other.classList.remove('is-up'); drag.dx = dx;
   };
   const end = e => {
     if (!drag || e.pointerId !== drag.id) return;

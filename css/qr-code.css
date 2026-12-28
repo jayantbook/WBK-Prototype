@@ -1,0 +1,3 @@
+/* QR codes (js/qr-code.js): solid, still, and with white around them. Nothing may move over a code or cover it, so it scans from far away */
+#phone .u-tdark .mt2-card.tp-card .mt2-qr{padding-top:var(--sp-1)}   /* with the 16px under the tier name: 20px above the QR, as at its sides (Light has a coloured band, so it takes the full 20px) */
+.qrwrap .qrbox{z-index:1}   /* Show QR to pay: the card's shine passes behind the code */
