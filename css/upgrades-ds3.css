@@ -714,8 +714,6 @@
 .u3-pick__head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px;margin-bottom:8px}
 .u3-pick__head h2{margin:0}
 .u3-pick__list{padding:0 16px;border-radius:16px;box-shadow:inset 0 0 0 .5px var(--u3-border-tertiary);background:var(--u3-bg-glow)}
-.u3-pick.is-other .u3-pick__list,.u3-pick.is-cant .u3-pick__list{background:transparent;box-shadow:inset 0 0 0 .5px var(--u3-border-tertiary)}
-.u3-pick.is-other .u3-pick__list{opacity:.6}   /* still tappable: it starts a new selection */
 /* the ticket picker is neutral too (user's request): grey tier badges and a white tick box instead of tier colour and pink */
 /* picker badges keep their tier colour (687-689) */
 .u3-pick .u3-check.is-on{background:var(--content-primary);color:var(--content-inverse)}
@@ -921,8 +919,6 @@
 .u3-tnc{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;font-size:13px;line-height:20px;letter-spacing:.13px;color:var(--u3-content-secondary)}
 .u3-tnc li{padding-inline-start:16px;position:relative}
 .u3-tnc li::before{content:"";position:absolute;inset-inline-start:2px;top:7px;width:4px;height:4px;border-radius:50%;background:var(--u3-content-tertiary,var(--u3-content-secondary))}
-.u3-pick .u3-pick__sub{margin:0 20px 12px 0;padding:0}
-.u3-pick__head:has(+ .u3-pick__sub){margin-bottom:2px}
 
 /* upgrade receipt email: Total paid label 17/700 (amount uses .u3-t-title-section) */
 .u3-mail .u-paidline>.u3-t-body-l-bold{font-weight:700}

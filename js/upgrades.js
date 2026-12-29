@@ -6,22 +6,22 @@
 const KEY = 'wbk.tu.v1', ORDER = 'EWC-482913';
 const RANK = ['ga1', 'prem', 'vip'];
 const TIERS = {
-  ga1: { rank: 1, price: 500, left: 120, name: ['GA1', 'GA1'], cap: ['Standing, general admission', 'وقوف، دخول عام'], inc: ['entry', 'stand'] },
-  prem: { rank: 2, price: 950, left: 12, name: ['Premium', 'بريميوم'], cap: ['Reserved seats and lounge', 'مقاعد محجوزة وصالة'], inc: ['entry', 'seat', 'fan', 'lounge', 'gift'], about: 'A reserved seat in the lower bowl. You get access to the Fan Zone and the Premium lounge. A welcome pack is included.' },
-  vip: { rank: 3, price: 1650, left: 6, name: ['VIP', 'VIP'], cap: ['Front row, all access', 'الصف الأول، وصول كامل'], inc: ['entry', 'seat', 'fan', 'hall', 'lounge', 'fast', 'meal', 'front', 'gift'], about: 'Front-row seats and every perk at this event. Enter faster through the fast-track lane. Relax in the Premium lounge and the Esports Hall. Your meal combo and welcome pack are included.' },
+  ga1: { rank: 1, price: 500, left: 120, name: ['GA1', 'GA1'], cap: ['General admission, standing', 'وقوف، دخول عام'], inc: ['entry', 'stand'] },
+  prem: { rank: 2, price: 950, left: 12, name: ['Premium', 'بريميوم'], cap: ['Closer to the stage, with a lounge', 'أقرب إلى المسرح مع صالة'], inc: ['entry', 'seat', 'fan', 'lounge', 'gift'], about: 'Your zone is closer to the stage. Relax in the Premium lounge and visit the Fan Zone. A welcome pack is included.' },
+  vip: { rank: 3, price: 1650, left: 6, name: ['VIP', 'VIP'], cap: ['In front of the stage, all access', 'أمام المسرح، وصول كامل'], inc: ['entry', 'seat', 'fan', 'hall', 'lounge', 'fast', 'meal', 'front', 'gift'], about: 'Your zone is right in front of the stage. Enter faster through the fast-track lane. Relax in the Premium lounge and the Esports Hall. Your meal combo and welcome pack are included.' },
 };
 const TUI = {
-  ga1: { area: 'General admission', loc: 'CS2 Arena · Row J', art: 'GA1', seat: 'Upper tier', entry: 'Gate B', note: '' },
-  prem: { area: 'Lower bowl', loc: 'Lower L2 · Row C', art: 'PREMIUM', seat: 'Lower bowl', entry: 'Fast-track', note: '' },
-  vip: { area: 'Front row', loc: 'Front F1 · Row A', art: 'VIP', seat: 'Front row', entry: 'Fast-track', note: 'Front-row seats' },
+  ga1: { area: 'General admission', loc: 'Gate B', art: 'GA1', seat: 'Back', entry: 'Gate B', note: '' },
+  prem: { area: 'Closer to the stage', loc: 'Gate C', art: 'PREMIUM', seat: 'Middle', entry: 'Gate C', note: '' },
+  vip: { area: 'In front of the stage', loc: 'Gate A', art: 'VIP', seat: 'Front', entry: 'Gate A, fast-track', note: 'In front of the stage' },
 };
 const ATTR = [
-  ['Seat', t => TUI[t].seat, 'txt'],
+  ['Zone', t => TUI[t].seat, 'txt'],
   ['Entry', t => TUI[t].entry, 'txt'],
   ['Other zones', t => TIERS[t].inc.includes('fan') || TIERS[t].inc.includes('hall'), 'ck'],
   ['Lounge, food and drinks', t => TIERS[t].inc.includes('lounge') || TIERS[t].inc.includes('meal'), 'ck'],
   ['Welcome pack', t => TIERS[t].inc.includes('gift'), 'ck'],
-  ['Front-row view', t => TIERS[t].inc.includes('front'), 'ck'],
+  ['In front of the stage', t => TIERS[t].inc.includes('front'), 'ck'],
 ];
 const PERKS = {
   entry: ['Event entry', 'دخول الفعالية'], stand: ['Standing area', 'منطقة الوقوف'], seat: ['Reserved seating', 'مقعد محجوز'],
@@ -36,8 +36,8 @@ const EXTRAS = [
   { id: 'hall', s: 'Esports Hall and the team showcase', cat: 'zones', scope: 'pt', price: 90, live: 1, d: ['Walk through the Esports Hall and the team showcase.', 'جولة في قاعة الرياضات الإلكترونية ومعرض الفرق.'] },
   { id: 'lounge', s: 'Seating, snacks and drinks', cat: 'premium', scope: 'pt', price: 220, live: 1, d: ['Seating, snacks and drinks in the Premium lounge.', 'جلسات ووجبات خفيفة ومشروبات في صالة بريميوم.'] },
   { id: 'fast', s: 'Skip the queue at your gate', cat: 'premium', scope: 'pt', price: 70, live: 1, d: ['Skip the queue at your gate with the fast-track lane.', 'تجاوز الطابور عند بوابتك عبر المسار السريع.'] },
-  { id: 'meal', s: 'Main, side and drink, brought to your seat', cat: 'food', scope: 'pt', price: 55, live: 1, d: ['One main, one side and a drink at any food court.', 'وجبة رئيسية وطبق جانبي ومشروب في أي منطقة مطاعم.'] },
-  { id: 'snack', s: 'A snack and a drink, brought to your seat', cat: 'food', scope: 'pt', price: 35, live: 1, d: ['A snack and a drink voucher, redeem at any kiosk.', 'قسيمة وجبة خفيفة ومشروب تُستخدم في أي كشك.'] },
+  { id: 'meal', s: 'Main, side and drink, at any food court', cat: 'food', scope: 'pt', price: 55, live: 1, d: ['One main, one side and a drink at any food court.', 'وجبة رئيسية وطبق جانبي ومشروب في أي منطقة مطاعم.'] },
+  { id: 'snack', s: 'A snack and a drink, at any kiosk', cat: 'food', scope: 'pt', price: 35, live: 1, d: ['A snack and a drink voucher, redeem at any kiosk.', 'قسيمة وجبة خفيفة ومشروب تُستخدم في أي كشك.'] },
   { id: 'park', s: 'One car, next to Gate 3', at: 'Gate 3', cat: 'parking', scope: 'po', price: 80, limit: 2, d: ['One car, general parking next to Gate 3. Per car.', 'سيارة واحدة في موقف عام بجوار البوابة ٣. لكل سيارة.'] },
   { id: 'parkv', s: 'One car, by the VIP entrance', at: 'VIP entrance', cat: 'parking', scope: 'po', price: 150, limit: 1, sold: 1, d: ['One car, VIP parking by the VIP entrance.', 'سيارة واحدة في موقف VIP عند مدخل VIP.'] },
   { id: 'jersey', s: 'Official team jersey, collect at the venue store', cat: 'merch', scope: 'po', price: 220, limit: 3, d: ['Official EWC 26 team jersey, pick up at the venue store.', 'القميص الرسمي لفريق EWC 26، يُستلم من متجر الموقع.'] },
@@ -46,8 +46,12 @@ const EXTRAS = [
 const XCATS = [['all', 'All', 'الكل'], ['zones', 'Zones', 'المناطق'], ['parking', 'Parking', 'المواقف'], ['premium', 'Premium', 'بريميوم'], ['food', 'Food', 'الأطعمة'], ['merch', 'Merch', 'المنتجات الرسمية']];
 const xById = id => EXTRAS.find(x => x.id === id);
 
-const fresh0 = () => ({
-  lang: 'en', tstyle: 'neutral', tstV2: 1, tstV3: 1, tstV4: 1, tcol: 'tier', tcolV2: 1, tcolV3: 1, rvm: 'trash', phase: 'pre', stock: 'ok', pay: 'ok', msgM: 'open', cfgv: 'v2', tdet: 'para', confv: 'card', introv: 'steps', introV2: 1, sendIntro: 'once', upIntro: 'once', introOnce: 1, cardSend: 'optional',
+// "Tickets held" in Config: the Counter-Strike booking with more than one tier (default), or all in one
+let TMIX = 'multi';
+const oneTierTix = () => [1, 2, 3].map(i => ({ id: 't' + i, num: 'WBK-26-04127-0' + i, tier: 'ga1', kind: 'primary', seat: { blk: 'GA1', row: 12, seat: 13 + i }, paid: 500, qr: 41270 + i, extras: [] }));
+const fresh0 = () => Object.assign(fresh1(), { tmix: TMIX }, TMIX === 'one' ? { tickets: oneTierTix() } : null);
+const fresh1 = () => ({
+  lang: 'en', tstyle: 'neutral', tstV2: 1, tstV3: 1, tstV4: 1, tcol: 'tier', tcolV2: 1, tcolV3: 1, rvm: 'trash', phase: 'pre', stock: 'ok', pay: 'ok', msgM: 'open', cfgv: 'v3', cfgV3: 1, tdet: 'vis', tdetV2: 1, confv: 'card', introv: 'steps', introV2: 1, sendIntro: 'once', upIntro: 'once', introOnce: 1, cardSend: 'optional',
   himg: 'strip', himgV2: 1, himgV3: 1, himgV4: 1, bundle: 'tickets', banner: 'full', mtTab: 'tickets', tab: 'up', cat: 'all', so: {}, pd: {}, sold: {}, midDisc: false,
   tickets: [
     { id: 't1', num: 'WBK-26-04127-01', tier: 'ga1', kind: 'primary', seat: { blk: 'GA1', row: 12, seat: 14 }, paid: 500, qr: 41271, extras: [] },
@@ -63,7 +67,7 @@ let U = load();
 const INTRO_SEEN = { up: false, send: false };
 let INTRO_NEXT = null;   // where the upgrade explainer's button carries on to (home banner, one ticket)   // explainer sheets: shown once per session (page load), not saved with the rest of the prototype state
 if (!['square', 'banner', 'simple', 'strip'].includes(U.himg)) U.himg = 'strip';   // default header is Strip; unknown saved values fall back to it
-function load() { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.tickets) return Object.assign(fresh0(), j, { lang: 'en', paying: false }, (j.himgV4 ? {} : { himg: 'strip', himgV2: 1, himgV3: 1, himgV4: 1 }), j.tstV4 ? {} : { tstyle: 'neutral', tstV2: 1, tstV3: 1, tstV4: 1 }, j.tcolV3 ? {} : { tcol: 'tier', tcolV2: 1, tcolV3: 1 }, j.introV2 ? {} : { introv: 'steps', introV2: 1 }, j.introOnce ? {} : { sendIntro: 'once', introOnce: 1 }); if (j) return Object.assign(fresh0(), j, { lang: 'en', paying: false }); } catch (e) {} return fresh0(); }   // first visit: a two-phone demo saved only its own settings (the card choice, the resell setup), keep them
+function load() { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.tmix) TMIX = j.tmix; if (j && !j.cfgV3) Object.assign(j, { cfgv: 'v3', cfgV3: 1 }); if (j && !j.tdetV2) Object.assign(j, { tdet: 'vis', tdetV2: 1 }); if (j && j.tickets) return Object.assign(fresh0(), j, { lang: 'en', paying: false }, (j.himgV4 ? {} : { himg: 'strip', himgV2: 1, himgV3: 1, himgV4: 1 }), j.tstV4 ? {} : { tstyle: 'neutral', tstV2: 1, tstV3: 1, tstV4: 1 }, j.tcolV3 ? {} : { tcol: 'tier', tcolV2: 1, tcolV3: 1 }, j.introV2 ? {} : { introv: 'steps', introV2: 1 }, j.introOnce ? {} : { sendIntro: 'once', introOnce: 1 }); if (j) return Object.assign(fresh0(), j, { lang: 'en', paying: false }); } catch (e) {} return fresh0(); }   // first visit: a two-phone demo saved only its own settings (the card choice, the resell setup), keep them
 function save() { try { const c = Object.assign({}, U); delete c.paying; delete c._bv; delete c.evx; if (c.banner === 'collapsed') c.banner = 'full'; localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {} }
 const AR = () => U.lang === 'ar';
 const T = (en, ar) => (AR() ? ar : en);
@@ -85,9 +89,15 @@ const tname = t => TIERS[t].name[AR() ? 1 : 0];
 // ticket cards carry the ticket-shaped badge of the picker; a ticket with its own name gets that name's initials
 const tpBadge = t => u3Badge(t.tier).replace('>' + U3_CODE[t.tier] + '</span></span>', () => '>' + (t.tn ? t.tn.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() : U3_CODE[t.tier]) + '</span></span>');   // the ticket icon with its letters
 const tpName = (t, name) => tpBadge(t) + '<span>' + name + '</span>';
-const pname = k => (PERKS[k] || [k, k])[AR() ? 1 : 0];
+// Ticket upgrades run on events without seats (stakeholder call, Dec 2026): every tier is a zone with its own gate, no block, row or seat.
+// The other flows (Send, Resell, buying) keep the seats of their own sample bookings.
+const EMBED = !!new URLSearchParams(location.search).get('embed');
+const zoned = () => (document.body.dataset.sub || 'upgrade') === 'upgrade' && (EMBED || document.body.dataset.flow === 'upgrade') && new URLSearchParams(location.search).get('flow') !== 'tickets';
+const ZGATE = { ga1: 'B', prem: 'C', vip: 'A' }, ZBLK = { GA1: 'ga1', P: 'prem', V: 'vip' };
+const ZPERK = { seat: ['Zone closer to the stage', 'منطقة أقرب إلى المسرح'], front: ['Zone in front of the stage', 'منطقة أمام المسرح'] };
+const pname = k => ((zoned() && ((BOOKS[bookId()].zperk || {})[k] || ZPERK[k])) || PERKS[k] || [k, k])[AR() ? 1 : 0];
 const tixW = n => AR() ? (n === 1 ? 'تذكرة' : n === 2 ? 'تذكرتين' : n <= 10 ? N(n) + ' تذاكر' : N(n) + ' تذكرة') : n + (n === 1 ? ' ticket' : ' tickets');
-const seatTxt = s => AR() ? 'القسم ' + ltr(s.blk) + ' · الصف ' + ltr(s.row) + ' · المقعد ' + ltr(s.seat) : 'Block ' + s.blk + ' · Row ' + s.row + ' · Seat ' + s.seat;
+const seatTxt = s => zoned() && ZBLK[s.blk] ? T('Entry gate ', 'بوابة الدخول ') + ZGATE[ZBLK[s.blk]] : AR() ? 'القسم ' + ltr(s.blk) + ' · الصف ' + ltr(s.row) + ' · المقعد ' + ltr(s.seat) : 'Block ' + s.blk + ' · Row ' + s.row + ' · Seat ' + s.seat;
 // General tickets are not seated: gate and admits instead of block, row and seat (other events can opt in with t.ns)
 // event dates are always today or upcoming (computed from the current date, never hard-coded)
 const _DW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], _MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -103,10 +113,10 @@ const CS_AR = D_CS.toLocaleDateString('ar-u-ca-gregory', { weekday: 'long', day:
 const BOOKS = {
   cs: { title: 'Counter-Strike 2 · EWC 26', short: 'Counter-Strike 2', img: 'cs2.webp', off: 2, time: '4:00 PM', end: '11:30 PM', venue: 'Esports World Cup Arena, Riyadh', city: 'Riyadh, Saudi Arabia', order: 'EWC-482913', area: 'CS2 Arena · Row J',
     views: { ga1: 'assets/view-cs-ga1.webp', prem: 'assets/view-cs-prem.webp', vip: 'assets/view-cs-vip.webp' } },   // photos of the view from each section
-  mix: { title: 'AlUla vs Al Orobah · Matchday', short: 'AlUla vs Al Orobah', img: 'event-5.png', off: 5, time: '9:45 PM', end: '11:45 PM', venue: 'Prince Mohammed bin Abdulaziz Stadium, Madinah', city: 'Madinah, Saudi Arabia', order: 'MD-583021', area: 'Stadium · Row J',
-    tiers: { ga1: { price: 150, cap: ['General admission terrace', ''] }, prem: { price: 350, cap: ['Reserved seats and lounge', ''], inc: ['entry', 'seat', 'lounge', 'gift'] }, vip: { price: 800, cap: ['Halfway line, full hospitality', ''], inc: ['entry', 'seat', 'lounge', 'fast', 'meal', 'front', 'gift'] } }, noX: ['fan', 'hall', 'jersey', 'cap'] },
-  same: { title: 'Chris Brown & Usher Tribute Night', short: 'Tribute Night', img: 'event-2-dec.png', off: 4, time: '9:00 PM', end: '12:00 AM', venue: 'The Warehouse, JAX District, Riyadh', city: 'Riyadh, Saudi Arabia', order: 'WH-771204', area: 'Warehouse floor',
-    tiers: { ga1: { price: 200, cap: ['Standing floor', ''] }, prem: { price: 450, cap: ['Raised seating and lounge', ''], inc: ['entry', 'seat', 'lounge', 'gift'] }, vip: { price: 900, cap: ['Front tables, full service', ''], inc: ['entry', 'seat', 'lounge', 'fast', 'meal', 'front', 'gift'] } }, noX: ['fan', 'hall', 'jersey', 'cap'] },
+  mix: { title: 'AlUla vs Al Orobah · Matchday', short: 'AlUla vs Al Orobah', img: 'event-5.png', off: 5, time: '9:45 PM', end: '11:45 PM', venue: 'Prince Mohammed bin Abdulaziz Stadium, Madinah', city: 'Madinah, Saudi Arabia', order: 'MD-583021', area: 'Stadium', map: 'stadium', zarea: { prem: 'Side stands', vip: 'Halfway line' }, zperk: { seat: ['Side view of the pitch', ''], front: ['On the halfway line', ''] }, zshort: { seat: 'Side view' }, zseat: { ga1: 'Behind the goals', prem: 'Side stands', vip: 'Halfway line' },
+    tiers: { ga1: { price: 150, cap: ['General admission terrace', ''] }, prem: { price: 350, cap: ['Side stands, with a lounge', ''], about: 'Your zone runs along the side of the pitch. You get the Premium lounge and a welcome pack.', inc: ['entry', 'seat', 'lounge', 'gift'] }, vip: { price: 800, cap: ['Halfway line, full hospitality', ''], about: 'Your zone is on the halfway line. Enter faster through the fast-track lane. The lounge, your meal combo and a welcome pack are included.', inc: ['entry', 'seat', 'lounge', 'fast', 'meal', 'front', 'gift'] } }, noX: ['fan', 'hall', 'jersey', 'cap'] },
+  same: { title: 'Chris Brown & Usher Tribute Night', short: 'Tribute Night', img: 'event-2-dec.png', off: 4, time: '9:00 PM', end: '12:00 AM', venue: 'The Warehouse, JAX District, Riyadh', city: 'Riyadh, Saudi Arabia', order: 'WH-771204', area: 'Warehouse floor', map: 'club', zarea: { prem: 'Raised sides' }, zperk: { seat: ['Raised, with a clear view', ''] }, zshort: { seat: 'Raised view' }, zseat: { ga1: 'Standing floor', prem: 'Raised sides', vip: 'Front' },
+    tiers: { ga1: { price: 200, cap: ['Standing floor', ''] }, prem: { price: 450, cap: ['Raised sides, with a lounge', ''], about: 'Your zone is raised, at the sides of the floor. You get the Premium lounge and a welcome pack.', inc: ['entry', 'seat', 'lounge', 'gift'] }, vip: { price: 900, cap: ['In front of the stage, full service', ''], about: 'Your zone is right in front of the stage. Enter faster through the fast-track lane. The lounge, your meal combo and a welcome pack are included.', inc: ['entry', 'seat', 'lounge', 'fast', 'meal', 'front', 'gift'] } }, noX: ['fan', 'hall', 'jersey', 'cap'] },
 };
 const BOOK_IDS = ['cs', 'mix', 'same'];
 BOOKS.mine = Object.assign({}, BOOKS.cs, { order: 'EWC-500117' });   // Counter-Strike tickets bought in this prototype (empty until then)
@@ -131,7 +141,7 @@ function EV() {
 function applyBook() {
   const b = BOOKS[bookId()];
   Object.keys(TIERS).forEach(k => Object.assign(TIERS[k], TIERS_BASE[k], (b.tiers || {})[k]));
-  Object.keys(TUI).forEach(k => Object.assign(TUI[k], TUI_BASE[k], bookId() === 'cs' || isMine(bookId()) ? null : { loc: k === 'ga1' ? b.area : k === 'prem' ? 'Reserved · Row C' : 'Front · Row A' }));
+  Object.keys(TUI).forEach(k => Object.assign(TUI[k], TUI_BASE[k], bookId() === 'cs' || isMine(bookId()) ? null : Object.assign({ loc: 'Gate ' + ZGATE[k] }, b.zarea && b.zarea[k] ? { area: b.zarea[k] } : null, b.zseat ? { seat: b.zseat[k] } : null)));
   EXTRAS.splice(0, EXTRAS.length, ...XALL.filter(x => !(b.noX || []).includes(x.id)));
 }
 const BOOK_STATE = ['tickets', 'retired', 'addons', 'owned', 'orders', 'seatNo', 'sel', 'asg', 'al', 'sold', 'so', 'pd', 'xs', 'xo', 'banner', 'mtTab', 'u3n', 'u3stop', 'u3d', 'last', 'reveal', 'key', 'rev', 'rp', 'mode', 'cm', 'ts', 'midDisc', 'failWhy', 'qrSel', 'holdEnd', 'holdSeen', 'pickFrom', 'v2auto', 'rlist'];   // rlist: this booking's resale listings
@@ -162,10 +172,11 @@ function switchBook(id) {
 function withBook(id, fn) { const cur = bookId(); switchBook(id); try { return fn(); } finally { switchBook(cur); } }
 const bookTickets = id => (id === bookId() ? U.tickets : ((U.books || {})[id] || freshBook(id)).tickets);
 
-const nsOf = t => t.ns || (t.tier === 'ga1' && t.ev === undefined ? { gate: (window.UBOOKS && UBOOKS.gateNow) || 'B', inner: '3', date: dShort(EV().d), fcfs: true } : null);
+const nsOf = t => t.ns || (t.ev === undefined && (t.tier === 'ga1' || zoned()) ? { gate: (t.tier === 'ga1' && window.UBOOKS && UBOOKS.gateNow) || ZGATE[t.tier], inner: '3', date: dShort(EV().d), fcfs: true } : null);
+const blkOf = t => (zoned() ? ['Zone', tname(t.tier)] : ['Block', t.seat.blk]);
 const tLabel = t => nsOf(t) ? (t.tn || tname(t.tier)) + ' · Not seated · ' + nsOf(t).date : (t.tn || tname(t.tier)) + ' · ' + (t.seat.blk === TIERS[t.tier].name[0] ? '' : 'Block ' + t.seat.blk + ' · ') + 'Row ' + t.seat.row + ' · Seat ' + t.seat.seat;
 const seatLtr = s => ltr(seatTxt0(s));
-const seatTxt0 = s => /^GA1$/i.test(s.blk) ? 'Not seated' : 'Block ' + s.blk + ' · Row ' + s.row + ' · Seat ' + s.seat;
+const seatTxt0 = s => zoned() && ZBLK[s.blk] ? 'Entry gate ' + ZGATE[ZBLK[s.blk]] : /^GA1$/i.test(s.blk) ? 'Not seated' : 'Block ' + s.blk + ' · Row ' + s.row + ' · Seat ' + s.seat;
 const track = (n, d) => { U.log.unshift(n + (d ? ' ' + d : '')); U.log.length = Math.min(U.log.length, 8); try { console.debug('[analytics]', n, d || ''); } catch (e) {} };
 
 // ---------- model ----------
@@ -427,13 +438,13 @@ const u3Tag = (kind, txt, size) => '<span class="u3-tag u3-tag--' + (size || 's'
 const U3_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const u3Day = () => (ciOn() ? 'today' : U3_DAYS[D_CS.getDay()]);
 const u3Lc = g => (/[A-Z]/.test(g.slice(1)) ? g : g[0].toLowerCase() + g.slice(1));   // keep proper names (Fan Zone) capitalised
-const u3Seats = (n, to) => n + ' ' + tname(to) + (n === 1 ? ' seat' : ' seats') + ' left';
+const u3Seats = (n, to) => n + ' ' + tname(to) + (n === 1 ? ' ticket' : ' tickets') + ' left';
 // what a tier adds over the ticket's own tier, most distinctive first (VIP leads with front row, Premium with the seat)
 const U3_PERK_ORDER = ['front', 'fast', 'hall', 'meal', 'seat', 'fan', 'lounge', 'gift', 'stand', 'entry'];
 const u3GainK = (f, to) => TIERS[to].inc.filter(k => !TIERS[f].inc.includes(k)).sort((a, b) => U3_PERK_ORDER.indexOf(a) - U3_PERK_ORDER.indexOf(b));
 const u3Gain = (f, to) => u3GainK(f, to).map(pname);
-const U3_SHORT = { seat: 'Reserved seat', fan: 'Fan Zone', lounge: 'Lounge access', gift: 'Welcome pack', front: 'Front row', fast: 'Fast-track entry', hall: 'Esports Hall', meal: 'Meal combo', stand: 'Standing area' };
-const u3Perks2 = (f, to) => u3GainK(f, to).slice(0, 2).map((k, i) => (i ? u3Lc(U3_SHORT[k] || pname(k)) : U3_SHORT[k] || pname(k))).join(', ');
+const U3_SHORT = { seat: 'Closer zone', fan: 'Fan Zone', lounge: 'Lounge access', gift: 'Welcome pack', front: 'In front of the stage', fast: 'Fast-track entry', hall: 'Esports Hall', meal: 'Meal combo', stand: 'Standing area' };
+const u3Perks2 = (f, to) => { const nm = k => (((BOOKS[bookId()].zperk || {})[k] || [])[0]) || U3_SHORT[k] || pname(k); return u3GainK(f, to).slice(0, 2).map((k, i) => (i ? u3Lc(nm(k)) : nm(k))).join(', '); };
 // tier card perk strip: what only this tier has, then "Everything in Premium" when the ticket starts below it
 const u3Below = (f, to) => RANK.filter(r => TIERS[r].rank < TIERS[to].rank && TIERS[r].rank > TIERS[f].rank);
 const u3Strip = (f, to) => { const lower = u3Below(f, to), base = lower.length ? lower[lower.length - 1] : f;
@@ -441,10 +452,10 @@ const u3Strip = (f, to) => { const lower = u3Below(f, to), base = lower.length ?
 // "2 GA1 tickets" when they share a tier, otherwise "2 tickets"
 const u3Who = list => (list.every(t => t.tier === list[0].tier) ? (list.length > 1 ? list.length + ' ' : '') + tname(list[0].tier) + (list.length > 1 ? ' tickets' : ' ticket') : tixW(list.length));
 // one source of offer content for every u3 surface: per target tier, the eligible tickets, live seats, the lowest real extra.
-// No offer when the window is closed or nothing is left, and never for tickets that were just upgraded.
+// No offer when the window is closed or nothing is left. A ticket that was upgraded counts again while a higher tier is left.
 function u3Offer(only) {
   if (!showBanner()) return null;
-  const el = U.tickets.filter(t => upgradable(t) && canUp(t) && !t.upg && (!only || t.id === only)); if (!el.length) return null;
+  const el = U.tickets.filter(t => upgradable(t) && canUp(t) && (!only || t.id === only)); if (!el.length) return null;
   const tiers = RANK.filter(to => el.some(t => TIERS[t.tier].rank < TIERS[to].rank)).map(to => {
     const es = el.filter(t => TIERS[t.tier].rank < TIERS[to].rank).sort((a, b) => TIERS[a.tier].rank - TIERS[b.tier].rank), lf = left(to);
     const ps = es.map(t => diff(t.tier, to)), min = Math.min(...ps.map(p => p.price)), k = Math.min(es.length, lf);
@@ -483,7 +494,7 @@ const u3Esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;
 // box empty, so after an ellipsis the gap before the dot can grow by up to one letter, as on iOS and Android.
 const u3Status = (kind, fact, ctx, id) => '<p' + (id ? ' id="' + id + '"' : '') + ' class="u3-hstat u3-hstat--' + kind + ' u3-t-caption-1">' + '<b dir="auto" class="u3-t-caption-1-bold u3-c1">' + fact + '</b> <span class="u3-hstat__ctx"><span class="u3-hstat__dot u3-c2" aria-hidden="true">·</span> <span class="u3-c2">' + ctx + '</span></span></p>';   // the spaces are never drawn between flex items; they keep the read-out "left Tue 1 Dec"
 // seats running low: one yellow "Few seats left" pill, shared by the home card and the tier cards
-const u3FewSeats = (cls, id) => '<span class="u3-seatsleft u3-t-caption-1-bold' + (cls ? ' ' + cls : '') + '"' + (id ? ' id="' + id + '"' : '') + '>' + wi('fire-1', 12) + 'Few seats left</span>';
+const u3FewSeats = (cls, id) => '<span class="u3-seatsleft u3-t-caption-1-bold' + (cls ? ' ' + cls : '') + '"' + (id ? ' id="' + id + '"' : '') + '>' + wi('fire-1', 12) + 'Few left</span>';
 const PCT_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9.2 9.2h.01M14.8 14.8h.01"/></svg>';
 // (2) My Tickets: the upgrade pill (user's references): gold tickets, the gold headline, one line under it and a chevron; the whole
 // pill opens the upgrades. The second line: seats running low first, then a running discount, otherwise the count and the extra
@@ -493,17 +504,17 @@ function u3MtBanner() {
   const best = o.min, from = !!best.vary || o.avail.length > 1, n = U.tickets.length;
   const price = (from ? T('From', 'من') + ' ' : '') + RP(best.min, 13);
   // drawn by the strip both designs share (js/upgrade-strip.js)
-  return UPSTRIP.html({ act: 'data-act="u_start"', title: T('Ticket upgrades available for you', 'ترقيات التذاكر متاحة لك'), price,
-    count: n === 1 ? T('Your ticket can upgrade', 'يمكنك ترقية تذكرتك') : T(o.n + ' of ' + n + ' tickets can upgrade', 'يمكنك ترقية ' + N(o.n) + ' من ' + tixW(n)),
+  return UPSTRIP.html({ act: 'data-act="u_start"', title: T(upHeadline(), 'ترقيات التذاكر متاحة لك'), price,
+    count: T(UPSTRIP.count(o.n, n), n === 1 ? 'يمكنك ترقية تذكرتك' : 'يمكنك ترقية ' + N(o.n) + ' من ' + tixW(n)),
     each: o.n === 1 ? T('extra', 'إضافية') : T('extra each', 'إضافية لكل تذكرة'),
-    off: o.disc ? T(o.disc + '% OFF', 'خصم ' + N(o.disc) + '٪') : '', low: o.low ? T('Only a few seats left', 'لم يتبق سوى مقاعد قليلة') : '' });
+    off: o.disc ? T(o.disc + '% OFF', 'خصم ' + N(o.disc) + '٪') : '', low: o.low ? T('Only a few upgrades left', 'لم يتبق سوى القليل') : '' });
 }
 // after a close on My Tickets: a passive Offer link line at the end of the list, so the way back stays
 const u3MtLine = () => (u3Offer() && u3Hidden('mt') ? '<div class="u3 u3-mtline"><button class="u3-offerline" data-act="u_start">' + wi('ticket-upgrade', 18) + '<span class="u3-offerline__label u3-t-body">See upgrade options</span></button></div>' : '');
 // (2b) Bookings tab and home card: the booking card's last row (the BookingListCard social-row slot), after a hairline
 function u3PeekRow(act) {
   if (!u3Offer()) return '';
-  return '<span class="u3 u3-peekrow" data-act="' + (act || 'u_start') + '">' + wi('ticket-upgrade', 24) + '<span class="u3-peek__text u3-t-body-s"><span class="u3-c1">' + (exDesign() ? (U.stock === 'low' ? 'Only a few seats left' : discOn() ? DISC + '% off the price difference' : 'Ticket upgrade available') : 'Ticket upgrade available') + '</span></span>' + lu('chevron-right', 18) + '</span>';
+  return '<span class="u3 u3-peekrow" data-act="' + (act || 'u_start') + '">' + wi('ticket-upgrade', 24) + '<span class="u3-peek__text u3-t-body-s"><span class="u3-c1">' + (exDesign() ? (U.stock === 'low' ? 'Only a few upgrades left' : discOn() ? DISC + '% off the price difference' : 'Ticket upgrade available') : 'Ticket upgrade available') + '</span></span>' + lu('chevron-right', 18) + '</span>';
 }
 // (3) Booking confirmed: Section title + Stacked container + Summary item rows, after the order
 function u3ConfOffer() {
@@ -517,8 +528,9 @@ function u3ConfOffer() {
     + '<div class="u3-offercard">' + rows + '<div class="u3-offercard__after"><span class="u3-t-body-s u3-c2">Decide now, or later in My&nbsp;Tickets.</span><button class="u3-btn u3-btn--primary u3-btn--s" data-act="u_start">See upgrades</button></div></div></section>';
 }
 // Navigation bar (Back, Help) and Page title for the flow screens; the event-day Prompt is chrome under the bar
-// DS3 Progress Bar, Steps: where the person is in the upgrade flow (Choose tickets only when the booking has more than one tier)
-const u3Steps = () => { const names = { upick: 'Choose tickets', ucfg: 'Choose your upgrade', uadd: 'Add-ons', urev: 'Review and pay' }, list = []; if (eligTiers().length > 1) list.push('upick'); list.push('ucfg'); if (u3AddStep()) list.push('uadd'); list.push('urev');
+// DS3 Progress Bar, Steps: where the person is in the upgrade flow (Choose a tier only when the booking holds more than one tier)
+const u3Steps = () => { const names = { uptier: 'Choose a tier', upick: 'Select tickets', ucfg: 'Choose your upgrade', uadd: 'Add-ons', urev: 'Review and pay' }, list = []; if (manyTiers()) list.push('uptier'); list.push('upick');   // always shown, with one ticket too (owner, 29 Dec)
+  list.push('ucfg'); if (u3AddStep()) list.push('uadd'); list.push('urev');
   const k = list.indexOf(S.screen); if (k < 0) return ''; return '<div class="u3 u3-steps" role="img" aria-label="Step ' + (k + 1) + ' of ' + list.length + ': ' + names[list[k]] + '">' + list.map((x, n) => '<span class="' + (n < k ? 'is-done' : n === k ? 'is-on' : '') + '"></span>').join('') + '</div>'; };
 const u3Hdr = o => { const h = hdr(o), p = h.lastIndexOf('</div>'); return h.slice(0, p) + u3Steps() + h.slice(p); };
 const HOLD_MS = 5 * 60 * 1000;   // how long the seats are held on Review and pay (prototype value)
@@ -549,6 +561,7 @@ function u3TierCard(to) {
   const price = '<span class="u3-tprice"><span class="u3-tprice__main"><span class="u3-tprice__line"><span class="u3-pricecol__now u3-t-title-section u3-c1">' + (vary ? '<span class="u3-pricecol__from u3-t-body-s u3-c2">From</span>' : '') + RP(min, 18) + '</span>'
     + (disc && !sold ? u3Sr('was ' + NF(minFull) + ' riyals') + '<s class="u3-tprice__was" aria-hidden="true">' + RP(minFull, 11) + '</s>' : '') + '</span><span class="u3-pricecol__unit u3-c2">extra per ticket</span></span>'
     + (disc && !sold || low ? '<span class="u3-tprice__pills">' + (disc && !sold ? '<span class="u3-tprice__off u3-t-caption-1-bold">' + disc + '% off</span>' : '') + low + '</span>' : '') + '</span>';
+  const pills = (disc && !sold ? '<span class="u3-tprice__off u3-t-caption-1-bold">' + disc + '% off</span>' : '') + low;   // the picture card keeps these on a row of their own
   // allocation: what this tier does for this group, in one sentence
   const grp = list => RANK.map(f => [f, list.filter(t => t.tier === f)]).filter(x => x[1].length).map(x => RP(diff(x[0], to).price, 11) + (x[1].length > 1 ? ' each for ' : ' for ') + x[1].length + ' ' + tname(x[0]));
   const goes = list => RANK.map(r => [r, list.filter(t => a[t.id] === r)]).filter(x => x[1].length).map(x => ' ' + (x[1].length === 1 ? 'Your ' + tname(x[1][0].tier) + ' ticket goes' : tixW(x[1].length) + ' go') + ' to ' + tname(x[0]) + '.').join('');
@@ -556,7 +569,7 @@ function u3TierCard(to) {
   const others = selT().filter(t => !el.includes(t));
   let alloc = '';
   if (!sold && !n) {
-    if (k < el.length) alloc = lf + (lf === 1 ? ' seat' : ' seats') + ' left for your ' + el.length + ' tickets. Your ' + u3Who(el.slice(0, k)) + (k > 1 ? ' move' : ' moves') + ' first.';
+    if (k < el.length) alloc = lf + ' left for your ' + el.length + ' tickets. Your ' + u3Who(el.slice(0, k)) + (k > 1 ? ' move' : ' moves') + ' first.';
     else if (vary) alloc = grp(el).join(', ') + '.';
     else if (el.length < all) alloc = 'For your ' + u3Who(el) + '.' + stays(others.filter(t => !a[t.id])) + goes(others.filter(t => a[t.id]));
   } else if (n) {
@@ -571,6 +584,11 @@ function u3TierCard(to) {
   const ctl = sold && !n ? '<span class="u3-soldpill">Sold out</span>'
     : !n ? '<button class="u3-add" data-act="u_tall" data-t="' + to + '" aria-pressed="false" aria-label="' + label + ' to ' + tname(to) + ', ' + NF(tot) + ' riyals extra">' + wi('plus-medium', 16) + '<span>' + label + '</span></button>'
     : '<button class="u3-add is-added" data-act="u_toff" aria-pressed="true" aria-label="' + tname(to) + ' added. Remove it">' + wi('checkmark-1', 16) + '<span>Added</span></button>';
+  if (U.tdet === 'vis') return '<article class="u3-tier uz-card' + (n ? ' is-on' : '') + (sold ? ' is-soldout' : '') + '" data-tier="' + to + '">' + uzView(to, 'View from ' + tname(to))
+    + '<div class="uz-card__hd"><div><button class="u3-tier__name u3-t-body-l-bold" data-act="u_tdet" data-f="' + el[0].tier + '" data-t="' + to + '" aria-label="' + tname(to) + ' details">' + tname(to) + wi('circle-info', 16) + '</button><p class="u3-tier__desc u3-t-body-s u3-c2">' + TIERS[to].cap[0].split(',')[0] + '</p></div>' + price.replace(/<span class="u3-tprice__pills">.*$/, '</span>') + '</div>'
+    + (notes || pills ? '<div class="u3-tier__notes">' + notes + pills + '</div>' : '') + uzGain(el[0].tier, to)
+    + (alloc ? '<div class="u3-tier__note">' + wi('ticket', 16) + '<p class="u3-tier__alloc u3-t-body-s u3-c1">' + alloc.trim() + '</p></div>' : '')
+    + (sold && !n ? '' : '<div class="u3-tier__act"><div class="u3-slot">' + ctl + '</div>' + sum + '</div>') + '</article>';
   return '<article class="u3-tier' + (n ? ' is-on' : '') + (sold ? ' is-soldout' : '') + '" data-tier="' + to + '">' + (notes ? '<div class="u3-tier__notes">' + notes + '</div>' : '')
     + '<div class="u3-tier__top"><span class="u3-tier__art" data-tier="' + to + '" aria-hidden="true">' + u3Badge(to) + '</span><div class="u3-tier__titles"><button class="u3-tier__name u3-t-body-l-bold" data-act="u_tdet" data-f="' + el[0].tier + '" data-t="' + to + '" aria-label="' + tname(to) + ' details">' + tname(to) + wi('circle-info', 16) + '</button><p class="u3-tier__desc u3-t-body-s u3-c2">' + TIERS[to].cap[0] + '</p>' + price + '</div></div>'
     + (u3Para(to) ? u3Para(to) : '<ul class="u3-perks">' + u3Strip(el[0].tier, to).sort((a, b) => b.startsWith('Everything in ') - a.startsWith('Everything in ')).map(g => '<li class="u3-t-body-s u3-c1' + (g.startsWith('Everything in ') ? ' is-all' : '') + '">' + wi('checkmark-1', 16) + '<span>' + g + '</span></li>').join('') + '</ul>')
@@ -597,12 +615,12 @@ const xThumb = (x, cls) => { const f = xById(x.id) || x; return '<span class="u-
 const u3XSub = l => RP(l.x.price, 11) + (l.x.scope === 'pt' ? ' per ticket' : l.x.cat === 'parking' ? ' per car' : ' per item');
 // (6) Review and pay: Order summary card in a Stacked container, Pay with (List item Select), Price lines
 // "Tier details" switch: the organiser's paragraph about the tier, or '' to show the perks list (also when a tier has no paragraph)
-const u3Para = t => U.tdet !== 'list' && TIERS[t].about ? '<p class="v2-about u3-t-body-s u3-c1">' + TIERS[t].about + '</p>' : '';
+const u3Para = t => U.tdet === 'para' && TIERS[t].about ? '<p class="v2-about u3-t-body-s u3-c1">' + TIERS[t].about + '</p>' : '';
 function u3Review() {
   const t = totals(), L = t.L, g = u3Moves(L.up);
   const full = g.reduce((s, x) => s + x.full, 0), off = L.up.reduce((s, l) => s + (l.full - l.price), 0), exs = L.ex.reduce((s, l) => s + l.price, 0);
   const vat = Math.round(t.total * 15 / 115 * 100) / 100;
-  const upRows = g.map(x => u3Line(u3Count(x.to, x.n), tname(x.from) + ' to ' + tname(x.to), tixW(x.n) + ' · ' + TUI[x.to].area, x.full, '<button class="u3-disc" data-act="u_tdet" data-f="' + x.from + '" data-t="' + x.to + '" aria-label="What ' + tname(x.to) + ' includes">' + wi('circle-info', 16) + '</button>')).join('<hr class="u3-row__rule">');
+  const upRows = g.map(x => u3Line(u3Count(x.to, x.n), tname(x.from) + ' to ' + tname(x.to), tixW(x.n) + ' · ' + (zoned() ? 'Gate ' + ZGATE[x.to] : TUI[x.to].area), x.full, '<button class="u3-disc" data-act="u_tdet" data-f="' + x.from + '" data-t="' + x.to + '" aria-label="What ' + tname(x.to) + ' includes">' + wi('circle-info', 16) + '</button>')).join('<hr class="u3-row__rule">');
   const exRows = L.ex.map(l => u3Line(xThumb(l.x), (l.n > 1 ? l.n + ' × ' : '') + pname(l.x.id), u3XSub(l), l.price)).join('<hr class="u3-row__rule">');
   const pl = (k, v, cls) => '<div class="u3-pline' + (cls ? ' ' + cls : '') + '"><span class="u3-t-body u3-c2">' + k + '</span><span class="u3-t-body u3-c1">' + v + '</span></div>';
   const pm = (k, mark, label) => '<button class="u3-pmrow' + (U.pm === k ? ' is-on' : '') + '" role="radio" aria-checked="' + (U.pm === k) + '" data-act="u_pm" data-k="' + k + '"><span class="u3-pmrow__mark">' + mark + '</span><span class="u3-pmrow__label u3-t-body u3-c1">' + label + '</span><span class="u3-radio' + (U.pm === k ? ' is-on' : '') + '" aria-hidden="true">' + (U.pm === k ? wi('checkmark-1', 14) : '') + '</span></button>';
@@ -613,7 +631,7 @@ function u3Review() {
     + '<section class="u3-sec"><div class="u3-sectitle"><h2 class="u3-t-title-body u3-c1">' + (t.nUp ? 'Your upgrade' : 'Your add-ons') + '</h2><button class="btn sec sm" data-act="u_u3edit" aria-label="Edit upgrade">Edit</button></div>'
     + '<div class="u3-ordercard">' + ev
     + (g.length ? '<p class="u3-ordercard__head u3-t-body-s u3-c2">Upgrades (' + t.nUp + ')</p>' + upRows : '') + (L.ex.length ? '<p class="u3-ordercard__head u3-t-body-s u3-c2">Add-ons (' + L.ex.length + ')</p>' + exRows : '') + '</div>'
-    + (g.length ? '<p class="u3-ordernote u3-t-body-s u3-c2">Your new seats and QR codes replace the current ones as soon as you pay.</p>' : '') + '</section>'
+    + (g.length ? '<p class="u3-ordernote u3-t-body-s u3-c2">Your new zone, gate and QR codes replace the current ones as soon as you pay.</p>' : '') + '</section>'
     + '<section class="u3-sec"><div class="u3-sectitle"><h2 class="u3-t-title-body u3-c1">Pay with</h2></div><div class="u3-pmlist" role="radiogroup" aria-label="Payment method">' + pm('apple', APPLE_PAY_MARK(), 'Apple Pay') + pm('card', wi('credit-card-1', 24), 'Debit or credit card') + '</div></section>'
     + '<section class="u3-sec"><div class="u3-sectitle"><h2 class="u3-t-title-body u3-c1">Price details</h2></div><div class="u3-pricecard">'
     + (full ? pl('Upgrades', RP(full, 13, { num: 1 })) : '') + (exs ? pl('Add-ons', RP(exs, 13, { num: 1 })) : '') + (off ? pl((ciOn() ? 'Event-day ' : 'Upgrade discount ') + DISC + '% off', RP(off, 13, { num: 1, minus: 1 }), 'is-off') : '') + (t.nUp && t.sf ? pl('Upgrade fee', RP(t.sf, 13, { num: 1 })) : '')
@@ -682,6 +700,7 @@ function standPlan(to) {
 }
 // the view of the stage from this tier: the closer the tier, the bigger the stage and the fewer heads in front
 function standScene(to) {
+  if (BOOKS[bookId()].map === 'stadium') return pitchScene(to);
   const rows = { vip: 1, prem: 3, ga1: 5 }[to] || 3, sc = { vip: 1, prem: .72, ga1: .5 }[to] || .7;
   const base = 150 - (rows - 1) * 13, sw = 230 * sc, sh = 78 * sc, x0 = 160 - sw / 2, y0 = base - sh;
   const lx = [-1.5, -.5, .5, 1.5].map(k => 160 + k * sw * .3);
@@ -698,9 +717,21 @@ function standScene(to) {
     + '<circle class="u3-stand__act" cx="160" cy="' + (base - 22 * sc) + '" r="' + 4.5 * sc + '"/><rect class="u3-stand__act" x="' + (160 - 4 * sc) + '" y="' + (base - 18 * sc) + '" width="' + 8 * sc + '" height="' + 12 * sc + '" rx="' + 3 * sc + '"/>'
     + '<g class="u3-stand__heads">' + heads + '</g></svg>';
 }
-const DIST_TXT = { vip: 'Closest to the stage', prem: 'Mid-way back', ga1: 'Further back' };
+// the same for a match: the pitch, wider and nearer the better the tier, behind the rows in front of you
+function pitchScene(to) {
+  const k = { vip: 1, prem: .8, ga1: .56 }[to] || .8, rows = { vip: 1, prem: 2, ga1: 4 }[to] || 2, b = 154 - (rows - 1) * 13, h = 84 * k, t = b - h, w1 = 300 * k, w0 = 190 * k, m = (t + b) / 2 - 6 * k, wm = (w0 + w1) / 2;
+  let heads = ''; for (let r = 0; r < rows; r++) { const rad = 5 + r * 1.6, y = b + 14 + r * 13, sp = rad * 2.5; for (let x = r % 2 ? -sp / 2 : -sp; x < 340; x += sp) heads += '<circle cx="' + x.toFixed(1) + '" cy="' + y + '" r="' + rad.toFixed(1) + '"/>'; }
+  if (to === 'ga1') return '<svg class="u3-stand__scene" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" role="img" aria-label="View of the pitch from behind the goal">'
+    + '<polygon class="uz-pitch" points="122,52 198,52 262,116 58,116"/><g class="uz-lines"><path d="M106 68H214"/><ellipse cx="160" cy="68" rx="15" ry="4"/><path d="M112 116L121 98H199L208 116"/><path d="M144 52v-9h32v9"/><path class="uz-goal" d="M130 116V86H190V116"/></g><g class="u3-stand__heads">' + heads + '</g></svg>';
+  const lamp = x => '<g><rect class="u3-stand__bar" x="' + x + '" y="10" width="44" height="7" rx="3"/><polygon class="u3-stand__beam" points="' + x + ',17 ' + (x + 44) + ',17 ' + (160 + (x < 160 ? 40 : -160)) + ',' + b + ' ' + (160 + (x < 160 ? 160 : -40)) + ',' + b + '"/></g>';
+  return '<svg class="u3-stand__scene" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" role="img" aria-label="View of the pitch from the ' + tname(to) + ' tier">' + lamp(24) + lamp(252)
+    + '<polygon class="uz-pitch" points="' + [160 - w0 / 2, t, 160 + w0 / 2, t, 160 + w1 / 2, b, 160 - w1 / 2, b].map(n => n.toFixed(1)).join(' ') + '"/>'
+    + '<g class="uz-lines"><path d="M160 ' + t.toFixed(1) + 'V' + b + '"/><ellipse cx="160" cy="' + m.toFixed(1) + '" rx="' + (30 * k).toFixed(1) + '" ry="' + (14 * k).toFixed(1) + '"/>'
+    + [-1, 1].map(s => '<path d="M' + [[s * w0 * .47, t + h * .3], [s * w0 * .36, t + h * .3], [s * wm * .4, t + h * .72], [s * wm * .53, t + h * .72]].map(p => (160 + p[0]).toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + '"/>').join('') + '</g>'
+    + '<g class="u3-stand__heads">' + heads + '</g></svg>';
+}
 const standView = to => { const src = (BOOKS[bookId()].views || {})[to];
-  return '<figure class="u3-stand z-' + to + '" data-tier="' + to + '">' + (src ? '<img class="u3-stand__img" src="' + src + '" alt="View from the ' + tname(to) + ' stand">' : standScene(to))
+  return '<figure class="u3-stand z-' + to + '" data-tier="' + to + '">' + (src ? '<img class="u3-stand__img" src="' + src + '" alt="View from the ' + tname(to) + ' zone">' : standScene(to))
     + '</figure>'; };
 SHEETS.u3tier = function () {
   const td = U.td || { f: 'ga1', to: 'vip' }, to = td.to, el = eligFor(to).sort((a, b) => TIERS[a.tier].rank - TIERS[b.tier].rank);
@@ -712,12 +743,12 @@ SHEETS.u3tier = function () {
   const src = (BOOKS[bookId()].views || {})[to], pr = n => RP(n, 14, { num: 1 });
   const tag = '<span class="u3-dttag u3-t-caption-1">' + tname(to) + '</span>';
   const title = '<div class="u3-dttitle"><div class="u3-dttitle__l"><h2 class="u3-t-title-section u3-c1">' + TIERS[to].cap[0] + '</h2><span class="u3-t-body-s u3-c2">Extra per ticket</span></div><div class="u3-dttitle__r"><span class="u3-t-title-section u3-c1">' + pr(each) + '</span>' + (full > sum ? '<s class="u3-t-caption-1 u3-c2">' + RP(was, 11) + '</s>' : '') + '</div></div>';
-  const about = '<h3 class="u3-t-title-body u3-c1 u3-sheet__h">About</h3><p class="u3-t-body u3-c2">' + (src ? 'View from the ' + tname(to) + ' stand. ' : (DIST_TXT[to] || '') + '. ') + 'Illustrative. Your exact seats are assigned when you pay.</p>';
-  const list = '<ul class="u3-checks u3-checks--all">' + keys.map(p => { const has = TIERS[to].inc.includes(p);
+  const about = '<h3 class="u3-t-title-body u3-c1 u3-sheet__h">About</h3><p class="u3-t-body u3-c2">' + (TIERS[to].about || '') + '</p>';
+  const list = '<ul class="u3-checks u3-checks--all">' + keys.filter(p => !(p === 'seat' && TIERS[to].inc.includes('front'))).map(p => { const has = TIERS[to].inc.includes(p);
     return '<li class="' + (has ? '' : 'is-no') + '">' + wi(has ? 'checkmark-1' : 'minus-medium', 18) + '<span class="u3-t-body ' + (has ? 'u3-c1' : 'u3-c2') + '">' + pname(p) + (has ? '' : u3Sr(' not included')) + '</span></li>'; }).join('') + '</ul>';
-  const rules = ['You choose the tickets to upgrade, from one tier at a time.', 'You pay the extra per ticket and an upgrade fee of ' + RP(U3_FEE, 11) + ' per ticket. VAT is included.', 'Your new seats are assigned when you pay.', 'Your new QR codes replace the old ones straight away.', 'Resell tickets and tickets that are already upgraded can’t be upgraded.'];
+  const rules = ['You choose the tickets to upgrade, from one tier at a time.', 'You pay the extra per ticket and an upgrade fee of ' + RP(U3_FEE, 11) + ' per ticket. VAT is included.', 'Each tier has its own zone and entry gate.', 'Your new QR codes replace the old ones straight away.', 'You can upgrade a ticket again later, up to the top tier.', 'Resell tickets can’t be upgraded.'];
   const details = '<h3 class="u3-t-title-body u3-c1 u3-sheet__h">Terms and conditions</h3><ul class="u3-tnc">' + rules.map(t => '<li>' + t + '</li>').join('') + '</ul>';
-  const body = standView(to) + '<div class="u3-dtbody">' + tag + title + about + '<h3 class="u3-t-title-body u3-c1 u3-sheet__h">What you get</h3>' + list + details + '</div>';
+  const body = standView(to) + '<div class="u3-dtbody">' + tag + title + '<h3 class="u3-t-title-body u3-c1 u3-sheet__h">Where you’ll be</h3><div class="uz-sheetmap">' + uzMap(td.f, to) + '</div><p class="u3-t-caption-1 u3-c2 uz-mapnote">The map is a guide, not to scale.</p>' + about + '<h3 class="u3-t-title-body u3-c1 u3-sheet__h">What you get</h3>' + list + details + '</div>';
   const r = (a, b, cls) => '<div class="u3-tf__row' + (cls ? ' ' + cls : '') + '"><span>' + a + '</span><span>' + b + '</span></div>';
   const foot = lf <= 0 || !el.length ? '<span class="u3-soldbar">Sold out</span>'
     : '<button class="u3-tf u3-tf--bar" data-act="u_tsum" data-t="' + to + '" aria-label="Total ' + NF(sum + fee) + ' riyals for ' + k + (k === 1 ? ' upgrade' : ' upgrades') + ', fee and VAT included. Show how it adds up"><span class="v2-total__l"><span class="u3-t-body-bold u3-c1">' + k + (k === 1 ? ' upgrade' : ' upgrades') + '</span><span class="u3-t-caption-1 u3-c2">Fee and VAT included</span></span><span class="v2-total__v u3-t-body-l-bold u3-c1">' + RP(sum + fee, 14, { num: 1 }) + wi('chevron-down-medium', 16) + '</span></button>'
@@ -725,10 +756,10 @@ SHEETS.u3tier = function () {
   return u3Sheet('Ticket details', '', body, foot, 'u3-sheet--tier');
 };
 SHEETS.u3sel = function () {
-  const can = U.tickets.filter(t => upgradable(t) && canUp(t) && !t.upg), cant = U.tickets.filter(t => !can.includes(t));
+  const can = eligNow(), cant = U.tickets.filter(t => !can.includes(t));
   const cell = t => (nsOf(t) ? 'Gate ' + nsOf(t).gate : bookId() === 'cs' || isMine(bookId()) ? TUI[t.tier].loc.replace(' · ', ', ') : seatTxt0(t.seat));
   const row = t => { const on = U.sel.includes(t.id); return '<button class="u3-selrow" role="checkbox" aria-checked="' + on + '" data-act="u_u3tog" data-id="' + t.id + '"><span class="u3-row__mark">' + u3Badge(t.tier) + '</span><span class="u3-row__text"><span class="u3-t-body u3-c1">' + tname(t.tier) + ' · ' + cell(t) + '</span><span class="u3-t-body-s u3-c2">No. ' + t.num.slice(-6) + '</span></span><span class="u3-check' + (on ? ' is-on' : '') + '" aria-hidden="true">' + (on ? wi('checkmark-1-filled', 14) : '') + '</span></button>'; };
-  const why0 = t => (t.kind === 'resale' ? 'Resell tickets can’t be upgraded' : t.upg ? 'Upgraded already' : TIERS[t.tier].rank >= 3 ? 'Already the top tier' : !canUp(t) ? 'Higher tiers are sold out' : 'Can’t be upgraded');
+  const why0 = t => (t.kind === 'resale' ? 'Resell tickets can’t be upgraded' : TIERS[t.tier].rank >= 3 ? 'Already the top tier' : !canUp(t) ? 'Higher tiers are sold out' : 'Can’t be upgraded');
   const body = '<p class="u3-t-body-bold u3-c1 u3-sheet__h">Can be upgraded</p>' + can.map(row).join('<hr class="u3-row__rule">')
     + (cant.length ? '<p class="u3-t-body-bold u3-c1 u3-sheet__h">Can’t be upgraded</p>' + cant.map(t => '<div class="u3-selrow is-info"><span class="u3-row__mark">' + u3Badge(t.tier) + '</span><span class="u3-row__text"><span class="u3-t-body u3-c1">' + tname(t.tier) + ' · ' + cell(t) + '</span><span class="u3-t-body-s u3-c2">' + why0(t) + '</span></span></div>').join('<hr class="u3-row__rule">') : '');
   const foot = U.sel.length ? '<button class="u3-btn u3-btn--primary u3-btn--l u3-btn--full" data-act="sheetx">Done</button>' : '<span class="u3-dock__block">Choose at least 1 ticket</span>';
@@ -737,15 +768,27 @@ SHEETS.u3sel = function () {
 // after a sidebar change (stock, phase, flow) the selection keeps only tickets that can still move, from one tier
 const oneTier = () => { if (NEWF() && new Set(Object.values(asgOf())).size > 1) U.asg = {}; };
 function reconcileSel() {
+  const tierWas = pickedTier() || U.pickT;
   oneTier();
   const ok = new Set(eligNow().map(t => t.id)); U.sel = (U.sel || []).filter(id => ok.has(id));
-  if (NEWF() && new Set(selT().map(t => t.tier)).size > 1) { U.sel = []; U.asg = {}; if (['ucfg', 'uadd', 'urev'].includes(S.screen)) { S.sheet = null; S.screen = 'upick'; } }
+  if (NEWF() && new Set(selT().map(t => t.tier)).size > 1) { U.sel = []; U.asg = {}; if (['upick', 'ucfg', 'uadd', 'urev'].includes(S.screen)) { S.sheet = null; S.screen = 'uptier'; } }
   trimAlloc();
+  // the step on show may be gone: one tier left has no tier to choose, none left has nothing to upgrade
+  if (!['uptier', 'upick', 'ucfg', 'uadd', 'urev'].includes(S.screen) || addOnly()) return;
+  const gone = RANK.filter(t => TIERS[t].rank > 1 && left(t) <= 0).map(tname).join(' and '), say = (scr, msg) => { S.sheet = null; S.screen = scr; U3T = null; u3Toast(msg); };
+  if (!showBanner() || !eligNow().length) { U.sel = []; U.asg = {}; say('umt', U.phase === 'closed' ? 'Ticket upgrades have closed' : 'Upgrades are sold out'); }
+  else if (S.screen !== 'uptier' && !U.sel.length && (S.screen !== 'upick' || !tierWas || !eligTiers().includes(tierWas))) {
+    const many = manyTiers(); U.pickT = many ? null : eligTiers()[0]; U.sel = []; U.asg = {};
+    say(many ? 'uptier' : 'upick', gone ? gone + ' is sold out' : 'Choose your tickets again');
+  } else if (['uadd', 'urev'].includes(S.screen) && (!totals().nUp || RANK.some(t => cntTo(t) > left(t)))) say('ucfg', (gone || 'That tier') + ' is sold out. Choose another tier.');
 }
-// ---------- Choose tickets: shown first when the booking holds more than one upgradable tier. One tier at a time. ----------
-const eligNow = () => U.tickets.filter(t => upgradable(t) && canUp(t) && !t.upg);
+// ---------- Choose a tier (only when the booking holds more than one tier), then Choose tickets for that tier ----------
+// an upgraded ticket can move up again, as long as there is a higher tier (owner, 29 Dec)
+const eligNow = () => U.tickets.filter(t => upgradable(t) && canUp(t));
 const eligTiers = () => RANK.filter(f => eligNow().some(t => t.tier === f));
-const mixedBooking = () => NEWF() && new Set(U.tickets.map(t => t.tier)).size > 1;   // every ticket counts, upgradable or not
+// tickets in more than one tier: the tier is always chosen first, even when only one of the tiers can move up (owner, 29 Dec)
+const heldTiers = () => RANK.filter(f => U.tickets.some(t => t.tier === f));
+const manyTiers = () => heldTiers().length > 1;
 // the selection always holds one tier only
 const pickedTier = () => { const t = selT()[0]; return t ? t.tier : null; };
 // a saved selection under the same rule: the first (lowest) upgradable tier's tickets, never a mix
@@ -761,20 +804,57 @@ function pickOne(id) {
   }
   U.sel.push(id);
 }
+const curTier = () => pickedTier() || (eligTiers().includes(U.pickT) ? U.pickT : eligTiers()[0] || null);
+// a tier is chosen: nothing is ticked for the person (owner, 29 Dec); what they ticked themselves in this tier is kept
+function pickTier(f) {
+  if (!f) return;
+  const ok = eligNow().filter(t => t.tier === f).map(t => t.id), sel = (U.sel || []).filter(x => ok.includes(x));
+  if (sel.join() !== (U.sel || []).join()) U.asg = {};
+  if (U.pickT !== f) U.wantT = null; U.sel = sel; U.pickT = f; U.pickFrom = ''; U.v2t = null; save(); nav('upick');
+}
+// the venue map with the zone you are in and the one you move to (js/venue-map.js)
+function uzMap(cur, to, act, can) {
+  const has = k => RANK.filter(t => TIERS[t].inc.includes(k)), names = {}; RANK.forEach(t => { names[t] = tname(t); });
+  return VMAP.html(BOOKS[bookId()].map || 'arena', { cur, to, act, can: (can || []).filter(t => left(t) > 0), names, out: RANK.filter(t => t !== cur && left(t) <= 0), perks: { lounge: has('lounge'), fast: has('fast') } });
+}
+const uzTo = tg => { const c = Object.values(asgOf())[0]; return v2On() && tg.includes(U.v2t) && left(U.v2t) > 0 ? U.v2t : tg.includes(c) ? c : tg.slice().reverse().find(t => left(t) > 0) || tg[tg.length - 1]; };
+// the view from a zone: the event's photo, or the drawn stage until it has one
+const uzView = (t, cap) => { const src = (BOOKS[bookId()].views || {})[t];
+  return '<figure class="uz-ph u3-stand z-' + t + '">' + (src ? '<img src="' + src + '" alt="' + cap + '" draggable="false">' : standScene(t)) + '<figcaption class="u3-t-body-s-bold">' + cap + '</figcaption></figure>'; };
+// what you gain, as pictures: the four that matter most, the rest in Ticket details
+const UZ_ICON = { front: 'eye', seat: 'map-pin', fast: 'zap', lounge: 'sofa', meal: 'utensils', hall: 'trophy', fan: 'gamepad-2', gift: 'gift' };
+const UZ_TXT = { front: 'Best view', seat: 'Closer view', fast: 'Fast-track entry', lounge: 'Premium lounge', meal: 'Meal included', hall: 'Esports Hall', fan: 'Fan Zone', gift: 'Welcome pack' };
+const uzGains = (f, to) => { const all = Object.keys(UZ_TXT).filter(k => TIERS[to].inc.includes(k) && !TIERS[f].inc.includes(k)); return all.includes('front') ? all.filter(k => k !== 'seat') : all; };
+const uzTxt = k => (BOOKS[bookId()].zshort || {})[k] || UZ_TXT[k];
+function uzGain(f, to) {
+  const l = uzGains(f, to), more = l.length - 4;
+  return '<ul class="uz-gain">' + l.slice(0, 4).map(k => '<li><span aria-hidden="true">' + lu(UZ_ICON[k], 18) + '</span><span>' + uzTxt(k) + '</span></li>').join('') + '</ul>'
+    + (more > 0 ? '<button class="u3-inlinelink u3-t-body-s-bold uz-more" data-act="u_tdet" data-f="' + f + '" data-t="' + to + '">+' + more + ' more</button>' : '');
+}
+const uzWhy = t => (t.kind === 'resale' ? 'Resell tickets can’t be upgraded' : TIERS[t.tier].rank >= 3 ? 'Already the top tier' : !canUp(t) ? 'Higher tiers are sold out' : 'Can’t be upgraded');
+const uzCell = t => (nsOf(t) ? 'Gate ' + nsOf(t).gate : seatTxt0(t.seat));
+const uzOut = f => { const can = eligNow(); return U.tickets.filter(t => t.tier === f && !can.includes(t)); };   // this tier's tickets that can't move up
+const uzN = f => tixW(U.tickets.filter(t => t.tier === f).length);   // every ticket held in the tier: "2 of 3" would read as 2 selected
+SCREENS.uptier = function () {
+  // every tier you hold, lowest first; one that can't move up stays in the list, off, with the reason
+  const card = f => { const on = eligTiers().includes(f), out = uzOut(f), names = {}; RANK.forEach(t => { names[t] = tname(t); });
+    const say = on ? uzN(f) : tixW(out.length), why0 = on ? '' : TIERS[f].rank >= 3 ? 'Already the top tier' : uzWhy(out[0]);
+    return '<button class="uz-from" ' + (on ? 'data-act="u_uptier" data-t="' + f + '"' : 'disabled') + ' aria-label="' + tname(f) + ', ' + say + (on ? '' : '. ' + why0) + '">' + VMAP.html(BOOKS[bookId()].map || 'arena', { cur: f, names, mini: 1 })
+      + '<span class="uz-from__tx"><span class="u3-t-body-l-bold u3-c1">' + tname(f) + '</span><span class="u3-t-body-s u3-c2">' + say + '</span>' + (on ? '' : '<span class="u3-t-body-s u3-c2">' + why0 + '</span>') + '</span>' + (on ? wi('chevron-right', 20) : '') + '</button>'; };
+  return u3FlowTop(true, EV().short, EV().dm + ' · ' + EV().time) + '<div class="body u-body" id="ubody" style="padding-bottom:48px"><div class="u3 u3-pagetitle"><h1 class="u3-t-title-screen u3-c1">Which tier do you want to upgrade?</h1></div>'
+    + '<div class="u3"><div class="uz-tiers">' + heldTiers().map(card).join('') + '</div></div></div>';
+};
 SCREENS.upick = function () {
-  const can = eligNow(), cant = U.tickets.filter(t => !can.includes(t)), on = pickedTier();
-  const cell = t => (nsOf(t) ? 'Gate ' + nsOf(t).gate : seatTxt0(t.seat));
-  const row = t => { const sel = U.sel.includes(t.id); return '<button class="u3-selrow" role="checkbox" aria-checked="' + sel + '" data-act="u_pk" data-id="' + t.id + '"><span class="u3-row__mark">' + u3Badge(t.tier) + '</span><span class="u3-row__text"><span class="u3-t-body u3-c1">' + cell(t) + '</span><span class="u3-t-body-s u3-c2">No. ' + t.num.slice(-6) + '</span></span><span class="u3-check' + (sel ? ' is-on' : '') + '" aria-hidden="true">' + (sel ? wi('checkmark-1-filled', 14) : '') + '</span></button>'; };
-  const why0 = t => (t.kind === 'resale' ? 'Resell tickets can’t be upgraded' : t.upg ? 'Upgraded already' : TIERS[t.tier].rank >= 3 ? 'Already the top tier' : !canUp(t) ? 'Higher tiers are sold out' : 'Can’t be upgraded');
-  const group = f => { const ts = can.filter(t => t.tier === f), all = ts.every(t => U.sel.includes(t.id));
-    return '<section class="u3-pick' + (on && on !== f ? ' is-other' : '') + '" aria-label="' + tname(f) + ' tickets"><header class="u3-pick__head"><h2 class="u3-t-body-l-bold u3-c1">' + tname(f) + ' · ' + tixW(ts.length) + '</h2><button class="u3-inlinelink u3-t-body-s-bold" data-act="u_pkall" data-t="' + f + '">' + (all ? 'Clear' : 'Select all') + '</button></header><div class="u3-pick__list">' + ts.map(row).join('<hr class="u3-row__rule">') + '</div></section>'; };
-  const body = '<div class="u3 u3-pagetitle"><h1 class="u3-t-title-screen u3-c1">Choose tickets</h1><p class="u3-t-body u3-c2">' + (eligTiers().length > 1 ? 'Pick tickets from one tier at a time.' : 'Choose which tickets to upgrade.') + '</p></div><div class="u3">'
-    + eligTiers().map(group).join('')
-    + (cant.length ? '<section class="u3-pick is-cant" aria-label="Can’t be upgraded"><header class="u3-pick__head"><h2 class="u3-t-body-l-bold u3-c1">Can’t be upgraded</h2></header><p class="u3-pick__sub u3-t-body-s u3-c2">Resell tickets and tickets that are already upgraded can’t be upgraded.</p><div class="u3-pick__list">' + cant.map(t => '<div class="u3-selrow is-info"><span class="u3-row__mark">' + u3Badge(t.tier) + '</span><span class="u3-row__text"><span class="u3-t-body u3-c1">' + tname(t.tier) + ' · ' + cell(t) + '</span><span class="u3-t-body-s u3-c2">' + why0(t) + '</span></span></div>').join('<hr class="u3-row__rule">') + '</div></section>' : '') + '</div>';
-  const n = U.sel.length;
+  const f = curTier(), ts = eligNow().filter(t => t.tier === f), all = ts.length > 0 && ts.every(t => U.sel.includes(t.id)), other = eligTiers().length > 1, n = U.sel.length;   // Change tier only when there is another tier to change to
+  const tkt = t => { const on = U.sel.includes(t.id); return '<button class="uz-tk" data-tier="' + t.tier + '" role="checkbox" aria-checked="' + on + '" data-act="u_pk" data-id="' + t.id + '"><span class="uz-tk__stub" aria-hidden="true">' + u3Badge(t.tier) + '</span><span class="uz-tk__tx"><span class="u3-t-body-bold u3-c1">' + tname(t.tier) + ' · ' + uzCell(t) + '</span><span class="u3-t-body-s u3-c2">No. ' + t.num.slice(-6) + '</span></span><span class="u3-check' + (on ? ' is-on' : '') + '" aria-hidden="true">' + (on ? wi('checkmark-1-filled', 14) : '') + '</span></button>'; };
+  const off = t => '<div class="uz-tk is-off" data-tier="' + t.tier + '"><span class="uz-tk__stub" aria-hidden="true">' + u3Badge(t.tier) + '</span><span class="uz-tk__tx"><span class="u3-t-body-bold u3-c1">' + tname(t.tier) + ' · ' + uzCell(t) + '</span><span class="u3-t-body-s u3-c2">' + uzWhy(t) + '</span></span></div>';
+  // this step is only about the tickets: the views, what you gain and the prices come on the next one
+  const body = !f ? '' : '<div class="u3 u3-pagetitle"><h1 class="u3-t-title-screen u3-c1">How many tickets do you want to upgrade?</h1></div>'
+    + '<div class="u3"><section class="u3-pick" aria-label="' + tname(f) + ' tickets"><header class="u3-pick__head"><h2 class="u3-t-body-l-bold u3-c1">' + tname(f) + ' · ' + uzN(f) + '</h2><button class="u3-inlinelink u3-t-body-s-bold" data-act="u_pkall" data-t="' + f + '">' + (all ? 'Clear' : 'Select all') + '</button></header>' + ts.map(tkt).join('') + uzOut(f).map(off).join('')
+    + (other ? '<button class="u3-btn u3-btn--secondary u3-btn--m uz-swap" data-act="u_ptier">Change tier</button>' : '') + '</section></div>';
   return u3FlowTop(true, EV().short, EV().dm + ' · ' + EV().time) + '<div class="body u-body u3-pickbody" id="ubody">' + body + '</div>'
-    + '<div class="dock solid u-dock u3-pickdock"><div class="u3">' + (n ? '<p class="u3-t-body-bold u3-c1 u3-pickdock__n" aria-live="polite">' + n + ' ' + tname(on) + (n === 1 ? ' ticket' : ' tickets') + ' selected</p>' : '')
-    + '<button class="u3-btn u3-btn--cta u3-btn--l u3-btn--full" data-act="u_pknext"' + (n ? '' : ' disabled') + '>' + (n ? 'Continue' : 'Select tickets to continue') + '</button></div></div>';
+    + '<div class="dock solid u-dock u3-pickdock"><div class="u3">' + (n ? '<p class="u3-t-body-bold u3-c1 u3-pickdock__n" aria-live="polite">' + n + ' ' + tname(f) + (n === 1 ? ' ticket' : ' tickets') + ' selected</p>' : '')
+    + '<button class="u3-btn u3-btn--cta u3-btn--l u3-btn--full" data-act="u_pknext"' + (n ? '' : ' disabled') + '>' + (n ? 'See upgrades' : 'Select tickets to continue') + '</button></div></div>';
 };
 
 // Toast (DS3): drops in over the header, says what happened, optional Undo. Kept in state so a redraw does not wipe it,
@@ -818,7 +898,7 @@ function u3AfterDraw() {
 // Styles: css/cashless-tickets.css. The Ticket upgrades flow and the two-phone ticket demo keep the DS3 card.
 function xWhite() { return document.body.dataset.flow === 'cashless' && new URLSearchParams(location.search).get('flow') !== 'tickets'; }
 function xKv(k, v) { return '<span><span class="xtk-k">' + k + '</span><b>' + ltr(v) + '</b></span>'; }
-function xCells(t) { const n = nsOf(t); return !n ? xKv('Block', t.seat.blk) + xKv('Row', t.seat.row) + xKv('Seat', t.seat.seat) : n.fcfs ? xKv('Gate', n.gate) + xKv('Inner', n.inner) + xKv('Block', t.seat.blk) : xKv('Gate', n.gate) + xKv('Admits', '1') + xKv('Zone', 'All'); }
+function xCells(t) { const n = nsOf(t); return !n ? xKv('Block', t.seat.blk) + xKv('Row', t.seat.row) + xKv('Seat', t.seat.seat) : n.fcfs ? xKv('Gate', n.gate) + xKv('Inner', n.inner) + xKv(...blkOf(t)) : xKv('Gate', n.gate) + xKv('Admits', '1') + xKv('Zone', 'All'); }
 // the stub: number, category and price, gate details; date and time on the tear-off side
 function xStub(t, cls, attrs, extra) {
   const d = String(t.ev !== undefined ? OEV[t.ev].date : (nsOf(t) || {}).date || '').split('·').map(x => x.trim());
@@ -945,7 +1025,7 @@ function tcard(t) {
   const main = '<div class="tp-card' + (t.rep ? ' tp-rep' : '') + '" data-tier="' + t.tier + '"' + (t.rep ? ' aria-disabled="true"' : ' role="button" tabindex="0" data-act="u_qr" data-id="' + t.id + '"') + ' aria-label="' + (t.tn || tname(t.tier)) + ' ticket, ' + tLabel(t) + '. ' + (ci && !t.upg ? 'View ticket' : 'Show QR') + '">'
     + '<div class="tp-band"><b>' + tpName(t, t.tn || tname(t.tier)) + '</b>' + (tags ? '<span class="tp-tags">' + tags + '</span>' : '') + '<span class="tp-no"><span class="nolbl">No. </span>***' + ltr(t.num.slice(-6)) + '</span></div>'
     + '<div class="tp-cut tp-cut-top" aria-hidden="true"><i></i><i></i></div>'
-    + '<div class="tp-grid' + (nsOf(t) && !nsOf(t).fcfs ? ' two' : '') + '">' + (nsOf(t) ? (nsOf(t).fcfs ? cell('Entry gate', nsOf(t).gate) + cell('Inner gate', nsOf(t).inner) + cell('Block', t.seat.blk) : cell('Entry gate', nsOf(t).gate) + cell('Admits', '1')) : cell('Block', t.seat.blk) + cell('Row', t.seat.row) + cell('Seat', t.seat.seat)) + '</div>'
+    + '<div class="tp-grid' + (nsOf(t) && !nsOf(t).fcfs ? ' two' : '') + '">' + (nsOf(t) ? (nsOf(t).fcfs ? cell('Entry gate', nsOf(t).gate) + cell('Inner gate', nsOf(t).inner) + cell(...blkOf(t)) : cell('Entry gate', nsOf(t).gate) + cell('Admits', '1')) : cell('Block', t.seat.blk) + cell('Row', t.seat.row) + cell('Seat', t.seat.seat)) + '</div>'
     + '<div class="tp-cut" aria-hidden="true"><i></i><i></i></div>'
     + '<div class="tp-ft"><span class="tp-price">' + money(t.paid, 18) + '</span><span class="btn sm sec tp-qr">' + (t.rep ? 'Replaced' : ci && !t.upg ? lu('ticket', 20) + ' View ticket' : lu('qr-code', 20) + ' Show QR') + '</span></div>'
     + '</div>';
@@ -980,7 +1060,7 @@ function tcardQr(t) {
   const rs = document.body.dataset.flow === 'cashless' || curSub() === 'resell';   // Resell: the Bookings resale sub flow and Cashless
   const main = '<div class="tp-card mt2-card" data-tier="' + t.tier + '" aria-label="' + (t.tn || tname(t.tier)) + ' ticket, ' + tLabel(t) + '">'
     + '<div class="tp-band"><b>' + tpName(t, t.tn || tname(t.tier)) + '</b>' + (tags ? '<span class="tp-tags">' + tags + '</span>' : '') + '<span class="tp-price mt2-pr">' + money(t.paid, 16) + '</span></div>'
-    + '<div class="tp-grid' + (nsOf(t) && !nsOf(t).fcfs ? ' two' : '') + '">' + (nsOf(t) ? (nsOf(t).fcfs ? cell('Entry gate', nsOf(t).gate) + cell('Inner gate', nsOf(t).inner) + cell('Block', t.seat.blk) : cell('Entry gate', nsOf(t).gate) + cell('Admits', '1')) : cell('Block', t.seat.blk) + cell('Row', t.seat.row) + cell('Seat', t.seat.seat)) + '</div>'
+    + '<div class="tp-grid' + (nsOf(t) && !nsOf(t).fcfs ? ' two' : '') + '">' + (nsOf(t) ? (nsOf(t).fcfs ? cell('Entry gate', nsOf(t).gate) + cell('Inner gate', nsOf(t).inner) + cell(...blkOf(t)) : cell('Entry gate', nsOf(t).gate) + cell('Admits', '1')) : cell('Block', t.seat.blk) + cell('Row', t.seat.row) + cell('Seat', t.seat.seat)) + '</div>'
     + '<div class="tp-cut" aria-hidden="true"><i></i><i></i></div>'
     + '<div class="mt2-qr"><div class="u-qrbig mt2-qrbox" role="img" aria-label="QR code for ticket ' + t.num + '">' + qrSvg(t.qr) + '</div><span class="mt2-no">No. ' + ltr(t.num) + '</span></div>'
     + '<div class="mt2-act' + (rs ? '' : ' one') + '">' + (rs ? '<button class="btn sec" data-act="u_resell" data-id="' + t.id + '">Resell</button>' : '') + '<button class="btn cta" data-act="u_send" data-id="' + t.id + '">Send</button></div>'   // the tapped ticket starts picked
@@ -1109,7 +1189,7 @@ SCREENS.umt = function () {
       + sentSection('my', 0) + '</div>' + (NEWF() ? u3MtLine() : '');
     if (U.retired.length) body += '<div class="u-grp"><b>' + T('Replaced tickets', 'التذاكر المستبدلة') + '</b><span>' + N(U.retired.length) + '</span></div>'
       + '<p class="u-oldn">These tickets were replaced by your upgrades.</p>'
-      + U.retired.map((r, i) => '<button class="u-old2" data-act="u_qr" data-id="r' + i + '" aria-label="' + tname(r.tier) + ' replaced ticket, view details"><span class="u-old2-ic" data-tier="' + r.tier + '">' + fIcon(({ vip: 'gem', prem: 'crown', ga1: 'users' })[r.tier], 20) + '</span><div class="u-old2-t"><b>' + tname(r.tier) + '</b><small>' + (r.tier === 'ga1' ? 'Entry gate B · Block ' + r.seat.blk : seatTxt(r.seat)) + '</small></div>' + lu('chevron-right', 18) + '</button>').join('');
+      + U.retired.map((r, i) => '<button class="u-old2" data-act="u_qr" data-id="r' + i + '" aria-label="' + tname(r.tier) + ' replaced ticket, view details"><span class="u-old2-ic" data-tier="' + r.tier + '">' + fIcon(({ vip: 'gem', prem: 'crown', ga1: 'users' })[r.tier], 20) + '</span><div class="u-old2-t"><b>' + tname(r.tier) + '</b><small>' + (r.tier === 'ga1' && !zoned() ? 'Entry gate B · Block ' + r.seat.blk : seatTxt(r.seat)) + '</small></div>' + lu('chevron-right', 18) + '</button>').join('');
   } else {
     const A = U.addons;
     if (!A.length) {
@@ -1176,7 +1256,9 @@ function bcCard(o) {
     + '<span class="bc-body"><span class="bc-row"><span class="bc-date"><i>' + _DW[d.getDay()] + '</i><b>' + d.getDate() + '</b><em>' + _MO[d.getMonth()] + '</em></span><span class="bc-tx"><b>' + o.title + '</b><small>' + o.sub + '</small></span></span>'
     + '<span class="bc-chips">' + o.chips.map(c => '<span class="bc-chip">' + BC_IC[c[0]] + c[1] + '</span>').join('') + '</span></span>' + (o.extra || '') + '</button>';
 }
-const bcUpgrade = () => '<button class="bc-upg" data-book="' + bookId() + '" data-act="u_start"><span class="bc-spark" aria-hidden="true"><i></i><i></i><i></i></span><span class="bc-upg-ic" aria-hidden="true"><img src="assets/ticket-upgrade-gold-sharp.png" alt="" width="52" height="52"></span><span class="bc-upg-t">' + T('Ticket upgrades available for you', 'ترقيات التذاكر متاحة لك') + '</span>' + lu('chevron-right', 18) + '</button>';
+// the same headline as the strip on the tickets page (u3MtBanner)
+const upHeadline = () => UPSTRIP.title(BOOKS[bookId()].map, eligNow().length > 0 && left('vip') > 0);
+const bcUpgrade = () => '<button class="bc-upg" data-book="' + bookId() + '" data-act="u_start" aria-label="' + T(upHeadline() + '. Upgrade your tickets', 'ترقيات التذاكر متاحة لك') + '"><span class="bc-spark" aria-hidden="true"><i></i><i></i><i></i></span><span class="bc-upg-ic" aria-hidden="true"><img src="assets/ticket-upgrade-gold-sharp.png" alt="" width="52" height="52"></span><span class="bc-upg-t">' + T(upHeadline(), 'ترقيات التذاكر متاحة لك') + '</span>' + lu('chevron-right', 18) + '</button>';
 // a booking that can be upgraded (the open one: see withBook)
 function bcBook(n) {
   const e = EV(), chips = [['ticket', bcCount(n, 'Ticket')]];
@@ -1262,7 +1344,7 @@ const csCard = (n, act) => '<button class="ub-ev"' + stkStyle(U.tickets) + ' dat
 // the Existing home has one booking card, always the same: the hidden upgrade scenario (phase, stock, flow) does not reach it
 // the home screen always offers the Counter-Strike booking, whichever one was opened last
 // Earlier Existing design home card, replaced by the shared banner (csBanner, below): gold card, big headline, booking and ticket count, gold button, the event poster with the gold tickets on it
-const xheCard = () => { const n = U.tickets.length, st = U.stock === 'low' ? 'Only a few seats left' : discOn() ? DISC + '% off the price difference' : '';
+const xheCard = () => { const n = U.tickets.length, st = U.stock === 'low' ? 'Only a few upgrades left' : discOn() ? DISC + '% off the price difference' : '';
   return '<div class="u-hz u-hz2 xhe"><div class="xhe-card"><div class="xhe-in"><div class="xhe-tx"><h2 class="xhe-t">Upgrade your <br>tickets</h2><p class="xhe-s">' + EV().short + ' | ' + n + (n === 1 ? ' ticket' : ' tickets') + '</p>' + (st ? '<p class="xhe-st">' + st + '</p>' : '')
     + '<button class="hu-cta xhe-cta" data-book="' + bookId() + '" data-act="u_start_home">Upgrade tickets' + lu('chevron-right', 18) + '</button></div>'
     + '<button class="xhe-art" data-book="' + bookId() + '" data-act="u_mytix" aria-label="Open booking"><img class="xhe-poster" src="assets/' + EV().img + '" alt="" width="112" height="112"><img class="xhe-tix" src="assets/ticket-upgrade-gold-sharp.png" alt="" width="96" height="96"></button></div></div></div>'; };
@@ -1462,7 +1544,7 @@ SCREENS.ucfg = function () {
     + '<div class="body u-body" id="ubody" style="padding-bottom:180px">'
     + u3InfoRow(sel)
     + (!sel.length ? '<div class="u3 u3-empty"><p class="u3-t-title-section u3-c1">Choose at least 1 ticket</p><p class="u3-t-body u3-c2">Pick the tickets you want to upgrade.</p><button class="u3-btn u3-btn--primary u3-btn--m" data-act="u_editsel">Choose tickets</button></div>'
-      : tg.length ? '<div class="u3 u3-pagetitle u3-pagetitle--sec"><h1 class="u3-t-title-screen u3-c1">Choose your upgrade</h1></div><div class="u3 u3-tiers">' + tg.slice().reverse().map(u3TierCard).join('') + '</div>'
+      : tg.length ? '<div class="u3 u3-pagetitle u3-pagetitle--sec"><h1 class="u3-t-title-screen u3-c1">Choose your upgrade</h1></div><div class="u3 uz-map">' + uzMap(sel[0].tier, uzTo(tg), 'u_v2pick', tg) + '</div><div class="u3 u3-tiers">' + tg.slice().reverse().map(u3TierCard).join('') + '</div>'
         + u3CmpFoot(tg.length)
       : '<div class="u3 u3-empty"><p class="u3-t-title-section u3-c1">Your tickets are upgraded</p><p class="u3-t-body u3-c2">They are already in the top tier.</p></div>')
     + '</div>' + dock(t);
@@ -1517,8 +1599,8 @@ SCREENS.urev = function () {
   const line = (ico, name, sub, price) => '<div class="ur-ln"><span class="ur-ic">' + ico + '</span><div class="ur-nm"><b>' + name + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div><span class="ur-pr">' + price + '</span></div>';
   const nf = NEWF();
   const upRows = L.up.map(l => nf
-    ? line(tierTile(l.to), tname(l.t.tier) + ' to ' + tname(l.to), 'New seat ' + ltr(seatTxt0(l.seat)), '<span class="ur-pp">+' + money(l.price, 14) + '</span>' + (l.disc ? pill(C('upg.review.discount.label', { pct: l.disc }), 'save') : ''))
-    : line(tierTile(l.to), tname(l.to), 'New seat ' + ltr(seatTxt0(l.seat)) + '<br>From ' + tname(l.t.tier) + ' · ' + money(TP(l.t.tier), 12) + ' paid', '<span class="ur-pp">' + money(TP(l.to), 14) + '</span>' + (l.disc ? pill(C('upg.review.discount.label', { pct: l.disc }), 'save') : ''))).join('');
+    ? line(tierTile(l.to), tname(l.t.tier) + ' to ' + tname(l.to), ltr(seatTxt0(l.seat)), '<span class="ur-pp">+' + money(l.price, 14) + '</span>' + (l.disc ? pill(C('upg.review.discount.label', { pct: l.disc }), 'save') : ''))
+    : line(tierTile(l.to), tname(l.to), ltr(seatTxt0(l.seat)) + '<br>From ' + tname(l.t.tier) + ' · ' + money(TP(l.t.tier), 12) + ' paid', '<span class="ur-pp">' + money(TP(l.to), 14) + '</span>' + (l.disc ? pill(C('upg.review.discount.label', { pct: l.disc }), 'save') : ''))).join('');
   const EDIT = '<button class="ud-link ur-edit" data-act="back">' + (addOnly() ? 'Edit extras' : 'Edit upgrade') + '</button>';
   const exRows = L.ex.map(l => line(addTile(l.x), (l.n > 1 ? l.n + ' × ' : '') + pname(l.x.id), l.x.scope === 'pt' ? 'Per ticket' : 'Per order', money(l.price, 14))).join('');
   const row = (k, v, cls) => '<div class="u-tot ' + (cls || '') + '"><span>' + k + '</span><b>' + v + '</b></div>';
@@ -1532,7 +1614,7 @@ SCREENS.urev = function () {
     const gain = [...new Set(alList().flatMap(a => TIERS[a.to].inc.filter(k => !TIERS[a.from].inc.includes(k))))].map(pname);
     const li = (b, sm) => '<li><span class="ck">' + ic('check', 12) + '</span><span><b>' + b + '</b>' + (sm ? '<small>' + sm + '</small>' : '') + '</span></li>';
     return '<div class="vget vget-pay"><div class="h22">What you get</div><ul class="vchecks">'
-      + (t.nUp ? li(t.nUp + (t.nUp === 1 ? ' ticket upgraded' : ' tickets upgraded'), mv) + li('A new seat and QR code for each ticket', 'Assigned for you right after payment. Your old QR stops working.') + (gain.length ? li(gain.slice(0, 3).join(', ') + (gain.length > 3 ? ' and more' : ''), 'Included with your new tier.') : '') : '')
+      + (t.nUp ? li(t.nUp + (t.nUp === 1 ? ' ticket upgraded' : ' tickets upgraded'), mv) + li('A new QR code for each ticket', 'Assigned for you right after payment. Your old QR stops working.') + (gain.length ? li(gain.slice(0, 3).join(', ') + (gain.length > 3 ? ' and more' : ''), 'Included with your new tier.') : '') : '')
       + (t.nEx ? li(t.nEx + (t.nEx === 1 ? ' extra' : ' extras'), 'Added to your tickets, or as a QR pass in Add-ons.') : '')
       + (addOnly() ? li('Your tickets stay the same', 'Same seats and QR codes. Nothing to re-scan.') : '')
       + '</ul></div>';
@@ -1557,7 +1639,7 @@ SCREENS.urev = function () {
       + vpmRow('apple', APPLE_PAY_MARK(), 'Apple Pay') + vpmRow('card', ic('card24', 24), 'Debit or credit card') + '</div>'
       + '<div class="vpm-sec">' + ic('check', 14) + 'Safe 100% secured payment</div><div class="paylogos">' + PAYLOGOS.map(x => '<span class="pl">' + x + '</span>').join('') + '</div></div>' + zig()
       + '<div class="h22" style="padding:12px 24px 0">Important to know</div>'
-      + '<button class="u-agree" style="display:flex;gap:12px;padding:16px 24px;width:100%" data-act="u_agree" role="checkbox" aria-checked="' + U.agree + '"><span class="chk" style="' + (U.agree ? '' : 'background:var(--bg-transparent-5);border:1px solid var(--border-secondary)') + '">' + (U.agree ? ic('check', 16) : '') + '</span><span><span style="display:block;font-size:17px;line-height:24px">Terms and Conditions</span><span class="t13 sec" style="display:block;margin-top:2px">By checking this box, I confirm that I agree to the terms and conditions, including that ' + (addOnly() ? 'your tickets and QR codes stay the same.' : 'upgraded tickets get a new seat and QR code and the old QR stops working once you pay.') + '</span></span></button>'
+      + '<button class="u-agree" style="display:flex;gap:12px;padding:16px 24px;width:100%" data-act="u_agree" role="checkbox" aria-checked="' + U.agree + '"><span class="chk" style="' + (U.agree ? '' : 'background:var(--bg-transparent-5);border:1px solid var(--border-secondary)') + '">' + (U.agree ? ic('check', 16) : '') + '</span><span><span style="display:block;font-size:17px;line-height:24px">Terms and Conditions</span><span class="t13 sec" style="display:block;margin-top:2px">By checking this box, I confirm that I agree to the terms and conditions, including that ' + (addOnly() ? 'your tickets and QR codes stay the same.' : 'upgraded tickets get a new QR code and the old one stops working once you pay.') + '</span></span></button>'
       : '')
     + '</div><div class="dock solid u-dock ud-dock ud-pay"><button class="btn cta u-full apbtn" data-act="u_pay" ' + (empty || !U.agree ? 'disabled' : '') + '>' + (U.pm === 'apple' ? '<span class="apin"><span class="apw">Pay with</span><img class="apimg" src="assets/apple-pay-black.png" alt="Apple Pay" width="55" height="22" draggable="false"></span>' : C('upg.review.pay.cta', { amount: money(t.total, 16) })) + '</button></div>';
 };
@@ -1604,7 +1686,7 @@ SCREENS.udone = function () {
   const svc = (o.total - (o.refunded || 0)) - ok.reduce((a, l) => a + l.price, 0) - o.extras.reduce((a, l) => a + l.price, 0);   // service fee, so the lines add up to the total
   const n = ok.length, lost = !n && bad.length > 0, many = bad.length > 1, ex = inExisting();   // lost: every upgrade failed. ex: the Existing design calls the page Bookings and has no Add-ons tab
   const title = n ? C('upg.done.title', { n }) : lost ? 'Your ' + (many ? 'upgrades' : 'upgrade') + ' didn’t go through' : C('upg.done.title.extrasOnly');
-  const lead = n ? 'Your new seats and QR codes are ready in ' + (ex ? 'Bookings' : 'My Tickets') + '.'
+  const lead = n ? 'Your new tickets and QR codes are ready in ' + (ex ? 'Bookings' : 'My Tickets') + '.'
     : lost ? 'We couldn’t issue your new ' + (many ? 'tickets' : 'ticket') + '.' + (o.extras.length ? ' Your add-ons are booked.' : '')
     : ex ? 'Your add-ons are booked for this event. Your tickets haven’t changed.' : 'Your extras are ready in Add-ons. Your tickets haven’t changed.';
   return (S.sumView ? hdr({ lead: 'close', two: true, center: true, title: 'Order summary', sub: 'Order <bdi dir="ltr">' + (o.id || '') + '</bdi>' }) : hdr({ lead: 'close' })) + '<div class="body' + (S.sumView ? '' : ' u-res') + '" style="padding-bottom:170px">' + (S.sumView ? '' : (lost ? u3Result('fail', lu('triangle-alert', 32), title, lead) : u3Result('ok', wi('checkmark-1', 32), title, lead)))
@@ -1644,7 +1726,7 @@ SHEETS.usel = function () {
     const cell = (k, v) => '<div><b>' + ltr(v) + '</b><small>' + k + '</small></div>';
     return '<div class="tp-card us-card' + (on ? ' on' : '') + (ok ? '' : ' dis') + '" data-tier="' + t.tier + '" role="checkbox" aria-checked="' + on + '" aria-disabled="' + !ok + '" aria-label="' + C('upg.select.a11y.checkbox', { seat: tLabel(t) }) + '" tabindex="0" ' + (ok ? 'data-act="u_pick"' : 'data-act="u_nopick"') + ' data-id="' + t.id + '"' + '>'
       + '<div class="tp-band"><b>' + tpName(t, tname(t.tier)) + '</b>' + (t.kind === 'resale' || t.gift ? '<span class="tp-tags">' + pill(t.kind === 'resale' ? 'Resell' :'Gift', 'mute') + '</span>' : '') + '<span class="tp-no"><span class="nolbl">No. </span>***' + ltr(t.num.slice(-6)) + '</span></div>'
-      + '<div class="tp-grid' + (nsOf(t) && !nsOf(t).fcfs ? ' two' : '') + '">' + (nsOf(t) ? (nsOf(t).fcfs ? cell('Entry gate', nsOf(t).gate) + cell('Inner gate', nsOf(t).inner) + cell('Block', t.seat.blk) : cell('Entry gate', nsOf(t).gate) + cell('Admits', '1')) : cell('Block', t.seat.blk) + cell('Row', t.seat.row) + cell('Seat', t.seat.seat)) + '</div>'
+      + '<div class="tp-grid' + (nsOf(t) && !nsOf(t).fcfs ? ' two' : '') + '">' + (nsOf(t) ? (nsOf(t).fcfs ? cell('Entry gate', nsOf(t).gate) + cell('Inner gate', nsOf(t).inner) + cell(...blkOf(t)) : cell('Entry gate', nsOf(t).gate) + cell('Admits', '1')) : cell('Block', t.seat.blk) + cell('Row', t.seat.row) + cell('Seat', t.seat.seat)) + '</div>'
       + '<div class="tp-cut" aria-hidden="true"><i></i><i></i></div>'
       + '<div class="tp-ft"><span class="tp-price">' + money(t.paid, 18) + '</span>' + (ok ? '<span class="btn sm sec tp-qr us-cta' + (on ? ' on' : '') + '" aria-hidden="true"><span class="us-ico"><i class="pl">' + lu('plus', 20) + '</i><i class="ck">' + lu('check', 20) + '</i></span><span class="us-lbl"><span class="a">Select</span><span class="b">Selected</span></span></span>' : '<span class="us-rad off" aria-hidden="true"></span>') + '</div></div>';
   };
@@ -1725,19 +1807,19 @@ SHEETS.uintro = function () {
     + '<ol class="iv-steps">'
     + (NEWF() ? step(0, 'Pick a higher tier', 'Your tickets are already selected. Upgrade them all with one tap, or change which ones.')
       + step(1, 'Pay only the extra price', 'Prices show what you pay now, never the full ticket price.')
-      + step(2, 'Get your new ticket', 'You get a new seat and QR right after you pay. Your old QR stops working.')
+      + step(2, 'Get your new ticket', 'You get a new ticket and QR right after you pay. Your old QR stops working.')
     : step(0, 'Choose tickets', 'Pick the tickets you want to move up. The rest stay as they are.')
     + step(1, 'Pick a higher tier', 'Choose a tier above your current one. You pay only the price difference.')
-    + step(2, 'Get your new ticket', 'You get a new seat and QR right after you pay. Your old QR stops working.'))
+    + step(2, 'Get your new ticket', 'You get a new ticket and QR right after you pay. Your old QR stops working.'))
     + '</ol>'
-    + '<h3 class="iv-h">What you get when you move up</h3><ul class="iv-ben">' + [['armchair', 'Better seats, up to the front row'], ['zap', 'Fast-track entry and lounge access']].concat(adnOn() ? [['shopping-bag', 'Add parking, food or merch too']] : []).map((b, i) => '<li style="--i:' + i + '"><span>' + luP(b[0], 18) + '</span>' + b[1] + '</li>').join('') + '</ul>'
-    + '<div class="vinfo2 iv-info"><span class="vi-ic">' + ic('info', 20) + '</span><span><b>Please note</b><small>Resell and transferred tickets can\u2019t be upgraded. Seats are limited in each tier.</small></span></div>'
+    + '<h3 class="iv-h">What you get when you move up</h3><ul class="iv-ben">' + [['map-pin', 'A better zone, closer to the action'], ['zap', 'Fast-track entry and lounge access']].concat(adnOn() ? [['shopping-bag', 'Add parking, food or merch too']] : []).map((b, i) => '<li style="--i:' + i + '"><span>' + luP(b[0], 18) + '</span>' + b[1] + '</li>').join('') + '</ul>'
+    + '<div class="vinfo2 iv-info"><span class="vi-ic">' + ic('info', 20) + '</span><span><b>Please note</b><small>Resell and transferred tickets can\u2019t be upgraded. Places are limited in each tier.</small></span></div>'
     + '</div><div class="u-foot in-foot"><button class="btn cta u-full" data-act="u_intro_go">' + upCta() + '</button></div></div>';
 };
 // DS3 exit confirm: Continue (safe) first, then Leave
 SHEETS.u3exit = function () {
   const t = totals(), pay = S.screen === 'urev', what = (t.nUp ? t.nUp + (t.nUp === 1 ? ' upgrade' : ' upgrades') : '') + (t.nUp && t.nEx ? ' and ' : '') + (t.nEx ? t.nEx + (t.nEx === 1 ? ' add-on' : ' add-ons') : '');
-  const body = '<p class="u3-t-body u3-c2">' + (pay ? 'You haven’t been charged. Your seats are released if you leave now.' : 'Your choices are cleared if you leave now.') + '</p><div class="u3-exitcard"><span class="u3-t-body-bold u3-c1">' + what + '</span><span class="u3-t-body-s u3-c2">Your original tickets stay valid.</span></div>';
+  const body = '<p class="u3-t-body u3-c2">' + (pay ? 'You haven’t been charged. Your places are released if you leave now.' : 'Your choices are cleared if you leave now.') + '</p><div class="u3-exitcard"><span class="u3-t-body-bold u3-c1">' + what + '</span><span class="u3-t-body-s u3-c2">Your original tickets stay valid.</span></div>';
   const foot = '<button class="u3-btn u3-btn--primary u3-btn--l u3-btn--full" data-act="sheetx">' + (pay ? 'Continue to pay' : 'Keep going') + '</button><button class="u3-btn u3-btn--tertiary u3-btn--l u3-btn--full" data-act="u_flowx">Leave</button>';
   return u3Sheet(pay ? 'Leave without paying?' : 'Leave this upgrade?', '', body, foot);
 };
@@ -1900,7 +1982,7 @@ SHEETS.ucmpall = function () {
   const opt = (key, r, cur) => '<button class="cm-o' + (r === cur ? ' on' : '') + '" role="option" aria-selected="' + (r === cur) + '" data-act="u_ddpick" data-k="' + key + '" data-v="' + r + '">' + tierTile(r) + '<span class="cm-ot"><b>' + tname(r) + '</b><small>' + money(TP(r), 12) + (left(r) <= 0 && r !== f ? ' · Sold out' : '') + '</small></span>' + (r === cur ? ic('check', 18) : '') + '</button>';
   const sel = (key, label, opts, cur) => '<div class="cm-sel"><span>' + label + '</span><button class="cm-dd' + (open === key ? ' open' : '') + '" data-act="u_ddopen" data-k="' + key + '" aria-haspopup="listbox" aria-expanded="' + (open === key) + '">' + tierTile(cur) + '<b>' + tname(cur) + '</b>' + lu('chevron-down', 20) + '</button>' + (open === key ? '<div class="cm-list" role="listbox" aria-label="' + label + '">' + opts.map(r => opt(key, r, cur)).join('') + '</div>' : '') + '</div>';
   const head = cols.map(c => '<div class="cm-h' + (c === f ? ' me' : '') + '">' + tierTile(c) + '<b>' + tname(c) + '</b><small>' + money(TP(c), 12) + '</small>' + (c === f ? '<em>Current</em>' : left(c) <= 0 ? '<em class="out">Sold out</em>' : '') + '</div>').join('');
-  const rows = ATTR.filter(r => r[0] !== 'Front-row view').map(r => '<div class="cm-r"><span>' + r[0] + '</span>' + cols.map(c => { const v = r[1](c); return '<i class="' + (c === f ? 'me' : '') + '">' + (r[2] === 'txt' ? v : v ? tick(16) + '<span class="u-sr">Included</span>' : '<span aria-hidden="true">–</span><span class="u-sr">Not included</span>') + '</i>'; }).join('') + '</div>').join('');
+  const rows = ATTR.filter(r => r[0] !== 'In front of the stage').map(r => '<div class="cm-r"><span>' + r[0] + '</span>' + cols.map(c => { const v = r[1](c); return '<i class="' + (c === f ? 'me' : '') + '">' + (r[2] === 'txt' ? v : v ? tick(16) + '<span class="u-sr">Included</span>' : '<span aria-hidden="true">–</span><span class="u-sr">Not included</span>') + '</i>'; }).join('') + '</div>').join('');
   const pay = '<div class="cm-r cm-pay"><span>Extra per ticket</span><i class="me">–</i><i>+' + money(diff(f, to).price, 12) + '</i></div>';
   return '<div class="drawer u-sheet">' + sheetHd('Compare tiers', 'See what each tier adds') + '<div class="db u-sdb cm-body">'
     + (open ? '<div class="cm-bd" data-act="u_ddopen" data-k="' + open + '"></div>' : '') + '<div class="cm-sels">' + sel('f', 'Your tier', fromOpts, f) + sel('t', 'Move up to', toOpts, to) + '</div>'
@@ -1948,13 +2030,13 @@ SHEETS.ureprice = function () {
     const nm = [...new Set(gone.map(a => tname(a.to)))].join(' and '), tt = totals();
     const rest = !tt.nUp && !tt.nEx ? '' : !tt.nUp ? T('Buy add-ons only', 'شراء الإضافات فقط') + ', ' + money(r.total, 16) : T('Pay for the rest', 'ادفع للباقي') + ', ' + money(r.total, 16);
     return '<div class="drawer u-sheet u3-rp u3-rp--sold">' + sheetHd(nm + T(' sold out', ' نفدت')) + '<div class="db u-sdb" style="padding:0 24px 24px">'
-      + '<div class="msg warn u-msg" style="margin:0 0 12px">' + lu('triangle-alert', 18) + '<p>' + T('The last ' + nm + ' seats sold while you were paying. You haven’t been charged.', 'نفدت مقاعد ' + nm + ' أثناء الدفع. لم يتم خصم أي مبلغ.') + '</p></div>'
+      + '<div class="msg warn u-msg" style="margin:0 0 12px">' + lu('triangle-alert', 18) + '<p>' + T('The last ' + nm + ' tickets sold while you were paying. You haven’t been charged.', 'نفدت مقاعد ' + nm + ' أثناء الدفع. لم يتم خصم أي مبلغ.') + '</p></div>'
       + '<p class="u-p">' + T('Your tickets haven’t changed. You can pick another tier.', 'تذاكرك لم تتغير. يمكنك اختيار فئة أخرى.') + '</p></div>'
       + '<div class="u-foot u-foot--stack"><button class="btn cta" data-act="u_rpback">' + T('Choose another upgrade', 'اختر ترقية أخرى') + '</button>'
       + (rest ? '<button class="btn sec" data-act="u_rpgo">' + rest + '</button>' : '') + '</div></div>';
   }
   return '<div class="drawer u-sheet u3-rp">' + sheetHd(r.removed.some(a => !a.trimmed) ? C('upg.removed.title') : r.removed.length ? 'Your upgrade changed' : C('upg.reprice.title')).replace('<div class="h22">', trend + '<div class="h22">') + '<div class="db u-sdb" style="padding:0 24px 24px">'
-    + r.removed.map(a => '<div class="msg warn u-msg" style="margin:0 0 12px">' + lu('triangle-alert', 18) + '<p>' + (a.trimmed ? 'Only ' + left(a.to) + ' ' + tname(a.to) + (left(a.to) === 1 ? ' seat is' : ' seats are') + ' left, so your ' + tname(a.to) + ' upgrade was reduced.' : C('upg.removed.body', { name: tname(a.to) + ' upgrade', amount: '' }).replace(/\s*The new total is\s*\.?/, '')) + '</p></div>').join('')
+    + r.removed.map(a => '<div class="msg warn u-msg" style="margin:0 0 12px">' + lu('triangle-alert', 18) + '<p>' + (a.trimmed ? 'Only ' + left(a.to) + ' ' + tname(a.to) + (left(a.to) === 1 ? ' ticket is' : ' tickets are') + ' left, so your ' + tname(a.to) + ' upgrade was reduced.' : C('upg.removed.body', { name: tname(a.to) + ' upgrade', amount: '' }).replace(/\s*The new total is\s*\.?/, '')) + '</p></div>').join('')
     + (r.total !== r.old ? '<div class="u-reprice"><span>' + T('Was', 'كان') + ' <s>' + money(r.old, 14) + '</s></span><b>' + money(r.total, 22) + '</b><span class="u-delta ' + (r.total < r.old ? 'dn' : 'up') + '">' + (r.total < r.old ? T('Price decreased by', 'انخفض السعر بمقدار') : T('Price increased by', 'ارتفع السعر بمقدار')) + ' ' + money(Math.abs(r.old - r.total), 14) + '</span></div><p class="u-p">' + (r.why === 'disc' ? T('A discount just started, so your total is lower. You haven\u2019t been charged.', 'بدأ خصم من المنظّم أثناء الدفع.') : r.why === 'up' ? T('Prices changed while you were checking out. You haven\u2019t been charged. Confirm the new total to continue.', 'تغيّرت الأسعار أثناء إتمام الدفع.') : '') + ' Confirm to continue.</p>' : '') + '</div>'
     + '<div class="u-foot">' + (empty ? '<button class="btn cta" data-act="u_rpback">' + T('Back to upgrades', 'العودة إلى الترقيات') + '</button>' : '<button class="btn sec" style="width:auto;padding:0 20px" data-act="u_rpback">' + T('Edit', 'تعديل') + '</button><button class="btn cta u-co" data-act="u_rpgo">' + C('upg.reprice.confirm') + ' ' + money(r.total, 16) + '</button>') + '</div></div>';
 };
@@ -1977,9 +2059,9 @@ SHEETS.uaq = function () {
     +   '<div class="pq-no">' + ltr(String(qrv) + String(a.order).replace(/D/g, '')) + '</div>'
     +   '<div class="uq-pillw"><span class="uq-pill">Ready to redeem</span></div>'
     +   '<div class="pq-perf" aria-hidden="true"><i></i><i></i></div>'
-    +   (food ? '<div class="uq-addr"><div><small>Delivered to your seat</small><b>' + (a.seats || []).map(ltr).join('<br>') + '</b></div><span class="uq-dir uq-map" aria-hidden="true">' + lu('armchair', 22) + '</span></div>' : '') + (park ? '<div class="uq-addr"><div><small>Parking address</small><b>' + EV().venue.split(',')[0] + ', Parking P2<br>Riyadh, Saudi Arabia</b></div><button class="uq-dir" data-act="tabtoast" data-m="Get directions" aria-label="Get directions">' + lu('diamond-turn-right', 22) + '</button></div>' : '')
+    +   (food ? '<div class="uq-addr"><div><small>' + (zoned() ? 'Collect at' : 'Delivered to your seat') + '</small><b>' + (zoned() ? (x.id === 'meal' ? 'Any food court' : 'Any kiosk') : (a.seats || []).map(ltr).join('<br>')) + '</b></div><span class="uq-dir uq-map" aria-hidden="true">' + lu(zoned() ? 'utensils' : 'armchair', 22) + '</span></div>' : '') + (park ? '<div class="uq-addr"><div><small>Parking address</small><b>' + EV().venue.split(',')[0] + ', Parking P2<br>Riyadh, Saudi Arabia</b></div><button class="uq-dir" data-act="tabtoast" data-m="Get directions" aria-label="Get directions">' + lu('diamond-turn-right', 22) + '</button></div>' : '')
     +   '<div class="pq-two">' + (park ? cell('Parking slot', 'C-12') : food ? cell('Vouchers', N(qty)) : cell('Order', ltr(a.order))) + cell('Price paid', money(x.price * qty, 14)) + '</div>'
-    +   (food ? '<div class="pq-perf pq-perf-inc" aria-hidden="true"><i></i><i></i></div><div class="pq-incl">Includes at each seat</div><ul class="pq-inc">' + (FOODI[x.id] || []).map(i => '<li><span class="pq-ii">' + luP(i[1], 18) + '</span><span class="pq-it">' + i[0] + '</span></li>').join('') + '</ul>' : '')
+    +   (food ? '<div class="pq-perf pq-perf-inc" aria-hidden="true"><i></i><i></i></div><div class="pq-incl">' + (zoned() ? 'Includes for each ticket' : 'Includes at each seat') + '</div><ul class="pq-inc">' + (FOODI[x.id] || []).map(i => '<li><span class="pq-ii">' + luP(i[1], 18) + '</span><span class="pq-it">' + i[0] + '</span></li>').join('') + '</ul>' : '')
     + '</div>'
     + '<button class="uq-sum uq-sum2" data-act="u_ordsum" data-id="' + a.order + '">' + lu('receipt-text', 22) + '<span><b>Order and invoice</b><small>Order <bdi dir="ltr">' + a.order + '</bdi></small></span>' + lu('chevron-right', 18) + '</button>'
     + '</div>' + '' + '</div>';
@@ -2112,7 +2194,7 @@ SHEETS.ssel = function () {
     const cell = (k, v) => '<div><b>' + ltr(v) + '</b><small>' + k + '</small></div>';
     return '<div class="tp-card us-card' + (on ? ' on' : '') + (ok ? '' : ' dis') + '" data-tier="' + t.tier + '" ' + (ok ? 'role="checkbox" aria-checked="' + on + '" tabindex="0" data-act="u_spick" data-id="' + t.id + '"' : why ? 'role="group"' : 'aria-disabled="true"') + ' aria-label="' + tLabel(t) + (ok ? '' : why ? '. Can’t be resold. ' + (min ? '' : whyTx) : '. Checked in, cannot be sent') + '">'
       + '<div class="tp-band"><b>' + tpName(t, sndGroup(t)) + '</b><span class="tp-no"><span class="nolbl">No. </span>***' + ltr(t.num.slice(-6)) + '</span></div>'
-      + '<div class="tp-grid' + (nsOf(t) && !nsOf(t).fcfs ? ' two' : '') + '">' + (nsOf(t) ? (nsOf(t).fcfs ? cell('Entry gate', nsOf(t).gate) + cell('Inner gate', nsOf(t).inner) + cell('Block', t.seat.blk) : cell('Entry gate', nsOf(t).gate) + cell('Admits', '1')) : cell('Block', t.seat.blk) + cell('Row', t.seat.row) + cell('Seat', t.seat.seat)) + '</div>'
+      + '<div class="tp-grid' + (nsOf(t) && !nsOf(t).fcfs ? ' two' : '') + '">' + (nsOf(t) ? (nsOf(t).fcfs ? cell('Entry gate', nsOf(t).gate) + cell('Inner gate', nsOf(t).inner) + cell(...blkOf(t)) : cell('Entry gate', nsOf(t).gate) + cell('Admits', '1')) : cell('Block', t.seat.blk) + cell('Row', t.seat.row) + cell('Seat', t.seat.seat)) + '</div>'
       + '<div class="tp-cut" aria-hidden="true"><i></i><i></i></div>'
       + '<div class="tp-ft">' + (why ? '' : '<span class="tp-price">' + money(t.paid, 18) + '</span>') + (why ? '<span class="us-why">' + whyTx + '</span><button class="us-whyb" data-act="u_rwhy" data-k="' + why + '" aria-label="Why this ticket can’t be resold">' + lu('info', 20) + '</button>' : !ok ? '<span class="us-why">Checked in · can’t be sent</span>' : '<span class="btn sm sec tp-qr us-cta' + (on ? ' on' : '') + '" aria-hidden="true"><span class="us-ico"><i class="pl">' + lu('plus', 20) + '</i><i class="ck">' + lu('check', 20) + '</i></span><span class="us-lbl"><span class="a">Select</span><span class="b">Selected</span></span></span>') + '</div>'
       + '</div>'
@@ -2327,10 +2409,11 @@ window.uSubflow = which => {
   } else nav(which === 'send' ? 'umt' : 'ubook');
 };
 // Existing design hands its picked tickets to this flow (existing/upgrade.js): a fresh upgrade, straight to "Choose your upgrade"
-window.uStartUpgrade = ids => {
-  const keep = { tstyle: U.tstyle, tcol: U.tcol, lang: U.lang, sendIntro: U.sendIntro, upIntro: U.upIntro, cardSend: U.cardSend, phase: U.phase, stock: U.stock, pay: U.pay, cfgv: U.cfgv, tdet: U.tdet, confv: U.confv, introv: U.introv };   // the Config panel (phase, stock, pay result, layout) carries into the flow
-  U = Object.assign(fresh0(), keep); applyBook();
-  S.sheet = null; const got = ids.map(id => U.tickets.find(t => t.id === id)).filter(Boolean); U.from = 'ehome'; if (!got.length) { startFlow(false); return; } U.sel = got.filter(t => t.tier === got[0].tier).map(t => t.id); nav(got.some(t => t.tier !== got[0].tier) ? 'upick' : 'ucfg');
+window.uBookState = () => { const o = { nid: U.nid }; BOOK_STATE.forEach(k => { o[k] = U[k]; }); return JSON.parse(JSON.stringify(o)); };
+window.uStartUpgrade = (ids, book) => {   // book: this booking as an earlier upgrade left it (Existing design), so a second upgrade adds to the first
+  const keep = { tstyle: U.tstyle, tcol: U.tcol, lang: U.lang, sendIntro: U.sendIntro, upIntro: U.upIntro, cardSend: U.cardSend, phase: U.phase, stock: U.stock, pay: U.pay, cfgv: U.cfgv, tdet: U.tdet, confv: U.confv, introv: U.introv, tdetV2: 1 };   // the Config panel (phase, stock, pay result, layout) carries into the flow
+  U = Object.assign(fresh0(), keep, book || {}); applyBook();
+  S.sheet = null; const got = ids.map(id => U.tickets.find(t => t.id === id)).filter(Boolean); U.from = 'ehome'; if (!got.length) { startFlow(false); return; } U.sel = got.filter(t => t.tier === got[0].tier).map(t => t.id); U.pickT = got[0].tier; nav(got.some(t => t.tier !== got[0].tier) ? 'uptier' : 'ucfg');
 };
 // ---------- Sent tickets: they stay on the tickets page with who has them and how far the transfer is ----------
 const SENTS = [];   // { id, src, ev, who:{name,email}, via, st:'pending'|'opened'|'accepted', at, tickets:[ticket + c (card) + b (wristband)] }
@@ -2346,7 +2429,7 @@ function sentCard(rec, t) {
   const main = '<div class="tp-card tp-sent" data-tier="' + t.tier + '" aria-label="' + sndGroup(t) + ' ticket, sent to ' + rec.who.name + '. ' + SENT_PILL[rec.st] + '">'
     + '<div class="tp-band"><b>' + tpName(t, sndGroup(t)) + '</b><span class="tp-no"><span class="nolbl">No. </span>***' + ltr(t.num.slice(-6)) + '</span></div>'
     + '<div class="tp-cut tp-cut-top" aria-hidden="true"><i></i><i></i></div>'
-    + '<div class="tp-grid' + (nsOf(t) && !nsOf(t).fcfs ? ' two' : '') + '">' + (nsOf(t) ? (nsOf(t).fcfs ? cell('Entry gate', nsOf(t).gate) + cell('Inner gate', nsOf(t).inner) + cell('Block', t.seat.blk) : cell('Entry gate', nsOf(t).gate) + cell('Admits', '1')) : cell('Block', t.seat.blk) + cell('Row', t.seat.row) + cell('Seat', t.seat.seat)) + '</div>'
+    + '<div class="tp-grid' + (nsOf(t) && !nsOf(t).fcfs ? ' two' : '') + '">' + (nsOf(t) ? (nsOf(t).fcfs ? cell('Entry gate', nsOf(t).gate) + cell('Inner gate', nsOf(t).inner) + cell(...blkOf(t)) : cell('Entry gate', nsOf(t).gate) + cell('Admits', '1')) : cell('Block', t.seat.blk) + cell('Row', t.seat.row) + cell('Seat', t.seat.seat)) + '</div>'
     + '<div class="tp-cut" aria-hidden="true"><i></i><i></i></div>'
     + '<div class="tp-ft"><span class="tp-price">' + money(t.paid, 18) + '</span><span class="tp-st ' + rec.st + '">' + SENT_PILL[rec.st] + '</span></div></div>';
   const peek = '<div class="tp-lc tp-lc-sent" role="button" tabindex="0" data-act="u_sstat" data-rid="' + rec.id + '" aria-label="Sent to ' + rec.who.name + '. ' + SENT_TXT[rec.st] + (t.c ? '. With Tap and Play card ending ' + t.c + tpPkSay(t.c) : t.kc ? '. Card ending ' + t.kc + ' stayed with you' : '') + '. View transfer status">' + (t.c ? '<span class="tps-mini">' + tpThumb('', t.c) + '<span class="tps-mini-tx"><b>Tap &amp; Play card ' + ltr('(' + t.c + ')') + '</b>' + tpPk(t.c) + '</span></span>' : '') + (whoAcc ? '<span class="tp-lc-av" aria-hidden="true">' + fAvN(rec.who.name, FCOL[0], 1) + '</span>' : '<span class="sm-tile uc-art prem tp-lc-ic" aria-hidden="true">' + lu('forward', 22) + '</span>') + '<span class="tp-lc-tx"><b>Sent to ' + rec.who.name + '</b><small>' + (!t.c && t.b ? '+1 wristband · ' : '') + (rec.via === 'email' ? 'By Email' : 'By Link') + '</small>' + '</span>' + lu('chevron-right', 16) + '</div>';
@@ -2593,10 +2676,11 @@ SHEETS.upinv = function () {
     + row('VAT 15% included', money(Math.round((e.st === 'cancelled' ? 0 : total) * 15 / 115), 12), 1) + '</div>'
     + '<button class="btn sec" style="margin-top:20px" data-act="toast" data-m="Invoice downloaded">' + ic('doc', 20) + 'Download invoice</button></div></div>';
 };
+const upOrd = t => t.ord || U.orders[U.orders.length - 1].id;   // the upgrade order this ticket came from
 SHEETS.uqr = function () {
   const t = tk(U.qrSel); if (!t) return '';
   if (t.rep) return repSheet(t);
-  const ci = isCI(t), ui = TUI[t.tier], ord = t.upg && U.orders.length ? U.orders[U.orders.length - 1].id : EV().order;
+  const ci = isCI(t), ui = TUI[t.tier], ord = t.upg && U.orders.length ? upOrd(t) : EV().order;
   const base = t.inc || TIERS[t.tier].inc, inc = base.concat(t.extras.filter(x => !base.includes(x)));
   const canUp = t.ev === undefined && !t.rep && upgradable(t) && showBanner();
   const kv = (k, v) => '<div class="pq-kv"><span>' + k + '</span><b>' + v + '</b></div>';
@@ -2605,20 +2689,20 @@ SHEETS.uqr = function () {
     + '<div class="db u-sdb pq-body">'
     + (t.ev !== undefined ? '<div class="mt-hero pq-hero"><img class="ub-art" src="assets/' + OEV[t.ev].img + '" alt="" width="80" height="80"><div class="mt-ev"><b class="mt-name">' + OEV[t.ev].name + '</b><small>' + OEV[t.ev].date + '</small><small>' + OEV[t.ev].venue + '</small></div></div>' : '<div class="mt-hero pq-hero"><img class="ub-art" src="assets/' + EV().img + '" alt="" width="80" height="80"><div class="mt-ev"><b class="mt-name">' + EV().title + '</b><small>' + EV().dl + ' · ' + EV().time + '</small><small>' + EV().venue + '</small></div></div>')
     + '<div class="pq-card' + (t.rep ? ' rep' : '') + '">'
-    +   '<div class="pq-band pq-band--ic">' + tpBadge(t) + '<div><b>' + (t.bt || ({ vip: 'VIP · All access', prem: 'Premium · Lower bowl', ga1: 'GA1 · General admission' })[t.tier]) + '</b><small>' + (t.bs || ({ vip: 'Front row, fast-track and lounge', prem: 'Reserved seats and lounge', ga1: 'Standing area' })[t.tier]) + '</small></div></div>'
+    +   '<div class="pq-band pq-band--ic">' + tpBadge(t) + '<div><b>' + (t.bt || ({ vip: 'VIP · All access', prem: zoned() ? 'Premium zone' : 'Premium · Lower bowl', ga1: 'GA1 · General admission' })[t.tier]) + '</b><small>' + (t.bs || (zoned() ? { vip: TIERS.vip.cap[0], prem: TIERS.prem.cap[0], ga1: 'Standing area' } : { vip: 'Front row, fast-track and lounge', prem: 'Reserved seats and lounge', ga1: 'Standing area' })[t.tier]) + '</small></div></div>'
     +   '<div class="pq-perf pq-perf-top" aria-hidden="true"><i></i><i></i></div>'
     +   '<div class="pq-cap pq-head">' + (t.rep ? 'Replaced' : ci ? (t.upg ? 'Show this QR at the ' + tname(t.tier) + ' zone entry' : 'Checked in') : 'Show this QR at the gate') + '</div>'
     +   '<div class="pq-qr"><div class="u-qrbig' + ((ci && !t.upg) || t.rep ? ' pq-sc' : '') + '">' + qrSvg(t.qr) + (t.rep ? '<span class="stamp2 pq-stamp">REPLACED</span>' : ci && !t.upg ? '<span class="stamp2 pq-stamp">SCANNED</span>' : '') + '</div></div>'
     +   '<div class="pq-no">' + ltr(t.num) + '</div>'
     +   '<div class="pq-perf" aria-hidden="true"><i></i><i></i></div>'
-    +   '<div class="pq-codes' + (nsOf(t) && !nsOf(t).fcfs ? ' two' : '') + '">' + (nsOf(t) ? (nsOf(t).fcfs ? code('Entry gate', ltr(nsOf(t).gate)) + code('Inner gate', ltr(nsOf(t).inner)) + code('Block', ltr(t.seat.blk)) : code('Entry gate', ltr(nsOf(t).gate)) + code('Admits', '1')) : code('Block', ltr(t.seat.blk)) + code('Row', ltr(t.seat.row)) + code('Seat', ltr(t.seat.seat))) + '</div>'
-    +   (nsOf(t) && nsOf(t).fcfs && !t.rep ? '<div class="pq-fcfs"><div class="pq-fh">Seating</div><div class="pq-fr"><span class="pq-fi" aria-hidden="true">' + lu('chair', 20) + '</span><div><b>Limited seats</b><small>First come, first served</small></div></div><div class="pq-fr"><span class="pq-fi" aria-hidden="true">' + lu('users', 18) + '</span><div><b>Standing zone</b><small>For everyone else</small></div></div></div>' : '')
+    +   '<div class="pq-codes' + (nsOf(t) && !nsOf(t).fcfs ? ' two' : zoned() && t.ev === undefined ? ' zn' : '') + '">' + (nsOf(t) ? (nsOf(t).fcfs ? code('Entry gate', ltr(nsOf(t).gate)) + code('Inner gate', ltr(nsOf(t).inner)) + code(...blkOf(t)) : code('Entry gate', ltr(nsOf(t).gate)) + code('Admits', '1')) : code('Block', ltr(t.seat.blk)) + code('Row', ltr(t.seat.row)) + code('Seat', ltr(t.seat.seat))) + '</div>'
+    +   (nsOf(t) && nsOf(t).fcfs && !t.rep && t.tier === 'ga1' ? '<div class="pq-fcfs"><div class="pq-fh">' + (zoned() ? 'Zone' : 'Seating') + '</div>' + (zoned() ? '<div class="pq-fr"><span class="pq-fi" aria-hidden="true">' + lu('users', 18) + '</span><div><b>Standing zone</b><small>First come, first served</small></div></div></div>' : '<div class="pq-fr"><span class="pq-fi" aria-hidden="true">' + lu('chair', 20) + '</span><div><b>Limited seats</b><small>First come, first served</small></div></div><div class="pq-fr"><span class="pq-fi" aria-hidden="true">' + lu('users', 18) + '</span><div><b>Standing zone</b><small>For everyone else</small></div></div></div>') : '')
     +   '<div class="pq-two"><div><small>' + (nsOf(t) ? 'Valid on' : 'Entry') + '</small><b>' + (nsOf(t) ? nsOf(t).date + ' ' + new Date().getFullYear() : ui.entry) + '</b></div><div><small>Price paid</small><b>' + money(t.paid, 14) + '</b></div></div>'
     +   (inc.length ? '<div class="pq-perf pq-perf-inc" aria-hidden="true"><i></i><i></i></div><div class="pq-incl">Includes</div><ul class="pq-inc">' + inc.map(k => '<li><span class="pq-ii">' + luP(({ entry: 'ticket', stand: 'users', seat: 'armchair', fan: 'gamepad-2', hall: 'trophy', lounge: 'sofa', fast: 'zap', meal: 'utensils', front: 'eye', gift: 'gift', snack: 'cup-soda', park: 'car', parkv: 'car', jersey: 'shirt', cap: 'shopping-bag' })[k] || 'ticket', 18) + '</span><span class="pq-it">' + pname(k) + (t.extras.includes(k) ? '<em>Added extra</em>' : '') + '</span></li>').join('') + '</ul>' : '')
     + '</div>'
     // no Resell or Send here: the tickets page behind has them (V2 More actions, V1 bottom buttons)
     + (t.rep ? '<div class="pq-note"><span class="pq-ni" aria-hidden="true">' + lu('info', 18) + '</span><div><b>This ticket was replaced</b><p>Replaced by your upgrade to ' + tname(t.to || 'prem') + '. Use your upgraded ticket.</p></div></div>' : '') + (t.upg ? '<div class="pq-note"><span class="pq-ni" aria-hidden="true">' + lu('info', 18) + '</span><div><b>This is your upgraded ticket</b><p>Your QR will be scanned at the ' + tname(t.tier) + ' zone entry gate.</p></div></div>' : '')
-    + (t.ev !== undefined && OEV[t.ev] && OEV[t.ev].sentBy ? '<div class="rown uq-by"><img src="assets/avatar.webp" alt=""><div><b>' + OEV[t.ev].sentBy + '</b><small>Ticket owner</small></div></div>' : '<button class="uq-sum uq-sum2" ' + (t.ev !== undefined ? 'data-act="u_origsum" data-ev="' + t.ev + '"' : t.upg && U.orders.length ? 'data-act="u_ordsum" data-id="' + U.orders[U.orders.length - 1].id + '"' : 'data-act="u_origsum"') + '>' + lu('receipt-text', 22) + '<span><b>Order and invoice</b><small>Order <bdi dir="ltr">' + (t.upg && U.orders.length ? U.orders[U.orders.length - 1].id : EV().order) + '</bdi></small></span>' + lu('chevron-right', 18) + '</button>')
+    + (t.ev !== undefined && OEV[t.ev] && OEV[t.ev].sentBy ? '<div class="rown uq-by"><img src="assets/avatar.webp" alt=""><div><b>' + OEV[t.ev].sentBy + '</b><small>Ticket owner</small></div></div>' : '<button class="uq-sum uq-sum2" ' + (t.ev !== undefined ? 'data-act="u_origsum" data-ev="' + t.ev + '"' : t.upg && U.orders.length ? 'data-act="u_ordsum" data-id="' + upOrd(t) + '"' : 'data-act="u_origsum"') + '>' + lu('receipt-text', 22) + '<span><b>Order and invoice</b><small>Order <bdi dir="ltr">' + (t.upg && U.orders.length ? upOrd(t) : EV().order) + '</bdi></small></span>' + lu('chevron-right', 18) + '</button>')
     + '</div></div>';
 };
 
@@ -2630,7 +2714,7 @@ SHEETS.uqr = function () {
 // Cadence (shown in the sidebar, assumed until CRM confirms): at most one promotional message a day per booking,
 // at most 4 in total, quiet hours 22:00 to 09:00, stop after an upgrade, two dismissals or "Stop upgrade offers".
 // Service messages (receipt, new QR codes, payment failed) are never capped.
-const MSGM = [['open', 'Upgrades open'], ['before', '1 or 2 days before'], ['low', 'Seats running low'], ['resume', 'Looked, did not pay'], ['ci', 'Checked in, event day'], ['paid', 'Upgrade paid'], ['failed', 'Payment failed']];
+const MSGM = [['open', 'Upgrades open'], ['before', '1 or 2 days before'], ['low', 'Tickets running low'], ['resume', 'Looked, did not pay'], ['ci', 'Checked in, event day'], ['paid', 'Upgrade paid'], ['failed', 'Payment failed']];
 const msgM = () => (MSGM.some(m => m[0] === U.msgM) ? U.msgM : 'open');
 const WBK_ICON = '<img src="assets/app-icon.png" alt="" width="38" height="38" class="u3-nt__ic">';
 const MAIL_IC = '<span class="u3-nt__ic u3-host-mail" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="4" y="6.5" width="16" height="11" rx="2" fill="currentColor"/><path d="m4.8 8 7.2 5.2L19.2 8" stroke="var(--u3-host-mail-ink)" stroke-width="1.4" fill="none"/></svg></span>';   // iOS Mail icon, host chrome (same drawing as the iOS home screen)
@@ -2695,7 +2779,7 @@ SCREENS.umail = function () {
       + '<button class="u3-btn u3-btn--primary u3-btn--l u3-btn--full" data-act="u_msgopen" data-k="tix">View tickets</button>'
       + '<p class="u3-t-body-s u3-c2">Your receipt is attached. The original booking stays in your order history.</p>';
   } else if (m === 'failed') {
-    body = '<h1 class="u3-t-title-screen u3-c1">Your upgrade didn’t go through</h1><p class="u3-t-body-l u3-c1">The payment was declined, so you weren’t charged. Your selection is saved while seats are available.</p>'
+    body = '<h1 class="u3-t-title-screen u3-c1">Your upgrade didn’t go through</h1><p class="u3-t-body-l u3-c1">The payment was declined, so you weren’t charged. Your selection is saved while places are available.</p>'
       + '<button class="u3-btn u3-btn--primary u3-btn--l u3-btn--full" data-act="u_msgopen" data-k="rev">Try again</button>';
   } else {
     // the offer moments share one layout: headline, the fact, the event, what it is about, one action
@@ -2710,8 +2794,8 @@ SCREENS.umail = function () {
     body = '<h1 class="u3-t-display-xs u3-c1">' + head1 + '</h1><p class="u3-t-body-l u3-c1">' + lead + '</p>'
       + '<p class="u3-t-body-s u3-c2">Counter-Strike 2 · EWC 26 · ' + CSM + ' · 4:00 PM · Esports World Cup Arena</p>' + mid
       + '<button class="u3-btn u3-btn--primary u3-btn--l u3-btn--full" data-act="u_msgopen" data-k="' + c.cta[1] + '">' + c.cta[0] + '</button>'
-      + '<p class="u3-t-body-s u3-c2">' + (m === 'resume' ? 'Your selection is saved while seats are available. Your new seats and QR codes appear in the app as soon as you pay.'
-        : 'Prices are the extra per ticket and include VAT. An upgrade fee of ' + RP(U3_FEE, 11) + ' per ticket is added at checkout. Your new seats and QR codes appear in the app as soon as you pay.') + '</p>';
+      + '<p class="u3-t-body-s u3-c2">' + (m === 'resume' ? 'Your selection is saved while places are available. Your new tickets and QR codes appear in the app as soon as you pay.'
+        : 'Prices are the extra per ticket and include VAT. An upgrade fee of ' + RP(U3_FEE, 11) + ' per ticket is added at checkout. Your new tickets and QR codes appear in the app as soon as you pay.') + '</p>';
   }
   const why = c.offer ? 'You’re getting this because you booked Counter-Strike 2 on webook. We send at most one upgrade offer a day.' : m === 'failed' ? 'You’re getting this because you tried to upgrade tickets on webook.' : 'You’re getting this because you upgraded tickets on webook.';
   return chrome(head + '<article class="u3-mail__body"><img class="u3-mail__logo" src="existing/assets/logo-wbk.svg" alt="webook" height="20"><img class="u3-mail__poster" src="assets/cs2.webp" alt="">' + body
@@ -2736,7 +2820,7 @@ function waParts(m, c, o) {
     const v = o.tiers.find(x => x.to === 'vip' && !x.sold) || o.min, sp = savedPick(v), es = sp.es, f = U3_FEE * sp.k;
     const rows = RANK.filter(r => es.some(t => t.tier === r)).map(r => { const n = es.filter(t => t.tier === r).length; return waRow(tname(r) + ' to ' + tname(v.to) + ' × ' + n, RP(diff(r, v.to).price * n, 13)); }).join('')
       + waRow('Upgrade fee', RP(f, 13)) + waRow('Total incl. VAT', RP(sp.tot + f, 13), 'is-total');
-    return { head: c.t, text: hi + 'we kept your selection while seats are available.', rows: rows, small: '' };
+    return { head: c.t, text: hi + 'we kept your selection while places are available.', rows: rows, small: '' };
   }
   if (m === 'paid') {
     const L = u3PaidLines(), one = L.length === 1, ex = U.last ? U.last.extras || [] : [], tot = U.last ? U.last.total - (U.last.refunded || 0) : 0, f = U3_FEE * L.length;
@@ -2777,7 +2861,7 @@ function v2Assign(to) {
 const v2Want = t => Math.min(eligFor(t).length, left(t));
 function v2Default() {   // radios always have one choice: kept complete, and the first card that can be bought on arrival
   if (!v2On() || !selT().length) return;
-  const cur = Object.values(asgOf())[0], first = targets().slice().reverse().find(x => v2Want(x) > 0);
+  const cur = Object.values(asgOf())[0], first = [U.wantT].concat(targets().slice().reverse()).find(x => targets().includes(x) && v2Want(x) > 0);   // wantT: the tier picked before the tickets were changed
   if (cur && v2Want(cur) > 0) { if (cntTo(cur) !== v2Want(cur)) { v2Assign(cur); save(); } return; }
   if (!first) return;
   v2Assign(first); U.v2t = first; if (!cur) U.v2auto = true; save();
@@ -2787,7 +2871,7 @@ function v2Default() {   // radios always have one choice: kept complete, and th
 function v2Total(tmp) {
   const bar = tmp.querySelector('.u3-dock__bar'), tt = totals(), n = tt.nUp + tt.nEx;
   if (!bar || !n) return;
-  const what = (tt.nUp ? tt.nUp + (tt.nUp === 1 ? ' upgrade' : ' upgrades') : '') + (tt.nUp && tt.nEx ? ', ' : '') + (tt.nEx ? tt.nEx + (tt.nEx === 1 ? ' add-on' : ' add-ons') : '');
+  const what = (tt.nUp ? tt.nUp + (tt.nUp === 1 ? ' upgrade' : ' upgrades') + (tt.nEx ? '' : ' to ' + tname(Object.values(asgOf())[0])) : '') + (tt.nUp && tt.nEx ? ', ' : '') + (tt.nEx ? tt.nEx + (tt.nEx === 1 ? ' add-on' : ' add-ons') : '');
   const wrap = tmp.querySelector('.u3-dockwrap'); if (wrap) wrap.classList.add('v2-foot');   // the same footer as Review and pay
   bar.classList.add('v2-total'); bar.setAttribute('aria-label', 'Total ' + NF(tt.total) + ' riyals for ' + what + ', fee and VAT included. Show how it adds up');
   bar.innerHTML = '<span class="v2-total__l"><span class="u3-t-body-bold u3-c1">' + what + '</span><span class="u3-t-caption-1 u3-c2">Fee and VAT included</span></span>'
@@ -2804,7 +2888,7 @@ function v2Page(html) {
     const t = ids[i], sold = left(t) <= 0, on = chosen === t;
     const act = c.querySelector('.u3-tier__act'); if (act) act.remove();
     const pe = c.querySelector('.u3-perks, .v2-about');
-    if (pe) pe.outerHTML = u3Para(t) || '<ul class="u3-perks v2-perks">' + perks.map(k => { const has = TIERS[t].inc.includes(k);
+    if (pe && U.tdet !== 'vis') pe.outerHTML = u3Para(t) || '<ul class="u3-perks v2-perks">' + perks.filter(k => !(k === 'seat' && TIERS[t].inc.includes('front'))).map(k => { const has = TIERS[t].inc.includes(k);
       return '<li class="u3-t-body-s' + (has ? ' u3-c1' : ' is-no') + '">' + wi(has ? 'checkmark-1' : 'minus-medium', 16) + '<span>' + pname(k) + (has ? '' : u3Sr(' not included')) + '</span></li>'; }).join('') + '</ul>';
     c.insertAdjacentHTML('afterbegin', '<button class="v2-radio u3-radio' + (on ? ' is-on' : '') + '" role="radio" aria-checked="' + on + '" tabindex="' + (on ? 0 : -1) + '" aria-label="' + tname(t) + (sold ? ', sold out' : ', ' + NF(Math.min(...eligFor(t).map(x => diff(x.tier, t).price))) + ' riyals extra per ticket') + '" data-act="u_v2pick" data-t="' + t + '"' + (sold ? ' disabled' : '') + '>' + (on ? wi('checkmark-1', 14) : '') + '</button>');
     if (!sold) { c.dataset.act = 'u_v2pick'; c.dataset.t = t; }   // the whole card picks it
@@ -2818,18 +2902,26 @@ function v2Page(html) {
 }
 const v2Card = (car, t) => car.querySelector(':scope > .u3-tier[data-tier="' + t + '"]');
 const v2Left = (car, c) => c.offsetLeft - (car.clientWidth - c.offsetWidth) / 2;
-function v2Show(t) {   // which card is in view (the dots); the pick itself only changes with the radio
-  U.v2t = t;
+function v2Show(t) {   // which card is in view: the dots and the map follow at once, the pick follows when the swipe settles (v2Settle)
+  U.v2t = t; VMAP.show(t, document.getElementById('screen'));
   document.querySelectorAll('#screen .v2-dot').forEach(b => { const on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-current', on); });
 }
 let V2_FROM = null;
+// the card you stop on is the tier you buy, so the map, the tick and the total never disagree. A sold-out card can be looked at, not picked
+function v2Settle(car, t) {
+  if (!car.isConnected || S.screen !== 'ucfg' || U.v2t !== t || v2Want(t) <= 0 || Object.values(asgOf())[0] === t) return;
+  V2_FROM = car.scrollLeft; U.v2auto = false; v2Assign(t); U.wantT = t; U.u3hint = null; track('tier_upgrade_add', 'swipe>' + t); save(); draw();
+}
 function v2Wire() {
   const car = document.querySelector('#screen .v2-car'); if (!car || car._v2) return; car._v2 = true;
   const first = v2Card(car, U.v2t);
   if (first) { if (V2_FROM === null) car.scrollLeft = v2Left(car, first); else { car.scrollLeft = V2_FROM; car.scrollTo({ left: v2Left(car, first), behavior: 'smooth' }); } }   // a redraw keeps the card you were on
   V2_FROM = null;
   const nearest = () => [...car.children].reduce((a, c) => (Math.abs(v2Left(car, c) - car.scrollLeft) < Math.abs(v2Left(car, a) - car.scrollLeft) ? c : a));
-  let raf = 0;
+  let raf = 0, rest = 0, touch = false;
+  const settle = () => { clearTimeout(rest); rest = setTimeout(() => { if (touch || down) { settle(); return; } v2Settle(car, nearest().dataset.tier); }, 180); };
+  ['touchstart', 'touchend', 'touchcancel'].forEach(n => car.addEventListener(n, () => { touch = n === 'touchstart'; }, { passive: true }));
+  car.addEventListener('scroll', settle, { passive: true });
   car.addEventListener('scroll', () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const c = nearest(); if (c.dataset.tier !== U.v2t) { v2Show(c.dataset.tier); save(); } }); }, { passive: true });
   car.addEventListener('keydown', e => {
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!step || !e.target.classList.contains('v2-radio')) return;
@@ -2851,7 +2943,7 @@ function v2Wire() {
 {
   // both layouts end on the same footer: the total with the upgrade fee and VAT in it
   const withTotal = h => { if (!NEWF() || addOnly()) return h; const tmp = document.createElement('div'); tmp.innerHTML = h; v2Total(tmp); return tmp.innerHTML; };
-  const cfg = SCREENS.ucfg; SCREENS.ucfg = function () { v2Default(); const h = cfg.apply(this, arguments); return v2On() ? v2Page(h) : withTotal(h); };
+  const cfg = SCREENS.ucfg; SCREENS.ucfg = function () { if (uvOn()) return uvPage(); v2Default(); const h = cfg.apply(this, arguments); return v2On() ? v2Page(h) : withTotal(h); };
   const add = SCREENS.uadd; SCREENS.uadd = function () { return withTotal(add.apply(this, arguments)); };
   // Send tickets with Tap & Play card: the BLVD World cards run as Packages + Cash (rides + cash). Other flows keep their own setup.
   let TP_PREV = null;
@@ -2864,8 +2956,65 @@ function v2Wire() {
     } else if (TP_PREV !== null) { ZC[0].mode = TP_PREV; TP_PREV = null; cards.forEach(c => { if (c.fullRides) { c.rides = c.fullRides; delete c.fullRides; } }); }
   }
   const drTp = draw; draw = function () { tpSetup(); return drTp.apply(this, arguments); };
-  const dr = draw; draw = function () { const r = dr.apply(this, arguments); if (S.screen === 'ucfg' && v2On()) v2Wire(); u3Hold(); return r; };
+  const dr = draw; draw = function () { const r = dr.apply(this, arguments); if (S.screen === 'ucfg' && v2On()) v2Wire(); if (S.screen === 'ucfg' && v3On()) uvFit(); UV_LAST = S.screen; u3Hold(); return r; };
 }
+
+// ---------- Choose your upgrade, "View first" (sidebar "Upgrade page layout"): the view is the page ----------
+// Picked from three directions (29 Dec 2026). The photo at the top is what you see today; pick a tier and it becomes your new view. The map
+// sits inside the photo (tap it to swap the two; on the big map a zone can be tapped to pick it). Both tiers are listed with their prices,
+// the picked one opens with what you gain. Nothing is picked for the person. An event without photos leads with the map. Styles: css/upgrade-view.css
+const v3On = () => NEWF() && !addOnly() && U.cfgv === 'v3';
+const uvOn = () => v3On() && selT().length > 0 && targets().length > 0;
+let UV_MAP = false, UV_WAS = null, UV_LAST = '';   // map and photo swapped; the view on show before this draw (for the crossfade); the screen drawn last
+function uvSync() {   // the person's own pick is kept complete when tickets or stock change; nothing is picked for them
+  const cur = Object.values(asgOf())[0], tg = targets();
+  if (cur && v2Want(cur) > 0) { if (cntTo(cur) !== v2Want(cur)) { v2Assign(cur); save(); } return; }
+  if (cur) { U.asg = {}; U.wantT = null; save(); setTimeout(() => u3Toast(tname(cur) + ' is sold out. Choose another tier.'), 60); return; }
+  if (U.wantT && tg.includes(U.wantT) && v2Want(U.wantT) > 0) { v2Assign(U.wantT); save(); }
+}
+function uvPage() {
+  uvSync();
+  const b = BOOKS[bookId()], sel = selT(), from = sel[0].tier, tg = targets().slice().reverse(), pick = Object.values(asgOf())[0] || '', one = tg.length === 1;
+  if (UV_LAST !== S.screen) { UV_MAP = false; UV_WAS = null; }
+  const photo = !!(b.views || {})[from], big = UV_MAP || !photo, show = pick || from, names = {}; RANK.forEach(t => { names[t] = tname(t); });
+  const map = act => VMAP.html(b.map || 'arena', { cur: from, to: pick, names, out: RANK.filter(t => t !== from && left(t) <= 0), act: act ? 'u_uvpick' : '', can: act ? tg.filter(t => left(t) > 0) : [], you: 'You’re in ' + tname(from) });
+  const pic = (t, cls) => '<div class="uv-pic' + (cls || '') + '"><img class="uv-amb" src="' + b.views[t] + '" alt="" draggable="false"><img class="uv-ph" src="' + b.views[t] + '" alt="The view from ' + tname(t) + '" draggable="false"></div>';
+  const hero = big ? '<div class="uv-map">' + map(true) + '</div>' : (UV_WAS && UV_WAS !== show ? pic(UV_WAS) + pic(show, ' is-new') : pic(show));
+  UV_WAS = big ? null : show;
+  const cap = big ? (pick ? 'You move to' : 'You’re here now') : pick ? 'Your new view' : 'Your view now';
+  const pip = !photo ? '' : '<button class="uv-pip uv-glass" data-act="u_uvmap" aria-label="' + (big ? 'Show the view' : 'Show the venue map') + '">' + (big ? '<img src="' + b.views[show] + '" alt="" draggable="false">' : map(false)) + '<span class="uv-pip__ic" aria-hidden="true">' + lu(big ? 'eye' : 'map-pin', 14) + '</span></button>';
+  const small = t => (b.views || {})[t] ? '<img src="' + b.views[t] + '" alt="" draggable="false">' : standScene(t);
+  const row = to => {
+    const el = eligFor(to), lf = left(to), out = lf <= 0, on = pick === to, open = !out && (on || one), d = diff(from, to), g = uzGains(from, to), few = !out && lf < el.length ? lf + ' left for ' + el.length + ' tickets' : '';
+    const n = Math.min(4, g.length), more = g.length - n;
+    const tags = out ? '' : (d.disc ? '<span class="u3-tprice__off u3-t-caption-1-bold">' + d.disc + '% off</span>' : '') + (lf <= LOW_SEATS ? u3FewSeats() : '');
+    const price = out ? '' : '<span class="uv-pr"><span class="u3-t-body-l-bold u3-c1">' + RP(d.price, 15, { num: 1 }) + '</span>' + (d.disc ? '<s class="u3-t-caption-1 u3-c2">' + RP(d.full, 10) + '</s>' : '') + '<span class="u3-t-caption-1 u3-c2 uv-per">extra per ticket</span></span>';
+    const say = tname(to) + (out ? ', sold out' : ', ' + NF(d.price) + ' riyals extra per ticket' + (few ? ', ' + few : ''));
+    return '<div class="uv-t' + (on ? ' is-on' : '') + (open ? ' is-open' : pick || out ? ' is-min' : '') + (out ? ' is-out' : '') + '" data-tier="' + to + '"><button class="uv-row" role="radio" aria-checked="' + on + '" aria-label="' + say + '" data-act="u_uvpick" data-t="' + to + '"' + (out ? ' disabled' : '') + '>'
+      + '<span class="uv-th" aria-hidden="true">' + small(to) + '</span><span class="uv-tx"><b class="u3-t-body-l-bold">' + tname(to) + '</b>'
+      + '<span class="u3-t-body-s u3-c2 uv-at">' + (out ? 'Sold out' : few || TIERS[to].cap[0].split(',')[0]) + '</span>' + price
+      + (out || open || pick ? '' : '<span class="uv-ics">' + g.slice(0, n).map(k => lu(UZ_ICON[k], 20)).join('') + (more > 0 ? '<span class="u3-t-caption-1-bold">+' + more + '</span>' : '') + '</span>') + '</span>'
+      + (out ? '' : '<span class="u3-radio' + (on ? ' is-on' : '') + '" aria-hidden="true">' + (on ? wi('checkmark-1', 14) : '') + '</span>') + '</button>' + (tags ? '<span class="uv-tags">' + tags + '</span>' : '')
+      + (open ? '<ul class="uv-g" aria-label="What you gain">' + g.slice(0, n).map(k => '<li><i aria-hidden="true">' + lu(UZ_ICON[k], 20) + '</i><span class="u3-t-caption-1 u3-c1">' + uzTxt(k) + '</span></li>').join('')
+        + '<li><button data-act="u_tdet" data-f="' + from + '" data-t="' + to + '" aria-label="' + tname(to) + ' ticket details"><i class="u3-t-body-s-bold" aria-hidden="true">' + (more > 0 ? '+' + more : wi('chevron-right', 18)) + '</i><span class="u3-t-caption-1 u3-c1">Details</span></button></li></ul>' : '') + '</div>'; };
+  const foot = document.createElement('div'); foot.innerHTML = dock(totals()); v2Total(foot);
+  const none = '<div class="u3 u3-dockwrap v2-foot"><div class="u3-dock"><div class="u3-dock__bar v2-total"><span class="v2-total__l"><span class="u3-t-body-bold u3-c1">Pick a tier to see your total</span><span class="u3-t-caption-1 u3-c2">Prices include VAT</span></span></div><button class="u3-btn u3-btn--cta u3-btn--l u3-btn--full" disabled>Continue</button></div></div>';
+  return u3FlowTop(true, EV().short, EV().dm + ' · ' + EV().time)
+    + '<div class="body u-body uv" id="ubody" data-show="' + show + '"><div class="u3 uv-in' + (big ? ' is-map' : '') + (photo ? ' has-photo' : '') + (pick ? '' : ' is-none') + '"><div class="uv-hero">' + hero
+    + '<button class="uv-who uv-glass" data-act="u_editsel" aria-label="' + sel.length + ' ' + tname(from) + (sel.length === 1 ? ' ticket' : ' tickets') + '. Change tickets"><span class="u3-t-body-s">' + sel.length + ' ' + tname(from) + (sel.length === 1 ? ' ticket' : ' tickets') + '</span><i aria-hidden="true"></i><span class="u3-t-body-s-bold">Change</span></button>'
+    + '<p class="uv-cap" aria-live="polite"><span class="u3-t-body-s-bold">' + cap + '</span><b class="u3-t-title-screen">' + tname(show) + '</b></p>' + pip + '</div>'
+    + '<div class="uv-main"><div class="uv-tt"><h1 class="u3-t-title-section u3-c1">Choose your upgrade</h1>' + (one ? '' : '<button class="u3-btn u3-btn--secondary u3-btn--s" data-act="u_cmpall" aria-label="Compare tiers">Compare</button>') + '</div>'
+    + '<div class="uv-list" role="radiogroup" aria-label="Upgrade options">' + tg.map(row).join('') + '</div></div></div></div>' + (pick ? foot.innerHTML : none);
+}
+// the photo takes the room the tiers leave between the header and the total, so everything shows without scrolling where the phone allows it
+function uvFit() {
+  const sc = document.getElementById('screen'), body = sc && sc.querySelector('.uv'); if (!body) return;
+  const k = sc.getBoundingClientRect().width / sc.offsetWidth || 1, top = sc.getBoundingClientRect().top, px = r => r / k, hd = px(sc.querySelector('.hdr').getBoundingClientRect().bottom - top);
+  const dk = sc.querySelector('.u3-dockwrap'), foot = dk ? px(sc.getBoundingClientRect().bottom - dk.getBoundingClientRect().top) : 144, main = body.querySelector('.uv-main').offsetHeight;
+  body.style.setProperty('--uv-hd', Math.round(hd) + 'px'); body.style.setProperty('--uv-foot', Math.round(foot) + 'px');
+  body.style.setProperty('--uv-hero', Math.round(Math.max(hd + 190, Math.min(460, sc.offsetHeight - foot - main - 12))) + 'px');
+}
+window.addEventListener('resize', () => { if (S.screen === 'ucfg' && v3On()) uvFit(); });
 
 // ---------- actions ----------
 // sheet slides away first, then the order summary page eases in
@@ -2879,7 +3028,7 @@ function openSummary(scr, pre) {
     sumBusy = false;
   }, had ? 230 : 0);
 }
-const USCR = ['ulock', 'umail', 'uwa', 'usel', 'ssel', 'uhome', 'ubook', 'umt', 'ucfg', 'urev', 'uproc', 'ufail', 'udone', 'uorig', 'uev', 'uadd', 'sinv', 'sproc', 'ssent', 'slinkgen', 'slink', 'upastp', 'upinvp', 'upick', 'rsel', 'rprice', 'rrev', 'rproc', 'rdone'];
+const USCR = ['ulock', 'umail', 'uwa', 'usel', 'ssel', 'uhome', 'ubook', 'umt', 'ucfg', 'urev', 'uproc', 'ufail', 'udone', 'uorig', 'uev', 'uadd', 'sinv', 'sproc', 'ssent', 'slinkgen', 'slink', 'upastp', 'upinvp', 'uptier', 'upick', 'rsel', 'rprice', 'rrev', 'rproc', 'rdone'];
 // Full-screen steps (Choose tickets, Choose tickets to send) are PAGES: page header with the progressive blur, body, blurred dock.
 // The content is still built by SHEETS.usel / SHEETS.ssel; this only re-wraps it as header + body + dock.
 function pageFromSheet(name, trailHtml) {
@@ -2935,7 +3084,7 @@ function playReveal(rv, after) {
   if (after) after(); else nav('umt');
 }
 // screen order of the upgrade flow: deeper = forward, shallower = back (drives the slide direction)
-const DEPTH = { uhome: 0, ubook: 1, uev: 2, umt: 2, upick: 2.5, ucfg: 3, uadd: 3.5, urev: 4, uproc: 5, ufail: 5, udone: 6, uorig: 6, rsel: 3, rprice: 3.5, rrev: 4, rproc: 5, rdone: 6 };
+const DEPTH = { uhome: 0, ubook: 1, uev: 2, umt: 2, uptier: 2.3, upick: 2.5, ucfg: 3, uadd: 3.5, urev: 4, uproc: 5, ufail: 5, udone: 6, uorig: 6, rsel: 3, rprice: 3.5, rrev: 4, rproc: 5, rdone: 6 };
 // the stacked booking card opens into its tickets: the card clones fade out while the ticket cards fan out from the stack
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('.ub-ev[data-stk]'); const ph = document.getElementById('phone'); if (!b || !ph) { window.__stkFrom = null; return; } window.__stkFrom = { r: b.getBoundingClientRect(), n: +b.dataset.stk, ghost: b.cloneNode(true), sh: b.style.getPropertyValue('--stk') }; }, true);
 function stkOpen(from) {
@@ -2972,29 +3121,26 @@ function u3Hold() {
     el.querySelector('b').textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
     el.querySelector('.u3-timer__fg').style.strokeDashoffset = String(100 - (left / HOLD_MS) * 100);
     el.classList.toggle('is-low', sec <= 60);
-    if (left <= 0) { clearInterval(HOLD_T); HOLD_T = 0; HOLD_END = 0; toastU('Time is up', 'Your seats were released. Choose your upgrade again.', 'err'); nav('ucfg'); } };
+    if (left <= 0) { clearInterval(HOLD_T); HOLD_T = 0; HOLD_END = 0; toastU('Time is up', 'Your places were released. Choose your upgrade again.', 'err'); nav('ucfg'); } };
   clearInterval(HOLD_T); tick(); HOLD_T = setInterval(tick, 1000);
 }
 // the upgrade explainer's button names the step it leads to (mirrors u_intro_go and startFlow)
 function upCta() {
-  if (document.body.dataset.design === 'existing') return 'Select tickets';   // carries on into the Existing ticket picker
-  if (!INTRO_NEXT && ['usel', 'upick', 'ucfg'].includes(S.screen)) return 'Got it';   // opened again inside the flow: it just closes
+  if (!INTRO_NEXT && ['usel', 'uptier', 'upick', 'ucfg'].includes(S.screen)) return 'Got it';   // opened again inside the flow: it just closes
   if (!eligNow().length) return 'See tickets';
-  return mixedBooking() ? 'Select tickets' : 'Choose upgrade';
+  return 'Select tickets';
 }
 function startFlow(fromHome, id) {
   S.sheet = null; track('upgrade_banner_tap'); U.cat = 'all'; U.tab = 'up'; U.open = undefined; U.cTab = 'tix'; U.showAll = false; U.mode = ''; U.u3fail = false; U.u3hint = null;
-  if (USCR.includes(S.screen) && !['ucfg', 'urev', 'upick'].includes(S.screen)) U.u3from = S.screen;   // DS3 rebuild: Back returns to the entry
-  if (id) { U.asg = {}; U.sel = [id]; track('upgrade_tab_view', 'up'); if (mixedBooking()) { U.selFrom = 'upick'; nav('upick'); } else nav('ucfg'); return; }   // mixed tiers: Choose tickets, with this one ticked
+  if (USCR.includes(S.screen) && !['ucfg', 'urev', 'uptier', 'upick', 'uadd', 'uproc', 'ufail', 'udone'].includes(S.screen)) U.u3from = S.screen;   // DS3 rebuild: Back returns to the entry
+  if (id) { U.asg = {}; U.sel = [id]; U.pickT = tk(id).tier; track('upgrade_tab_view', 'up'); U.selFrom = 'upick'; nav('upick'); return; }   // from one ticket: its tier is known, so Choose tickets opens with this one ticked
   if (!USCR.includes(S.screen)) U.u3from = S.screen;
-  U.pickFrom = ''; U.v2t = null; oneTier();
+  U.pickFrom = ''; U.v2t = U.wantT = null; U.sel = []; U.asg = {};   // a new start: nothing selected
   if (NEWF() && !eligNow().length) { U.mtTab = 'tickets'; nav('umt'); return; }   // every ticket is already as high as it can go
-  // different tiers in this booking (even if some can't be upgraded): choose tickets first, one tier at a time. One tier only: select them all and skip the step.
-  if (mixedBooking()) {
-    const keep = (U.sel || []).filter(x => eligNow().some(t => t.id === x)), one = new Set(keep.map(x => tk(x).tier)).size === 1;
-    U.sel = one ? keep : []; if (!one) U.asg = {}; U.selFrom = 'upick'; track('upgrade_tab_view', 'up'); nav('upick'); return;
-  }
-  if (NEWF()) { const ns = eligNow().map(t => t.id); if (ns.join() !== (U.sel || []).join()) U.asg = {}; U.sel = ns; U.selFrom = 'ucfg'; track('upgrade_tab_view', 'up'); nav('ucfg'); return; }   // redesign: every eligible ticket is preselected; the selection is kept for the session
+  // Step 1 (stakeholder call, Dec 2026): tickets in more than one tier: choose the tier, then its tickets. One tier: straight to its tickets.
+  track('upgrade_tab_view', 'up');
+  if (manyTiers()) { nav('uptier'); return; }
+  if (NEWF()) { pickTier(eligTiers()[0]); return; }
   U.asg = {};
   U.sel = []; U.selFrom = ''; nav('usel');
 }
@@ -3045,7 +3191,7 @@ function applyOrder(failLast) {
     U.retired.push({ num: old.num, tier: old.tier, seat: old.seat, paid: old.paid, qr: old.qr, to: l.to });
     const sn = U.seatNo[l.to]; sn.seat++; if (sn.seat > 34) { sn.seat = 1; sn.row++; }
     U.sold[l.to] = (U.sold[l.to] || 0) + 1;
-    const nt = { id: 't' + (U.nid++), num: old.num.replace(/(-U\d+)?$/, '') + '-U' + U.nid, tier: l.to, kind: 'primary', seat: l.seat, paid: old.paid + l.price, qr: 70000 + U.nid * 7, extras: old.extras.slice(), upg: true, ci: ci || undefined };
+    const nt = { id: 't' + (U.nid++), num: old.num.replace(/(-U\d+)?$/, '') + '-U' + U.nid, tier: l.to, kind: 'primary', seat: l.seat, ord: id, paid: old.paid + l.price, qr: 70000 + U.nid * 7, extras: old.extras.slice(), upg: true, ci: ci || undefined };
     U.tickets[U.tickets.indexOf(old)] = nt; newFor[old.id] = nt; if (U.reveal) U.reveal.map[nt.id] = JSON.parse(JSON.stringify(old));
     res.lines.push({ from: old.tier, to: l.to, seat: l.seat, price: l.price, ci });
   });
@@ -3079,8 +3225,9 @@ window.venueIntercept = function (a, el) {
       if (S.screen === 'sinv') { S.screen = 'ssel'; S.sheet = 'swhy'; draw(); return true; }
       if (S.screen === 'sproc') { clearTimeout(window.__st); nav('sinv'); return true; }
       if (['ssent', 'slink', 'slinkgen'].includes(S.screen)) { clearTimeout(window.__st); sndHome(); return true; }
-      if (S.screen === 'upick') { const to = U.pickFrom === 'ucfg' && U.sel.length ? 'ucfg' : U.u3from || 'umt'; U.pickFrom = ''; nav(to); return true; }
-      if (S.screen === 'ucfg') { if (NEWF()) { nav(mixedBooking() ? 'upick' : U.u3from || 'umt'); return true; } U.selFrom = ''; nav('usel'); return true; }
+      if (S.screen === 'uptier') { U.pickFrom = ''; nav(U.u3from || 'umt'); return true; }
+      if (S.screen === 'upick') { const to = U.pickFrom === 'ucfg' && U.sel.length ? 'ucfg' : manyTiers() ? 'uptier' : U.u3from || 'umt'; U.pickFrom = ''; nav(to); return true; }
+      if (S.screen === 'ucfg') { if (NEWF()) { nav('upick'); return true; } U.selFrom = ''; nav('usel'); return true; }
       if (S.screen === 'usel') { const f = U.selFrom || 'umt'; U.selFrom = ''; nav(f); return true; }
       if (S.screen === 'ssel') { nav(SND.src === 'ev' ? 'uev' : 'umt'); return true; }
       if (S.screen === 'rsel' || S.screen === 'rdone') { clearTimeout(window.__st); nav(SND.src === 'ev' ? 'uev' : 'umt'); return true; }   // back to the booking it came from
@@ -3167,7 +3314,7 @@ window.venueIntercept = function (a, el) {
       requestAnimationFrame(() => { const th = document.querySelector('.u3-wa__thread'); if (th) th.scrollTo({ top: th.scrollHeight, behavior: 'smooth' }); });   // the reply comes into view, as in WhatsApp
       return true;
     case 'u_msgstop': U.u3stop = true; save(); draw(); u3Toast('Upgrade offers stopped for this booking'); return true;
-    case 'u_tall': { const to = d.t, a = asgOf(), el = eligFor(to).sort((x, y) => TIERS[x.tier].rank - TIERS[y.tier].rank), k = Math.min(el.length, left(to)); if (!k) { toastU('No ' + tname(to) + ' seats left'); return true; }
+    case 'u_tall': { U.v2t = U.wantT = d.t; const to = d.t, a = asgOf(), el = eligFor(to).sort((x, y) => TIERS[x.tier].rank - TIERS[y.tier].rank), k = Math.min(el.length, left(to)); if (!k) { toastU('No ' + tname(to) + ' tickets left'); return true; }
       const before = JSON.stringify(a), was = Object.values(a).find(v => v !== to);
       if (NEWF()) Object.keys(a).forEach(id => { delete a[id]; });   // one upgrade tier for the whole choice
       el.forEach(t => { if (a[t.id] === to) delete a[t.id]; }); el.slice(0, k).forEach(t => { a[t.id] = to; }); track('tier_upgrade_add', 'all>' + to + ' x' + k); U.u3hint = null; if (S.sheet === 'u3tier') S.sheet = null; save(); draw();
@@ -3189,7 +3336,7 @@ window.venueIntercept = function (a, el) {
     case 'u_terms': u3Toast('The upgrade terms open here'); return true;
     case 'u_start_home': switchBook(d.book || 'cs'); pruneSel(); if (U.upIntro === 'hide' || (U.upIntro !== 'show' && INTRO_SEEN.up)) { startFlow(true); return true; } INTRO_SEEN.up = true; INTRO_NEXT = { home: true }; S.sheet = 'uintro'; track('upgrade_intro_open'); draw(); return true;   // banner: explain first
     case 'u_start': if (d.book) switchBook(d.book); if (U.upIntro === 'hide' || (U.upIntro !== 'show' && INTRO_SEEN.up)) { startFlow(false, d.id); return true; } INTRO_SEEN.up = true; INTRO_NEXT = { id: d.id }; S.sheet = 'uintro'; track('upgrade_intro_open'); draw(); return true;
-    case 'u_intro_go': { if (['usel', 'upick', 'ucfg'].includes(S.screen) && !INTRO_NEXT) { S.sheet = null; draw(); return true; } const n = INTRO_NEXT || {}; INTRO_NEXT = null; startFlow(!!n.home, n.id); return true; }   // opened again from Choose tickets: just close it
+    case 'u_intro_go': { if (['usel', 'uptier', 'upick', 'ucfg'].includes(S.screen) && !INTRO_NEXT) { S.sheet = null; draw(); return true; } const n = INTRO_NEXT || {}; INTRO_NEXT = null; startFlow(!!n.home, n.id); return true; }   // opened again from Choose tickets: just close it
     case 'u_intro_open': INTRO_NEXT = null; S.sheet = 'uintro'; track('upgrade_intro_open'); draw(); return true;
     case 'u_later': U.banner = 'collapsed'; save(); draw(); return true;
     case 'u_expand': U.banner = 'full'; save(); draw(); return true;
@@ -3234,13 +3381,17 @@ window.venueIntercept = function (a, el) {
     case 'u_cur': S.sheet = 'ucur'; draw(); return true;
     case 'u_setcur': U.cur = d.c; save(); S.sheet = null; draw(); return true;
     case 'u_exit': { const t = totals(); if (t.nUp + t.nEx > 0) { S.sheet = NEWF() ? 'u3exit' : 'uleave'; draw(); } else if (NEWF()) { U.pickFrom = ''; nav(U.u3from || 'umt'); } else { U.asg = {}; nav('umt'); } return true; }
-    case 'u_flowx': U.asg = {}; U.xs = {}; U.xo = {}; U.pickFrom = ''; S.sheet = null; save(); nav(U.u3from || 'umt'); return true;   // the cross in the flow header leaves the flow
+    case 'u_flowx': U.sel = []; U.wantT = null; U.asg = {}; U.xs = {}; U.xo = {}; U.pickFrom = ''; S.sheet = null; save(); nav(U.u3from || 'umt'); return true;   // the cross in the flow header leaves the flow
     case 'u_leave': U.asg = {}; U.xs = {}; U.xo = {}; S.sheet = null; nav('umt'); return true;
-    case 'u_v2pick': { if (v2Want(d.t) <= 0) return true; U.v2auto = false; if (Object.values(asgOf())[0] === d.t && cntTo(d.t) === v2Want(d.t)) return true; const car = document.querySelector('#screen .v2-car'); V2_FROM = car ? car.scrollLeft : null; v2Assign(d.t); U.v2t = d.t; U.u3hint = null; track('tier_upgrade_add', 'pick>' + d.t); save(); draw(); const r = document.querySelector('#screen .v2-radio[data-t="' + d.t + '"]'); if (r) r.focus({ preventScroll: true }); return true; }
+    case 'u_v2pick': { if (v2Want(d.t) <= 0) return true; U.v2auto = false; const car = document.querySelector('#screen .v2-car'); if (Object.values(asgOf())[0] === d.t && cntTo(d.t) === v2Want(d.t)) { const c = car && v2Card(car, d.t); if (c) { car.scrollTo({ left: v2Left(car, c), behavior: 'smooth' }); v2Show(d.t); save(); } return true; } V2_FROM = car ? car.scrollLeft : null; v2Assign(d.t); U.v2t = U.wantT = d.t; U.u3hint = null; track('tier_upgrade_add', 'pick>' + d.t); save(); draw(); const r = document.querySelector('#screen .v2-radio[data-t="' + d.t + '"]'); if (r) r.focus({ preventScroll: true }); return true; }
+    case 'u_uvpick': { if (v2Want(d.t) <= 0 || (Object.values(asgOf())[0] === d.t && cntTo(d.t) === v2Want(d.t))) return true; U.v2auto = false; v2Assign(d.t); U.v2t = U.wantT = d.t; U.u3hint = null; track('tier_upgrade_add', 'view>' + d.t); save(); draw(); const r = document.querySelector('#screen .uv-row[data-t="' + d.t + '"]'); if (r) r.focus({ preventScroll: true }); return true; }
+    case 'u_uvmap': UV_MAP = !UV_MAP; draw(); return true;
     case 'u_v2go': { const car = document.querySelector('#screen .v2-car'), c = car && v2Card(car, d.t); if (c) { car.scrollTo({ left: v2Left(car, c), behavior: 'smooth' }); v2Show(d.t); save(); } return true; }
     case 'u_pk': pickOne(d.id); save(); draw(); return true;
-    case 'u_pkall': { const ts = eligNow().filter(x => x.tier === d.t).map(x => x.id), all = ts.every(x => U.sel.includes(x)); U.sel = all ? [] : ts; U.asg = {}; save(); draw(); return true; }
+    case 'u_pkall': { U.wantT = Object.values(asgOf())[0] || U.wantT; const ts = eligNow().filter(x => x.tier === d.t).map(x => x.id), all = ts.every(x => U.sel.includes(x)); U.sel = all ? [] : ts; U.asg = {}; save(); draw(); return true; }
     case 'u_pknext': trimAlloc(); save(); nav('ucfg'); return true;
+    case 'u_uptier': pickTier(d.t); return true;
+    case 'u_ptier': U.pickFrom = ''; nav('uptier'); return true;
     case 'u_editsel': if (NEWF()) { U.pickFrom = 'ucfg'; nav('upick'); return true; } if (NEWF()) { U.selPrev = U.sel.slice(); S.sheet = 'u3sel'; draw(); return true; } U.selFrom = S.screen; nav('usel'); return true;
     case 'u_u3tog': { const i = U.sel.indexOf(d.id); if (i >= 0) U.sel.splice(i, 1); else U.sel.push(d.id); trimAlloc(); save(); draw(); return true; }
     case 'u_u3edit': nav('ucfg'); return true;
@@ -3270,7 +3421,7 @@ window.venueIntercept = function (a, el) {
     case 'u_xopen': S.sheet = 'uxs'; draw(); return true;
     case 'u_tiersel': { const to = d.t, a = asgOf(), el = eligFor(to), lf = left(to), all = el.length && cntTo(to) >= Math.min(el.length, lf); if (all) el.forEach(t => { if (a[t.id] === to) delete a[t.id]; }); else { el.forEach(t => { if (a[t.id] !== to && cntTo(to) < lf) { a[t.id] = to; track('tier_upgrade_add', t.tier + '>' + to + ' x1'); } }); track('upgrade_ticket_select'); } save(); draw(); return true; }
     case 'u_open': U.open = (U.open === undefined ? (targets().find(x => left(x) > 0) || null) : U.open) === d.t ? null : d.t; save(); draw(); return true;
-    case 'u_tkpick': { const a = asgOf(), id = d.id, to = d.t; if (a[id] === to) delete a[id]; else if (cntTo(to) >= left(to)) { toastU('No ' + tname(to) + ' seats left'); return true; } else { a[id] = to; track('upgrade_ticket_select'); track('tier_upgrade_add', tk(id).tier + '>' + to + ' x1'); } save(); draw(); return true; }
+    case 'u_tkpick': { const a = asgOf(), id = d.id, to = d.t; if (a[id] === to) delete a[id]; else if (cntTo(to) >= left(to)) { toastU('No ' + tname(to) + ' tickets left'); return true; } else { a[id] = to; track('upgrade_ticket_select'); track('tier_upgrade_add', tk(id).tier + '>' + to + ' x1'); } save(); draw(); return true; }
     case 'u_tkall': { const to = d.t, a = asgOf(), el = eligFor(to), all = el.every(t => a[t.id] === to); if (all) el.forEach(t => delete a[t.id]); else { el.forEach(t => { if (a[t.id] !== to && cntTo(to) < left(to)) a[t.id] = to; }); } save(); draw(); return true; }
     case 'u_cmp': U.ci = { f: d.f, to: d.t }; track('tier_sheet_open', d.f + '>' + d.t); S.sheet = 'utinfo'; draw(); return true;
     case 'u_det': U.rdet = !U.rdet; save(); draw(); return true;
@@ -3393,8 +3544,8 @@ document.addEventListener('keydown', e => {
   else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); }
   else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
 });
-const BLURRED = ['upick', 'umt', 'uev', 'ucfg', 'uadd', 'urev', 'upastp', 'usel', 'ssel'];
-const blurOn = () => BLURRED.includes(S.screen) && !(S.screen === 'upastp' && PAST_VIEW === 'deck');
+const BLURRED = ['uptier', 'upick', 'umt', 'uev', 'ucfg', 'uadd', 'urev', 'upastp', 'usel', 'ssel'];
+const blurOn = () => BLURRED.includes(S.screen) && !(S.screen === 'upastp' && PAST_VIEW === 'deck') && !(S.screen === 'ucfg' && uvOn());
 const ACC = {};
 // An accent is never grey, white or muddy: a poster with real colour keeps its hue, lifted to a clear strength;
 // a black-and-white or washed-out poster takes the brand violet (DS3 Bg-Brand 2) instead.
@@ -3529,6 +3680,7 @@ currentFlowItem = function () {
   if (sc === 'umt') return U.phase === 'closed' ? 'Upgrade · Window closed' : U.mtTab === 'addons' ? 'Upgrade · Add-ons tab' : U.orders.length ? 'Upgrade · My Tickets after upgrade' : U.banner === 'collapsed' ? 'Upgrade · Banner collapsed' : ciOn() ? 'Upgrade · Post check-in' : 'Upgrade · My Tickets banner';
   if (sc === 'ucfg') return Object.keys(asgOf()).length ? 'Upgrade · Tickets chosen' : 'Upgrade · Choose upgrade';
   if (sc === 'uadd') return 'Upgrade · Extras';
+  if (sc === 'uptier') return 'Upgrade · Choose a tier';
   if (sc === 'upick') return 'Upgrade · Choose tickets';
   if (sc === 'urev') return 'Upgrade · Review and pay';
   if (sc === 'uproc') return 'Upgrade · Processing';
@@ -3575,7 +3727,8 @@ const FL = {
   'Upgrade · Checked in push': ['At the gate on event day: 30% off today', uStart(() => { U.phase = 'pre'; U.stock = 'ok'; U.msgM = 'ci'; }, 'ulock')],
   'Upgrade · Receipt messages': ['Upgrade paid: push, email receipt, WhatsApp', uStart(() => { U.msgM = 'paid'; done(); }, 'ulock')],
   'Upgrade · Banner collapsed': ['Maybe later: one-line reminder with View', uStart(() => { U.banner = 'collapsed'; }, 'umt')],
-  'Upgrade · Choose tickets': ['Different tiers: choose tickets first, one tier at a time', uStart(() => { entryBase(); }, 'upick')],
+  'Upgrade · Choose a tier': ['Tickets in more than one tier: always pick the tier first', uStart(() => { entryBase(); if (U.tmix === 'one') { U.tmix = TMIX = 'multi'; U.tickets = fresh1().tickets; } }, 'uptier')],
+  'Upgrade · Choose tickets': ['The tickets of one tier, none ticked to start with', uStart(() => { entryBase(); U.pickT = 'ga1'; U.sel = ['t1', 't2']; }, 'upick')],
   'Upgrade · Choose upgrade': ['Tier cards for the tickets picked', uStart(() => { U.sel = ['t1', 't2']; }, 'ucfg')],
   'Upgrade · Tickets chosen': ['A tier picked for the chosen tickets, with the total below', uStart(cart(['t1', 't2'], [['ga1', 'prem', 2]]), 'ucfg')],
   'Upgrade · Compare tiers': ['All tiers side by side', () => { uStart(cart(['t1', 't2']), 'ucfg')(); S.sheet = 'ucmpall'; draw(); }],
@@ -3600,7 +3753,7 @@ const FL = {
 const GROUPS = [
   ['Upgrade · Entry', ['Upgrade · WBK Home card', 'Upgrade · Bookings tab', 'Upgrade · My Tickets banner', 'Upgrade · Banner collapsed', 'Upgrade · Confirmation offer', 'Upgrade · Ticket QR offer', 'Upgrade · Low seats', 'Upgrade · Not enough VIP seats', 'Upgrade · Event day offer']],
   ['Upgrade · Messages', ['Upgrade · Messages on lock screen', 'Upgrade · Offer email', 'Upgrade · Offer on WhatsApp', 'Upgrade · Seats low push', 'Upgrade · Checked in push', 'Upgrade · Receipt messages']],
-  ['Upgrade · Choose and build', ['Upgrade · Choose tickets', 'Upgrade · Choose upgrade', 'Upgrade · Tickets chosen', 'Upgrade · Compare tiers', 'Upgrade · Extras', 'Upgrade · Summary dock']],
+  ['Upgrade · Choose and build', ['Upgrade · Choose a tier', 'Upgrade · Choose tickets', 'Upgrade · Choose upgrade', 'Upgrade · Tickets chosen', 'Upgrade · Compare tiers', 'Upgrade · Extras', 'Upgrade · Summary dock']],
   ['Upgrade · Pay', ['Upgrade · Review and pay', 'Upgrade · Processing', 'Upgrade · Payment declined', 'Upgrade · Total changed', 'Upgrade · Busy, try again']],
   ['Upgrade · After payment', ['Upgrade · Confirmation', 'Upgrade · Original booking confirmation', 'Upgrade · Confirmation, partial refund', 'Upgrade · My Tickets after upgrade', 'Upgrade · Add-ons tab']],
   ['Upgrade · Post check-in and states', ['Upgrade · Post check-in', 'Upgrade · Post check-in discount', 'Upgrade · Window closed', 'Upgrade · Sold out tier']],
@@ -3655,7 +3808,7 @@ function buildPanel() {
   const stock = '<div class="in-sw"><span class="in-k">Stock</span><select id="uStock" aria-label="Stock">' + [['ok', 'Normal'], ['low', 'Low'], ['out', 'VIP sold out'], ['none', 'No stock']].map(o => '<option value="' + o[0] + '">' + o[1] + '</option>').join('') + '</select></div>';
   // grouped by what you are testing: the event moment, the tickets, the payment, then tools
   // same two groups as the Cashless sidebar: Event setup (the scenario) and Settings (design and tools, closed by default)
-  el.innerHTML = acc('ustate', seg('cfgv', 'Upgrade page layout', [['v2', 'Horizontal'], ['v1', 'Vertical']]) + seg('tdet', 'Tier details', [['list', 'List'], ['para', 'Paragraph']]) + phase + stock + pay + msgSel)
+  el.innerHTML = acc('ustate', seg('cfgv', 'Upgrade page layout', [['v3', 'View first'], ['v2', 'Horizontal'], ['v1', 'Vertical']]) + seg('tmix', 'Tickets held', [['multi', 'Mixed tiers'], ['one', 'One tier']]) + seg('tdet', 'Tier details', [['vis', 'Pictures'], ['list', 'List'], ['para', 'Text']]) + phase + stock + pay + msgSel)
     + acc('uresale', seg('resale', 'Resell',[['off', 'Disabled'], ['on', 'Enabled']])
       + seg('rsBlock', 'This ticket', [['no', 'Can be resold'], ['yes', 'Can’t be resold']])   // Enabled only
       + seg('mtv', 'Tickets page', [['v1', 'V1'], ['v2', 'V2 · QR first']])   // also in the Design card; the Resell sub flow has none
@@ -3671,7 +3824,7 @@ function buildPanel() {
   body.insertBefore(el, body.firstChild);
   el.querySelectorAll('select').forEach(enhanceSelect);
   el.addEventListener('click', e => {
-    const b = e.target.closest('.seg[data-k] button'); if (b) { const k = b.parentNode.dataset.k; U[k] = b.dataset.v; if (k === 'cfgv' && U.cfgv === 'v1' && U.v2auto) { U.asg = {}; U.v2auto = false; } if (k === 'phase') U.midDisc = false; if (k === 'phase' || k === 'stock') { U.so = {}; U.pd = {}; } save(); draw(); return; }
+    const b = e.target.closest('.seg[data-k] button'); if (b) { const k = b.parentNode.dataset.k; U[k] = b.dataset.v; if (k === 'cfgv' && U.cfgv !== 'v2' && U.v2auto) { U.asg = {}; U.v2auto = false; } if (k === 'phase') U.midDisc = false; if (k === 'phase' || k === 'stock') { U.so = {}; U.pd = {}; } if (k === 'tmix') setMix(U.tmix); save(); draw(); return; }
   });
   el.querySelector('#uPay').onchange = e => { U.pay = e.target.value; save(); };
   el.querySelector('#uPhase').onchange = e => { U.phase = e.target.value; U.midDisc = false; U.so = {}; U.pd = {}; reconcileSel(); save(); draw(); };
@@ -3707,23 +3860,31 @@ function syncPanel() {
   const l = el.querySelector('#uLog'); if (l) l.innerHTML = U.log.map(x => '<li>' + x + '</li>').join('');
 }
 // "Reset prototype" in the top bar also clears upgrade state
-const rb = document.getElementById('reset'); if (rb) rb.addEventListener('click', () => { U = fresh0(); INTRO_SEEN.up = INTRO_SEEN.send = false; INTRO_NEXT = null; save(); });
+const rb = document.getElementById('reset'); if (rb) rb.addEventListener('click', () => { TMIX = 'multi'; U = fresh0(); syncPanel(); INTRO_SEEN.up = INTRO_SEEN.send = false; INTRO_NEXT = null; save(); });
 buildPanel();
 // Existing design: the upgrade steps run in a frame of their own (openRevampedUpgrade in existing/js/upgrade.js), out of reach of the
 // sidebar. A sidebar change is saved by the main page; take it in here and do what the panel's own handlers above do.
 if (new URLSearchParams(location.search).get('embed')) window.addEventListener('storage', e => {
   if (e.key !== KEY || !e.newValue) return; let st; try { if (!window.parent.EXISTING) return; st = JSON.parse(e.newValue) || {}; } catch (x) { return; }
-  const ch = ['cfgv', 'tdet', 'phase', 'stock', 'pay', 'adn', 'introv'].filter(k => k in st && st[k] !== U[k]); if (!ch.length) return;
+  const ch = ['tmix', 'cfgv', 'tdet', 'phase', 'stock', 'pay', 'adn', 'introv'].filter(k => k in st && st[k] !== U[k]); if (!ch.length) return;
   ch.forEach(k => { U[k] = st[k]; });
-  if (ch.includes('cfgv') && U.cfgv === 'v1' && U.v2auto) { U.asg = {}; U.v2auto = false; }
+  if (ch.includes('cfgv') && U.cfgv !== 'v2' && U.v2auto) { U.asg = {}; U.v2auto = false; }
   if (ch.includes('phase')) U.midDisc = false;
   if (ch.includes('phase') || ch.includes('stock')) { U.so = {}; U.pd = {}; reconcileSel(); }
   if (U.adn === 'no') adnOff();
-  if (!['upick', 'ucfg', 'uadd', 'urev'].includes(S.screen) || (ch.length === 1 && ch[0] === 'pay')) return;   // Pay result only matters at Pay
+  if (ch.includes('tmix')) { setMix(U.tmix); return; }
+  if (!['uptier', 'upick', 'ucfg', 'uadd', 'urev'].includes(S.screen) || (ch.length === 1 && ch[0] === 'pay')) return;   // Pay result only matters at Pay
   const y = (document.getElementById('ubody') || {}).scrollTop || 0; draw(); const b = document.getElementById('ubody'); if (b) b.scrollTop = y;
 });
 PAGE_INFO['Upgrade · WBK Home card'] = PAGE_INFO['Upgrade · WBK Home card'];
 window.confNew = () => U.confv !== 'summary';
+// Tickets held: the Counter-Strike booking starts again with those tickets; from inside the flow, at its first step
+function setMix(v) {
+  TMIX = U.tmix = v === 'one' ? 'one' : 'multi';
+  withBook('cs', () => { const f = freshBook('cs'); BOOK_STATE.forEach(k => { U[k] = f[k]; }); });
+  U.pickT = U.v2t = U.wantT = U.reveal = null; U.v2auto = U.paying = false; S.sheet = null;
+  if (['uptier', 'upick', 'ucfg', 'uadd', 'urev', 'uproc', 'ufail', 'udone'].includes(S.screen)) { switchBook('cs'); U.u3from = S.screen = 'umt'; startFlow(false); }
+}
 // what the intro sheet design options (intro-options.js) need from the open booking
 window.introData = () => {
   const ev = EV(), first = U.tickets[0], tier = first ? first.tier : 'ga1', diff = TP('vip') - TP(tier);

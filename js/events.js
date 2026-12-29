@@ -108,8 +108,8 @@ const tnRow = (k, e) => { const r = TNR[k], on = !!e.q[k];
     + '<div class="qp"><button class="ev-buy ' + (on ? 'on' : '') + '" data-act="eresell" data-k="' + k + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Remove ' : 'Buy ') + r.n + ' ' + r.t + (r.n === 1 ? ' ticket' : ' tickets') + ' at ' + r.price + ' riyals each">' + (on ? 'Added' : 'Buy' + EI.chev) + '</button><div class="price"><div class="n">' + ic('sar', 16) + r.price + '</div><div class="d"><span>Per ticket</span></div></div></div></div></div>'; };
 const CST = {
   ga1: { name: 'GA1', price: 500, sub: 'Standing, general admission', inc: ['entry', 'stand'] },
-  prem: { name: 'Premium', price: 950, sub: 'Reserved seat, Fan Zone and lounge', inc: ['entry', 'seat', 'fan', 'lounge', 'gift'] },
-  vip: { name: 'VIP', price: 1650, sub: 'Front row, lounge, fast-track and meal', inc: ['entry', 'seat', 'fan', 'hall', 'lounge', 'fast', 'meal', 'front', 'gift'] },
+  prem: { name: 'Premium', price: 950, sub: 'Closer to the stage, Fan Zone and lounge', inc: ['entry', 'seat', 'fan', 'lounge', 'gift'] },
+  vip: { name: 'VIP', price: 1650, sub: 'In front of the stage, lounge, fast-track and meal', inc: ['entry', 'seat', 'fan', 'hall', 'lounge', 'fast', 'meal', 'front', 'gift'] },
 };
 const CSK = Object.keys(CST);
 const eCs = e => eZone(e) === 'cs';
@@ -264,7 +264,7 @@ SCREENS.ehome = function () {
 
 // same sheet as the venue and card flows (pkv2): picture, name and price, offer, where to use, terms, quantity and buttons
 // Counter-Strike ticket details: same sheet, with what the seat type includes
-const CSINC = { entry: 'Event entry', stand: 'Standing area', seat: 'Reserved seating', fan: 'Fan Zone access', hall: 'Esports Hall access', lounge: 'Premium lounge access', fast: 'Fast-track entry', meal: 'Meal combo', front: 'Front-row view', gift: 'Welcome pack' };
+const CSINC = { entry: 'Event entry', stand: 'Standing area', seat: 'Zone closer to the stage', fan: 'Fan Zone access', hall: 'Esports Hall access', lounge: 'Premium lounge access', fast: 'Fast-track entry', meal: 'Meal combo', front: 'Zone in front of the stage', gift: 'Welcome pack' };
 function csDetails() {
   const e = ee(), k = e.det, p = CST[k], dq = e.dq || 1;
   const inc = '<div class="dp pk-sec"><div class="h18">What’s included</div><div class="cs-inc">' + p.inc.map(i => '<div class="ev-inc"><span>' + ic('check', 16) + '</span><div><b>' + CSINC[i] + '</b></div></div>').join('') + '</div></div>';
