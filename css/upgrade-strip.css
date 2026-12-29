@@ -33,7 +33,7 @@
 :is(#screen,.x-strip) .u3-mtban .bc-upg-ic img,:is(#screen,.x-strip) .u3-mtban .bc-upg-ic::after{position:absolute;left:5px;top:50%;width:56px;height:56px;margin-top:-28px;transform:rotate(-14deg)}
 :is(#screen,.x-strip) .u3-mtban .bc-upg-ic::after{content:"";right:auto;bottom:auto}
 :is(#screen,.x-strip) .u3-mtban .bc-pill-tx{position:relative;display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
-:is(#screen,.x-strip) .u3-mtban .bc-upg-t{flex:none;align-self:flex-start;max-width:100%;font-size:15px;line-height:22px;font-weight:600;letter-spacing:.1875px}   /* DS3 body bold */
+:is(#screen,.x-strip) .u3-mtban .bc-upg-t{flex:none;align-self:flex-start;max-width:100%;font-size:18px;line-height:24px;font-weight:700;letter-spacing:-.09px}   /* DS3 Title-Body */
 :is(#screen,.x-strip) .u3-mtban .bc-pill-sub{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;min-height:20px;font-size:13px;line-height:20px;font-weight:400;letter-spacing:.13px;color:var(--content-secondary)}
 :is(#screen,.x-strip) .u3-mtban .bc-pill-sub .u3-price{display:inline-flex;vertical-align:bottom}
 :is(#screen,.x-strip) .u3-mtban .bc-pill-sub--low{font-weight:600;color:var(--content-warning)}

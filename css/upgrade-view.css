@@ -1,0 +1,122 @@
+/* Choose your upgrade, "View first" (uvPage in js/upgrades.js): the view from the zone is the page, the map sits inside it, the tiers under it.
+   --uv-hd (header), --uv-foot (total and button) and --uv-hero (photo height) are measured by uvFit. Colours from tokens only. */
+#screen:has(.uv){background:var(--bg-primary)}
+#screen:has(.uv)>.hdr{position:absolute;inset:0 0 auto;z-index:5;background:none!important}
+#screen:has(.uv)>.status{z-index:6}
+#screen:has(.uv)>.hdr .bi{background:color-mix(in srgb,var(--surface-base) 40%,transparent)!important}
+#screen:has(.uv)>.hdr .u3-steps span:not([class*=is-]){background:color-mix(in srgb,var(--bg-inverse) 22%,transparent)}
+#screen>#ubody.uv{position:absolute;inset:0;padding:0 0 calc(var(--uv-foot,144px) + 8px)!important;margin:0;overflow-x:hidden}
+/* the app-wide header blur (js/wallet.js) takes no room here: the photo starts at the very top, and the blur still shows once the page scrolls on a short phone */
+#screen>#ubody.uv::before{display:none!important}
+#screen>#ubody.uv>.u-band{margin:0 0 -122px!important}
+#screen>#ubody.uv>.u-band+.uv-in{margin-top:0!important}
+.uv [data-tier=ga1],.uv[data-show=ga1]{--tc:var(--tier-ga1);--tf:var(--tier-ga1-fg)}
+.uv [data-tier=prem],.uv[data-show=prem]{--tc:var(--tier-prem);--tf:var(--tier-prem-fg)}
+.uv [data-tier=vip],.uv[data-show=vip]{--tc:var(--tier-vip);--tf:var(--tier-vip-fg)}
+
+/* the view: the photo sharp, and the same photo out of focus behind the header, so it fills the top of the phone */
+.uv-hero{position:relative;height:var(--uv-hero,402px);overflow:hidden}
+.uv-pic{position:absolute;inset:0}
+.uv-pic.is-new{animation:uvIn .45s ease-out both}
+@keyframes uvIn{from{opacity:0}}
+.uv-amb{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;object-position:50% 0;filter:blur(28px) brightness(.6) saturate(1.1)}
+.uv-ph{position:absolute;inset-inline:0;top:calc(var(--uv-hd,124px) - 42px);width:100%;height:calc(100% - var(--uv-hd,124px) + 42px);object-fit:cover;--fade:linear-gradient(transparent,var(--bg-inverse) 72px,var(--bg-inverse) calc(100% - 56px),transparent);-webkit-mask:var(--fade);mask:var(--fade)}
+.uv-hero::after{content:"";position:absolute;inset:0 0 -1px;pointer-events:none;background:linear-gradient(color-mix(in srgb,var(--bg-primary) 85%,transparent),color-mix(in srgb,var(--bg-primary) 60%,transparent) var(--uv-hd,124px),transparent calc(var(--uv-hd,124px) + 56px)),linear-gradient(to top,var(--bg-primary),color-mix(in srgb,var(--bg-primary) 78%,transparent) 64px,transparent 176px)}
+.uv-in.is-map .uv-hero{background:radial-gradient(120% 70% at 50% 62%,color-mix(in srgb,var(--tc) 13%,var(--bg-primary)),var(--bg-primary))}
+.uv-in.is-map .uv-hero::after{background:linear-gradient(to top,var(--bg-primary),transparent 72px)}
+.uv-map{position:absolute;z-index:1;inset-inline:20px;top:calc(var(--uv-hd,124px) + 58px)}
+.uv-map .vmap{max-width:300px;margin:auto}
+/* with a photo thumbnail beside it (as big as the map's), the map is a little smaller so "You’re in" stays clear of it */
+.has-photo .uv-map{top:calc(var(--uv-hd,124px) + 52px)}
+.has-photo .uv-map .vmap{max-width:264px}
+.uv-map .vm-s,.uv-pip .vm-s{display:none}
+
+/* on the view: whose tickets, what you look at, where it is */
+.uv-glass{border:0;color:var(--content-primary);background:color-mix(in srgb,var(--bg-primary) 80%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 0 0 1px var(--border-tertiary);cursor:pointer}
+.uv :is(.uv-glass,.uv-g button):focus-visible,.uv-t:has(>.uv-row:focus-visible){outline:2px solid var(--border-primary);outline-offset:2px}
+.uv-row:focus-visible{outline:none}
+.uv-who{position:absolute;z-index:3;top:calc(var(--uv-hd,124px) + 14px);inset-inline-start:20px;display:flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:9999px}
+.uv-who::after{content:"";position:absolute;inset:-4px}
+.uv-who i{width:1px;height:14px;background:var(--border-secondary)}
+.uv-cap{position:absolute;z-index:3;bottom:12px;inset-inline-start:20px;display:flex;flex-direction:column;margin:0}
+.uv-cap>span{color:var(--content-primary)}
+.uv-cap b{color:var(--tc)}
+.uv-pip{position:absolute;z-index:3;bottom:14px;inset-inline-end:20px;width:150px;height:88px;padding:10px;border-radius:16px;overflow:hidden}
+.uv-pip img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.uv-pip__ic{position:absolute;top:6px;inset-inline-end:6px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--bg-primary) 70%,transparent);color:var(--content-primary)}
+/* the small map: the same drawing without words, its marks big enough to read */
+.uv-pip :is(.vm-t,.vm-st,.vm-yt,.vm-p){display:none}
+.uv-pip .vm-stage{fill:var(--content-secondary);stroke:none}
+.uv-pip .vm-you circle:not(.vm-dot,.vm-ping){r:12px;stroke-width:5}
+.uv-pip .vm-you .vm-dot{r:6px}
+.uv-pip .vm-you .vm-ping{r:12px}
+.uv-pip .vm-w path{stroke-width:6;stroke-dasharray:1 14}
+.uv-pip .vm-w circle{r:10px;stroke-width:4}
+.uv-pip .vm-z.is-cur .vm-f{stroke-width:4;stroke-dasharray:10 9}
+/* as it opens the zones you can move to are tinted in their colours; once one is picked the others step back */
+.uv .is-none .vm-z:not(.is-cur,.is-out) .vm-f{fill:color-mix(in srgb,var(--zc) 38%,transparent)}
+.uv .uv-in:not(.is-none) .vm-z:not(.is-cur,.is-to) .vm-f{fill:color-mix(in srgb,var(--zc) 12%,transparent)}
+
+/* the tiers */
+.uv-main{position:relative;z-index:2;padding:4px 20px 0}
+.uv-tt{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-bottom:6px}
+.uv-tt h1{margin:0;min-width:0}
+.uv-list{display:flex;flex-direction:column;gap:8px}
+.uv-t{position:relative;border-radius:20px;background:var(--bg-secondary);box-shadow:inset 0 0 0 1px var(--border-tertiary);transition:background-color .25s,box-shadow .25s}
+.uv-t.is-on{background:color-mix(in srgb,var(--tc) 11%,var(--bg-secondary));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tc) 48%,var(--bg-secondary))}
+.uv-row{position:relative;display:flex;align-items:center;gap:14px;width:100%;height:112px;padding:10px 14px 10px 10px;border-radius:20px;color:var(--content-primary);text-align:start}
+.uv-th{position:relative;flex:none;width:104px;height:92px;border-radius:12px;overflow:hidden;background:var(--bg-tertiary)}
+.uv-th :is(img,svg){display:block;width:100%;height:100%;object-fit:cover}
+.uv-th{--zc:var(--tc)}
+.uv-th svg.u3-stand__scene{background:linear-gradient(color-mix(in srgb,var(--zc) 40%,var(--bg-tertiary)),var(--bg-tertiary))}
+.uv-tx{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.uv-at{white-space:nowrap}
+.uv-pr{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:6px}
+.uv-pr s{display:inline-flex}
+.uv-ics{display:flex;align-items:center;gap:12px;margin-top:10px;color:var(--tc)}
+.uv-ics span{color:var(--content-secondary)}
+.uv-row>.u3-radio{align-self:flex-start;margin-top:4px}
+.uv-t:not(.is-open,.is-min) .uv-at{display:none}
+.uv .u3-radio.is-on{background:var(--tc);color:var(--tf);box-shadow:none}
+/* short row: the other tier once one is picked, a sold-out tier, and the head of the open one */
+.uv-t:is(.is-open,.is-min) .uv-row{height:68px;gap:12px}
+.uv-t:is(.is-open,.is-min) .uv-th{width:64px;height:48px}
+.uv-t:is(.is-open,.is-min) .uv-pr{position:absolute;top:50%;inset-inline-end:50px;transform:translateY(-50%);flex-direction:column;align-items:flex-end;flex-wrap:nowrap}
+.uv-t:is(.is-open,.is-min) .uv-pr s{order:2;margin-top:-2px}
+.uv-t:is(.is-open,.is-min) .uv-pr:has(s) .uv-per{display:none}
+.uv-t:is(.is-open,.is-min) .uv-row>.u3-radio{align-self:center;margin:0}
+.uv-t.is-out{background:none}
+.uv-t.is-out .uv-row{cursor:default}
+.uv-t.is-out .uv-th{filter:saturate(.1) brightness(.5)}
+.uv-t.is-out b{color:var(--content-secondary)}
+/* offer and few left: on the picture in a tall row, so the words keep their room */
+.uv-tags{position:absolute;top:14px;inset-inline-start:14px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none}
+.uv-tags>*{margin:0!important;height:20px!important;padding:0 7px!important;font-size:11px;line-height:14px}
+.uv-tags .u3-seatsleft{background:color-mix(in srgb,var(--bg-primary) 82%,transparent)}
+.uv-t:is(.is-open,.is-min) .uv-tags{top:13px;inset-inline-start:13px}
+.uv-t:is(.is-open,.is-min) .uv-tags>*+*{display:none}
+
+/* what the picked tier brings, as pictures */
+.uv-g{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin:0;padding:2px 10px 12px;list-style:none;animation:uvIn .35s ease-out both}
+.uv-g li,.uv-g button{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;min-width:0;text-align:center}
+.uv-g i{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;font-style:normal;background:color-mix(in srgb,var(--tc) 18%,transparent);color:var(--tc)}
+.uv-g button i{border-radius:50%;background:none;box-shadow:inset 0 0 0 1px var(--border-secondary);color:var(--content-primary)}
+.uv-g .u3-t-caption-1{min-height:32px;letter-spacing:0}
+
+/* total and button: the flow's own dock */
+#screen:has(.uv) .u3-dock__bar:not(button){cursor:default}
+#screen:has(.uv) .u3-dockwrap .u3-btn:disabled{background:var(--bg-disabled);color:var(--content-disabled);cursor:default}
+
+/* no room for the place beside the price: the photo and the map say it */
+@media (max-width:385px){.uv-t:is(.is-open,.is-min):not(.is-out) .uv-at{display:none}}
+@media (max-width:340px){
+  .uv-who,.uv-cap{inset-inline-start:16px}
+  .uv-pip{inset-inline-end:16px;width:120px;height:72px}
+  .uv-main{padding-inline:16px}
+  .uv-tt h1{font-size:18px;line-height:24px;letter-spacing:-.09px}
+  .uv-th{width:80px}
+  .uv-row{gap:10px}
+  .uv-t:is(.is-open,.is-min) .uv-th{width:52px}
+  .uv-g{padding-inline:4px}
+}
+@media (prefers-reduced-motion:reduce){.uv-pic.is-new,.uv-g{animation:none}}

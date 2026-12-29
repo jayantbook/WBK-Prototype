@@ -6,6 +6,11 @@
   --x-line:#27272a; --x-pink:#ff2c79; --x-pink-tint:#ffdfea; --x-yellow:#ffdf0a; --x-amber:#efb100;
   --x-warn-bg:#2f2306; --x-warn:#fcc800; --x-green:#22c55e; --x-red:#ef4444; --x-white:#fff; --x-light:#f4f4f5; --x-ink:#18181b;
   --x-violet:#7b49ff; --x-violet-text:#af91ff;   /* DS3 Bg-Brand 2 and Content-Brand 2 */
+  /* ticket tiers: the same shades as --tier-* in ../css/upgrades.css (gold VIP, green Premium, blue GA1), so a tier has one colour in both designs */
+  --x-info:#4a79ff; --x-info-strong:#1746cc; --x-green-strong:#15803d;
+  --x-tier-vip:var(--x-warn); --x-tier-vip-fg:color-mix(in srgb,var(--x-warn) 15%,var(--x-bg));
+  --x-tier-prem:color-mix(in srgb,var(--x-green) 35%,var(--x-white)); --x-tier-prem-fg:color-mix(in srgb,var(--x-green-strong) 40%,var(--x-bg));
+  --x-tier-ga1:color-mix(in srgb,var(--x-info) 55%,var(--x-white)); --x-tier-ga1-fg:color-mix(in srgb,var(--x-info-strong) 45%,var(--x-bg));
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:var(--x-bg);color:var(--x-text);font-family:Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -360,9 +365,9 @@ svg{display:block;flex:none}
 .seatline .inc{font-style:normal;font-size:12px;font-weight:700;border-radius:100px;padding:2px 10px;background:var(--x-line);color:var(--x-text)}
 
 /* ===== ticket upgrade (?up=1): our own screens in the existing style ===== */
-.tk .tag[data-cat="GA1"]{background:#9ad8ff}
-.tk .tag[data-cat="Premium"]{background:#ffdf0a}
-.tk .tag[data-cat="VIP"]{background:#7b49ff;color:#fff}
+.tk .tag[data-cat="GA1"],.etk .cat[data-cat="GA1"],.seatline .g[data-cat="GA1"]{background:var(--x-tier-ga1);color:var(--x-tier-ga1-fg)}
+.tk .tag[data-cat="Premium"],.etk .cat[data-cat="Premium"],.seatline .g[data-cat="Premium"]{background:var(--x-tier-prem);color:var(--x-tier-prem-fg)}
+.tk .tag[data-cat="VIP"],.etk .cat[data-cat="VIP"],.seatline .g[data-cat="VIP"]{background:var(--x-tier-vip);color:var(--x-tier-vip-fg)}
 .actions .btn{height:52px}
 
 /* ===== upgrade strip on the booking page: the shared one (../css/upgrade-strip.css, ../js/upgrade-strip.js); .x-strip has its DS3 tokens, further down ===== */

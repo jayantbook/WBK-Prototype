@@ -1,4 +1,4 @@
-// The "Ticket upgrades available for you" strip on a booking's tickets page (user's reference): gold tickets, the gold headline, one line
+// The upgrade strip on a booking's tickets page (user's reference): gold tickets, the gold headline, one line
 // under it and a chevron; the whole strip opens the upgrades. One template for both designs: DS3 (u3MtBanner in js/upgrades.js) and
 // Existing (X.upgradeBar in existing/js/upgrade.js). Styles: css/upgrade-strip.css.
 (function () {
@@ -17,6 +17,9 @@ const sub = w => {
 // act: the button's action attribute; assets: path to the shared assets folder; shine: milliseconds since the light started crossing it (Existing;
 // DS3 sets it itself, u3Shine)
 window.UPSTRIP = {
+  // the headline says what you gain at this venue (map: BOOKS[...].map in upgrades.js; vip: can anyone still move to VIP), the line under it what to do
+  title: (map, vip) => (map === 'stadium' ? 'Get a better match view' : map === 'club' && !vip ? 'Get a better stage view' : 'Get closer to the stage'),
+  count: (can, all) => (all === 1 ? 'Upgrade your ticket' : can < all ? 'Upgrade ' + can + ' of your ' + all + ' tickets' : can === 2 ? 'Upgrade both tickets' : 'Upgrade all ' + can + ' tickets'),
   html: o => '<div class="u3 u3-mtban"><button class="bc-pill' + (o.shine != null ? ' is-shine" style="--shine-at:' + -o.shine + 'ms' : '') + '" ' + o.act + '><span class="bc-spark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>'
     + '<span class="bc-upg-ic" aria-hidden="true"><img src="' + (o.assets || 'assets/') + 'ticket-upgrade-gold-sharp.png" alt="" width="76" height="76"></span>'
     + '<span class="bc-pill-tx"><span class="bc-upg-t">' + o.title + '</span>' + sub(o) + '</span>' + CHEV + '</button></div>'

@@ -1,0 +1,124 @@
+/* Venue map for events without seats (js/venue-map.js): --zc is the zone's tier colour. Colours from tokens only. */
+.vmap{display:block;width:100%;container-type:inline-size}
+/* the map shrinks with the phone, its words don't: they never go under 11px */
+@container (max-width:310px){.vm-t>*,.vm-yt>*{transform:scale(1.18)}.vm-s text{font-size:14px}.vm-st{font-size:13px}}
+.vmap svg{display:block;width:100%;height:auto;overflow:visible}
+.vmap [data-z=ga1]{--zc:var(--tier-ga1);--zf:var(--tier-ga1-fg)}
+.vmap [data-z=prem]{--zc:var(--tier-prem);--zf:var(--tier-prem-fg)}
+.vmap [data-z=vip]{--zc:var(--tier-vip);--zf:var(--tier-vip-fg)}
+.vm-stage{fill:var(--bg-tertiary);stroke:var(--border-secondary);stroke-width:1}
+.vm-line{fill:none;stroke:var(--border-secondary);stroke-width:1}
+.vmap text{font-family:var(--font);text-anchor:middle}
+.vm-st{fill:var(--content-secondary);font-size:10px;font-weight:600;letter-spacing:.12em}
+/* a zone at rest, the zone you hold (outlined) and the zone you move to (filled) */
+.vm-f{fill:color-mix(in srgb,var(--content-primary) 9%,transparent);stroke:transparent;stroke-width:1.5;transition:fill .25s,stroke .25s}
+.vm-p{opacity:.16;pointer-events:none;transition:opacity .25s}
+.vmap pattern circle{fill:var(--content-primary)}
+.vm-z.is-cur .vm-f{fill:color-mix(in srgb,var(--zc) 20%,transparent);stroke:var(--zc);stroke-dasharray:4 4}
+.vm-z.is-to .vm-f{fill:var(--zc);stroke:none}
+.vm-z.is-to .vm-p{opacity:.3}
+.vm-z.is-to pattern circle{fill:var(--zf)}
+.vm-z[data-act]{cursor:pointer}
+.vm-t{pointer-events:none}
+.vm-t rect{fill:var(--bg-primary);opacity:.75;transition:fill .25s,opacity .25s}
+.vm-t text{fill:var(--content-primary);font-size:12px;font-weight:600}
+.vm-t.is-to rect{fill:var(--bg-primary);opacity:1}
+.vm-z.is-out{opacity:.45}
+.vm-t.is-out text{fill:var(--content-secondary)}
+.vm-t.is-to text{fill:var(--content-primary);font-weight:700}
+/* the way from here to there: drawn once each time it changes */
+.vm-w{opacity:0;pointer-events:none}
+.vm-w.is-on{opacity:1}
+.vm-w path{fill:none;stroke:var(--bg-inverse);stroke-width:2;stroke-linecap:round;stroke-dasharray:1 6}
+.vm-w circle{fill:var(--bg-inverse);stroke:var(--bg-primary);stroke-width:2}
+.vm-w.is-on path{animation:vmway 1.2s linear infinite}
+@keyframes vmway{to{stroke-dashoffset:-14}}
+.vm-you{pointer-events:none}
+.vm-you circle{fill:var(--bg-inverse);stroke:var(--bg-primary);stroke-width:2}
+.vm-you .vm-dot{fill:var(--bg-accent);stroke:none}
+.vm-you .vm-ping{fill:var(--bg-inverse);stroke:none;opacity:.35;transform-box:fill-box;transform-origin:center;animation:vmping 2s ease-out infinite}
+@keyframes vmping{to{transform:scale(2.8);opacity:0}}
+/* what comes with the zone */
+.vm-s rect{fill:color-mix(in srgb,var(--content-primary) 6%,transparent);transition:fill .25s}
+.vm-s .vm-ic{fill:none;stroke:var(--content-secondary);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vm-s text{text-anchor:start;fill:var(--content-secondary);font-size:12px;font-weight:600}
+.vm-s{opacity:.5;transition:opacity .25s}
+.vm-s.is-on{opacity:1}
+.vm-s.is-on rect{fill:var(--bg-tertiary);stroke:var(--border-secondary);stroke-width:1}
+.vm-s.is-on .vm-ic{stroke:var(--content-primary)}
+.vm-s.is-on text{fill:var(--content-primary)}
+.vm-yt rect{fill:var(--bg-inverse)}
+.vm-yt text{fill:var(--content-inverse);font-size:12px;font-weight:600}
+.vmap--mini .vm-z.is-cur .vm-f{fill:var(--zc);stroke:none}
+.vmap--mini .vm-p{display:none}
+.vmap--mini .vm-f{fill:color-mix(in srgb,var(--content-primary) 14%,transparent)}
+.vmap--mini .vm-st{display:none}
+.vmap--mini .vm-stage{fill:var(--content-secondary);stroke:none}
+@media (prefers-reduced-motion:reduce){.vm-w.is-on path,.vm-you .vm-ping{animation:none}}
+
+/* ---------- Ticket upgrades: Choose a tier, Select tickets, the tier cards with a picture (js/upgrades.js) ---------- */
+.uz-tiers{display:flex;flex-direction:column;gap:12px;margin:0 20px 24px}
+.uz-from{display:flex;align-items:center;gap:16px;width:100%;padding:16px;border-radius:20px;background:var(--u3-bg-glow);box-shadow:inset 0 0 0 1px var(--border-tertiary);color:var(--content-primary);text-align:start;transition:transform .15s}
+.uz-from:active{transform:scale(.985)}
+.uz-from:focus-visible{outline:2px solid var(--border-primary);outline-offset:2px}
+.uz-from .vmap{flex:none;width:124px}
+.uz-from__tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.uz-from .wi{flex:none;color:var(--content-secondary)}
+/* a tier or a ticket that can't move up: there, but off. The reason stays easy to read */
+.uz-from:disabled{background:none;cursor:default}
+.uz-from:disabled:active{transform:none}
+.uz-from:disabled .vmap{opacity:.4;filter:saturate(.4)}
+.uz-from:disabled .u3-c1,.uz-tk.is-off .u3-c1{color:var(--content-secondary)}
+.uz-ph figcaption{position:absolute;inset-inline:0;bottom:0;padding:20px 12px 8px;background:linear-gradient(transparent,color-mix(in srgb,var(--surface-base) 75%,transparent));color:var(--content-primary)}
+/* the tickets themselves: the app's ticket shape. Two layers behind the words, both notched where the stub tears off: the outline, then the face 1px inside it, so the line follows the notches */
+.uz-tk{--nx:76px;--line:var(--border-tertiary);--face:var(--bg-secondary);--stub:color-mix(in srgb,var(--zc) 18%,var(--bg-secondary));position:relative;isolation:isolate;display:flex;align-items:center;width:100%;min-height:76px;border-radius:16px;color:var(--content-primary);text-align:start}
+[dir=rtl] .uz-tk{--nx:calc(100% - 76px)}
+.uz-tk+.uz-tk{margin-top:12px}
+.uz-tk[data-tier=ga1]{--zc:var(--tier-ga1)}
+.uz-tk[data-tier=prem]{--zc:var(--tier-prem)}
+.uz-tk[data-tier=vip]{--zc:var(--tier-vip)}
+/* ticked: the whole ticket lights up in its tier's colour, no white line */
+.uz-tk[aria-checked=true]{--line:color-mix(in srgb,var(--zc) 70%,var(--bg-secondary));--face:color-mix(in srgb,var(--zc) 9%,var(--bg-secondary));--stub:color-mix(in srgb,var(--zc) 34%,var(--bg-secondary))}
+.uz-tk::before,.uz-tk::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:16px;background:var(--line);--r:8px;-webkit-mask:radial-gradient(circle var(--r) at var(--nx) var(--ny,0px),transparent calc(100% - .5px),var(--bg-inverse)) top/100% 51% no-repeat,radial-gradient(circle var(--r) at var(--nx) calc(100% - var(--ny,0px)),transparent calc(100% - .5px),var(--bg-inverse)) bottom/100% 51% no-repeat;mask:radial-gradient(circle var(--r) at var(--nx) var(--ny,0px),transparent calc(100% - .5px),var(--bg-inverse)) top/100% 51% no-repeat,radial-gradient(circle var(--r) at var(--nx) calc(100% - var(--ny,0px)),transparent calc(100% - .5px),var(--bg-inverse)) bottom/100% 51% no-repeat;transition:background-color .15s}
+.uz-tk::after{inset:1px;border-radius:15px;--r:9px;--ny:-1px;--nx:75px;background:linear-gradient(var(--stub),var(--stub)) 0 0/var(--nx) 100% no-repeat,var(--face)}
+[dir=rtl] .uz-tk::after{--nx:calc(100% - 75px);background:linear-gradient(var(--stub),var(--stub)) 100% 0/75px 100% no-repeat,var(--face)}
+.uz-tk.is-off{--face:var(--bg-primary);--stub:color-mix(in srgb,var(--zc) 8%,var(--bg-primary))}
+.uz-tk.is-off .u3-badge{opacity:.4}
+.uz-tk.is-off:active{transform:none}
+.uz-tk:focus-visible{outline:2px solid var(--border-primary);outline-offset:3px}
+.uz-tk:active{transform:scale(.99)}
+.uz-tk__stub{flex:none;align-self:stretch;width:76px;margin-block:14px;display:grid;place-items:center;border-inline-end:1.5px dashed var(--border-secondary);box-sizing:border-box}
+#screen .uz-tk__stub .u3-badge{width:44px;height:33px;font-size:13px;line-height:18px;letter-spacing:.1px}
+.uz-tk__tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding:12px 8px 12px 16px}
+[dir=rtl] .uz-tk__tx{padding:12px 16px 12px 8px}
+.uz-tk .u3-check{margin-inline-end:16px}
+.uz-swap{margin-top:16px;padding-inline:20px}
+/* tier card with a picture: the view first, then the price and what you gain as icons */
+.uz-map{margin:0 20px 12px}
+.u3-tier.uz-card{gap:12px;padding:0 0 16px;overflow:hidden}
+.uz-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px var(--border-tertiary)}   /* the border runs over the picture too */
+.uz-card.is-on::after{box-shadow:inset 0 0 0 1px var(--border-primary)}
+.uz-ph{position:relative;margin:0}
+.uz-ph :is(img,svg.u3-stand__scene){display:block;width:100%;height:168px;object-fit:cover}
+.uz-card.is-soldout .uz-ph{filter:saturate(.2) brightness(.6)}
+.uz-card>:not(.uz-ph,.v2-radio){margin-inline:16px}
+.uz-card .v2-radio:not(.is-on){background:color-mix(in srgb,var(--surface-base) 45%,transparent)}
+.uz-card .v2-radio{top:12px;inset-inline-end:12px}
+.uz-card__hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.uz-card__hd>div{min-width:0}
+:is(#screen,.v2-car) .uz-card .u3-tier__name{width:auto;justify-content:flex-start;padding-inline-end:0}
+.uz-card .u3-tier__notes{gap:6px;margin-bottom:0}
+.uz-card .u3-seatsleft{margin:0}
+.uz-card .u3-tier__desc{white-space:normal;overflow:visible;text-overflow:clip}
+.uz-card .u3-tprice{flex:none;align-items:flex-end;margin:0}
+.uz-gain{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-block:0;padding:0;list-style:none}
+.uz-gain li{display:flex;align-items:center;gap:8px;min-width:0;font-size:13px;line-height:18px;color:var(--content-primary)}
+.uz-gain li>span:first-child{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--bg-tertiary)}
+.uz-more{align-self:flex-start;min-height:24px}
+.uz-sheetmap{margin:16px 0 0}
+.uz-mapnote{margin:8px 0 0}
+.uz-pitch{fill:color-mix(in srgb,var(--content-positive) 55%,var(--surface-base));stroke:var(--bg-inverse);stroke-width:1.5;stroke-opacity:.6}
+.uz-lines{fill:none;stroke:var(--bg-inverse);stroke-width:1.5;stroke-opacity:.6}
+/* the ticket's codes: a zone name is longer than a gate letter */
+body[data-flow] #sheet-wrap .u-sheet[data-tier]:not(.uq-pass) .pq-card .pq-codes.zn>div:last-child b{font-size:22px!important}
+.uz-goal{stroke-width:2.5;stroke-opacity:1}

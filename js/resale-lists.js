@@ -100,7 +100,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-act=
       const p = (r, a) => (cx + r * Math.cos(a * Math.PI / 180)).toFixed(1) + ' ' + (cy + r * Math.sin(a * Math.PI / 180)).toFixed(1);
       return `M${p(r1, a1)} A${r1} ${r1} 0 0 1 ${p(r1, a2)} L${p(r2, a2)} A${r2} ${r2} 0 0 0 ${p(r2, a1)}Z`;
     };
-    const rings = [[38, 74], [80, 116], [122, 158]], cuts = [[22, 62], [66, 114], [118, 158]];
+    const n = ev.zones.length, wd = (120 - 6 * (n - 1)) / n, rings = ev.zones.map((_, i) => [38 + i * (wd + 6), 38 + i * (wd + 6) + wd]), cuts = [[22, 62], [66, 114], [118, 158]];
     const on = new Set(ev.rows.map(r => r[1]));
     let s = '';
     ev.zones.forEach(([code, z, name], i) => {
