@@ -3006,13 +3006,13 @@ function uvPage() {
     + '<div class="uv-main"><div class="uv-tt"><h1 class="u3-t-title-section u3-c1">Choose your upgrade</h1>' + (one ? '' : '<button class="u3-btn u3-btn--secondary u3-btn--s" data-act="u_cmpall" aria-label="Compare tiers">Compare</button>') + '</div>'
     + '<div class="uv-list" role="radiogroup" aria-label="Upgrade options">' + tg.map(row).join('') + '</div></div></div></div>' + (pick ? foot.innerHTML : none);
 }
-// the photo takes the room the tiers leave between the header and the total, so everything shows without scrolling where the phone allows it
+// the photo takes the room the tiers leave between the header and the total, so everything shows without scrolling where the phone allows it (the big map needs more room than a photo: 280)
 function uvFit() {
   const sc = document.getElementById('screen'), body = sc && sc.querySelector('.uv'); if (!body) return;
   const k = sc.getBoundingClientRect().width / sc.offsetWidth || 1, top = sc.getBoundingClientRect().top, px = r => r / k, hd = px(sc.querySelector('.hdr').getBoundingClientRect().bottom - top);
   const dk = sc.querySelector('.u3-dockwrap'), foot = dk ? px(sc.getBoundingClientRect().bottom - dk.getBoundingClientRect().top) : 144, main = body.querySelector('.uv-main').offsetHeight;
   body.style.setProperty('--uv-hd', Math.round(hd) + 'px'); body.style.setProperty('--uv-foot', Math.round(foot) + 'px');
-  body.style.setProperty('--uv-hero', Math.round(Math.max(hd + 190, Math.min(460, sc.offsetHeight - foot - main - 12))) + 'px');
+  body.style.setProperty('--uv-hero', Math.round(Math.max(hd + (body.querySelector('.is-map') ? 280 : 190), Math.min(460, sc.offsetHeight - foot - main - 12))) + 'px');
 }
 window.addEventListener('resize', () => { if (S.screen === 'ucfg' && v3On()) uvFit(); });
 

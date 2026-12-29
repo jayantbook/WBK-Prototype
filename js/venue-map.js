@@ -37,6 +37,7 @@ function html(kind, o) {
   const label = LAB[id](to);
   const zone = t => '<g class="vm-z' + (t === cur ? ' is-cur' : '') + (t === to ? ' is-to' : '') + (out.includes(t) ? ' is-out' : '') + '" data-z="' + t + '"' + (o.act && t !== cur && o.can && o.can.includes(t) ? ' data-act="' + o.act + '" data-t="' + t + '"' : '') + '><path class="vm-f" d="' + z[t].d + '"/><path class="vm-p" fill="url(#' + id + ')" d="' + z[t].d + '"/></g>';
   const tag = t => { const [x, y] = z[t].at, txt = name(t) + (out.includes(t) ? ' sold out' : ''), w = txt.length * 6.6 + 18; return '<g class="vm-t' + (t === cur ? ' is-cur' : '') + (t === to ? ' is-to' : '') + (out.includes(t) ? ' is-out' : '') + '" data-z="' + t + '" transform="translate(' + x + ' ' + y + ')"><rect x="' + (-w / 2).toFixed(1) + '" y="-10" width="' + w.toFixed(1) + '" height="20" rx="10"/><text y="4">' + txt + '</text></g>'; };
+  // "You’re in GA1" already names the zone you hold (a stadium has two ends, so its label stays on the other one)
   // what comes with a zone, drawn where it is: lit when the zone on show includes it
   const spot = (k, ico, txt, x) => { const on = (o.perks || {})[k] || []; return '<g class="vm-s' + (on.includes(to) ? ' is-on' : '') + '" data-for="' + on.join(' ') + '" transform="translate(' + x + ' 162)"><rect width="100" height="30" rx="10"/>' + glyph(ico, 10, 7, 16) + '<text x="33" y="19.300">' + txt + '</text></g>'; };
   const spots = o.mini ? '' : spot('lounge', 'sofa', 'Lounge', 8) + spot('fast', 'zap', 'Fast-track', 242);
@@ -44,7 +45,7 @@ function html(kind, o) {
   const you = o.mini || !cur ? '' : '<g class="vm-you" transform="translate(' + z[cur].pin.join(' ') + ')"><circle class="vm-ping" r="6"/><circle r="6"/><circle class="vm-dot" r="2.500"/><g class="vm-yt" transform="translate(0 21)"><rect x="' + (-youW / 2) + '" y="-10" width="' + youW + '" height="20" rx="10"/><text y="4">' + youT + '</text></g></g>';
   const way = o.mini || !cur ? '' : ORDER.filter(t => t !== cur && z[t]).map(t => '<g class="vm-w' + (t === to ? ' is-on' : '') + '" data-z="' + t + '"><path d="' + path(z, cur, t) + '"/><circle cx="' + z[t].pin[0] + '" cy="' + z[t].pin[1] + '" r="5"/></g>').join('');
   return '<div class="vmap' + (o.mini ? ' vmap--mini' : '') + '" data-kind="' + kind + '" data-to="' + (to || '') + '" data-id="' + id + '" data-out="' + out.join(' ') + '"><svg viewBox="' + (o.mini ? '0 0 350 172' : '0 0 350 194') + '" role="img" aria-label="' + label + '"><defs><pattern id="' + id + '" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.500" cy="4.500" r="1.300"/></pattern></defs>'
-    + ORDER.map(zone).join('') + K.front + way + (o.mini ? '' : ORDER.map(tag).join('')) + you + spots + '</svg>'
+    + ORDER.map(zone).join('') + K.front + way + (o.mini ? '' : ORDER.filter(t => !(o.you && t === cur && kind !== 'stadium')).map(tag).join('')) + you + spots + '</svg>'
     + '</div>';
 }
 // move the highlight to another zone (the map on show keeps everything else)
