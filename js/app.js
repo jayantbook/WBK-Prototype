@@ -2042,6 +2042,7 @@ function placeIntro() {
   } else if (!merged && side.classList.contains('merged')) {
     tbL.prepend(brand); tbR.prepend(demo); tbR.append(reset);
     side.append(head, body); shell.insertBefore(intro, side.nextSibling);
+    body.prepend(...document.getElementById('sideScroll').children);   // cards other scripts added there (Flow, Design) go back too, or they would be removed with it
     ['sideHdr', 'sideScroll', 'sideFoot'].forEach(id => { const e = document.getElementById(id); e && e.remove(); });
     intro.classList.remove('in-side'); side.classList.remove('merged');
   }
