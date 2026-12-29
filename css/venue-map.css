@@ -71,18 +71,15 @@
 .uz-from:disabled .u3-c1,.uz-tk.is-off .u3-c1{color:var(--content-secondary)}
 .uz-ph figcaption{position:absolute;inset-inline:0;bottom:0;padding:20px 12px 8px;background:linear-gradient(transparent,color-mix(in srgb,var(--surface-base) 75%,transparent));color:var(--content-primary)}
 /* the tickets themselves: the app's ticket shape. Two layers behind the words, both notched where the stub tears off: the outline, then the face 1px inside it, so the line follows the notches */
-.uz-tk{--nx:76px;--line:var(--border-tertiary);--face:var(--bg-secondary);--stub:color-mix(in srgb,var(--zc) 18%,var(--bg-secondary));position:relative;isolation:isolate;display:flex;align-items:center;width:100%;min-height:76px;border-radius:16px;color:var(--content-primary);text-align:start}
+.uz-tk{--nx:76px;--line:var(--border-tertiary);--face:var(--u3-bg-glow);position:relative;isolation:isolate;display:flex;align-items:center;width:100%;min-height:76px;border-radius:16px;color:var(--content-primary);text-align:start}
 [dir=rtl] .uz-tk{--nx:calc(100% - 76px)}
 .uz-tk+.uz-tk{margin-top:12px}
-.uz-tk[data-tier=ga1]{--zc:var(--tier-ga1)}
-.uz-tk[data-tier=prem]{--zc:var(--tier-prem)}
-.uz-tk[data-tier=vip]{--zc:var(--tier-vip)}
-/* ticked: the whole ticket lights up in its tier's colour, no white line */
-.uz-tk[aria-checked=true]{--line:color-mix(in srgb,var(--zc) 70%,var(--bg-secondary));--face:color-mix(in srgb,var(--zc) 9%,var(--bg-secondary));--stub:color-mix(in srgb,var(--zc) 34%,var(--bg-secondary))}
+/* ticked: the same grey gradient card with a white line, as on Choose your upgrade (owner, 29 Dec) */
+.uz-tk[aria-checked=true]{--line:var(--border-primary)}
 .uz-tk::before,.uz-tk::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:16px;background:var(--line);--r:8px;-webkit-mask:radial-gradient(circle var(--r) at var(--nx) var(--ny,0px),transparent calc(100% - .5px),var(--bg-inverse)) top/100% 51% no-repeat,radial-gradient(circle var(--r) at var(--nx) calc(100% - var(--ny,0px)),transparent calc(100% - .5px),var(--bg-inverse)) bottom/100% 51% no-repeat;mask:radial-gradient(circle var(--r) at var(--nx) var(--ny,0px),transparent calc(100% - .5px),var(--bg-inverse)) top/100% 51% no-repeat,radial-gradient(circle var(--r) at var(--nx) calc(100% - var(--ny,0px)),transparent calc(100% - .5px),var(--bg-inverse)) bottom/100% 51% no-repeat;transition:background-color .15s}
-.uz-tk::after{inset:1px;border-radius:15px;--r:9px;--ny:-1px;--nx:75px;background:linear-gradient(var(--stub),var(--stub)) 0 0/var(--nx) 100% no-repeat,var(--face)}
-[dir=rtl] .uz-tk::after{--nx:calc(100% - 75px);background:linear-gradient(var(--stub),var(--stub)) 100% 0/75px 100% no-repeat,var(--face)}
-.uz-tk.is-off{--face:var(--bg-primary);--stub:color-mix(in srgb,var(--zc) 8%,var(--bg-primary))}
+.uz-tk::after{inset:1px;border-radius:15px;--r:9px;--ny:-1px;--nx:75px;background:var(--face)}
+[dir=rtl] .uz-tk::after{--nx:calc(100% - 75px)}
+.uz-tk.is-off{--face:var(--bg-primary)}
 .uz-tk.is-off .u3-badge{opacity:.4}
 .uz-tk.is-off:active{transform:none}
 .uz-tk:focus-visible{outline:2px solid var(--border-primary);outline-offset:3px}
