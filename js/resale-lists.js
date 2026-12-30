@@ -10,7 +10,7 @@ window.BELL_X = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" str
 // Notify me / Alert on taps (eb_alert, rl_alert): the page redraws the button, so mark the new one to play the tap animation (.al-tap, css/event-buy.css)
 document.addEventListener('click', e => { const b = e.target.closest('[data-act="eb_alert"],[data-a="eb_alert"],[data-act="rl_alert"],[data-a="rl_alert"],[data-act="enotify"],[data-act="u_resellnotify"],[data-a="rs-notify"],[data-a="rs-tknotify"]'); if (!b) return;
   const k = b.dataset.a === 'rs-tknotify' ? `.etk[data-seat="${b.closest('.etk').dataset.seat}"] .rs-ntf button` : b.dataset.a === 'rs-notify' ? '.bs [data-a="rs-notify"]' : b.dataset.act === 'u_resellnotify' ? '.drawer [data-act="u_resellnotify"]' : b.closest('.eb-cant') ? '.eb-cant button' : b.dataset.act === 'enotify' ? '.dock [data-act="enotify"]' : '.rll-notify';
-  setTimeout(() => { const n = document.querySelector(k); if (!n) return; n.classList.remove('al-tap'); void n.offsetWidth; n.classList.add('al-tap'); setTimeout(() => n.classList.remove('al-tap'), 900); }, 0); }, true);   // after the page's own click handler has redrawn
+  setTimeout(() => { const n = document.querySelector(k); if (!n || (window.NOTIF && !NOTIF.on())) return;   /* notifications are off: nothing was turned on yet */ n.classList.remove('al-tap'); void n.offsetWidth; n.classList.add('al-tap'); setTimeout(() => n.classList.remove('al-tap'), 900); }, 0); }, true);   // after the page's own click handler has redrawn
 (function () {
   const ZONE = { a: 'zA', b: 'zB', c: 'zC' };
   // poster: square, used for the thumbnail, the Event Detail picture and the page tint

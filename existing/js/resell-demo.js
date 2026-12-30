@@ -106,7 +106,7 @@
   });
 
   const load = () => {
-    try { localStorage.removeItem(MKEY); } catch (e) {}
+    try { localStorage.removeItem(MKEY); ['.seller', '.buyer'].forEach(k => localStorage.removeItem('wbk.notif' + k)); } catch (e) {}   // both phones: notifications not asked yet
     seen = {};
     try { const c = Object.assign(read(), START); ['rcap', 'rsx', 'rsBlock'].forEach(k => delete c[k]); c.rlist = (c.rlist || []).filter(l => !(l.ids || []).some(id => /^el/.test(id)));   // the DS3 reseller's demo listings go too
       localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {}   // resellers can ask up to 50% more; old Version (rsx) and This ticket (rsBlock) values go
