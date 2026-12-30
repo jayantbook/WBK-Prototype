@@ -915,6 +915,7 @@ body:has(.revcard.on) #app>.sb{background:var(--x-bg)}
 .bs.rs-alert{position:relative}.rs-x{position:absolute;top:12px;right:12px}
 .bs.rs-alert .foot{border-top:0;padding-top:4px}   /* no line above the button, as in DS3 */
 .bs.rs-alert p{margin:10px 24px 20px}
+.bs.rs-alert .btn{border-radius:999px}   /* Notifications are off, Your alert is on: fully rounded, as in DS3 */
 /* The same sheet on the DS3 buy pages: sizes, corners and buttons of the DS3 sheet (../css/styles.css .drawer, ../css/resale-setup.css .rs-bellsh) */
 .dim.rs-ds3{background:var(--overlayer)}
 .rs-ds3 .bs.rs-alert{padding-bottom:34px;border-top:1px solid var(--border-tertiary);border-radius:38px 38px 0 0;background:var(--bg-secondary);color:var(--content-primary)}
