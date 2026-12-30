@@ -24,7 +24,7 @@ window.rsxCanSell = canSell;
 
 // another window changed the resale setup (the resell demo's organiser, another tab): take it into this page's own copy,
 // so this page does not save its old values over it later
-window.addEventListener('storage', e => { if (e.key !== KEY || !window.__uCtx) return; let st = {}; try { st = JSON.parse(e.newValue) || {}; } catch (x) { return; }
+window.addEventListener('storage', e => { if (e.key === NOTIF.KEY) { syncPanel(); return; } if (e.key !== KEY || !window.__uCtx) return; let st = {}; try { st = JSON.parse(e.newValue) || {}; } catch (x) { return; }
   const u = U(); let changed = false; PK.concat('rcap').forEach(k => { if (k in st && u[k] !== st[k]) { u[k] = st[k]; changed = true; } });
   // and show it right away: the open page redraws where it is (the organiser switching cases in the resell demo)
   if (changed && typeof draw === 'function') { const sc = document.querySelector('#screen .ebk, #screen .rll, #screen .body'), y = sc ? sc.scrollTop : 0; draw(); const n = document.querySelector('#screen .ebk, #screen .rll, #screen .body'); if (n) n.scrollTop = y; } });
@@ -81,6 +81,8 @@ function syncSold() {
   el.querySelectorAll('button').forEach(b => { const on = b.dataset.rsold === v, no = off && b.dataset.rsold !== 'none'; if (b.classList.contains('on') !== on) b.classList.toggle('on', on); setAttr(b, 'aria-pressed', on); if (b.disabled !== no) b.disabled = no; });
   setAttr(el, 'data-none', off ? 1 : 0); setTxt(el.querySelector('.rsx-note'), !off ? '' : RX().on && RX().t !== 'off' ? 'Set This ticket to Fine to use Listed and Resold.' : 'Open resell to use Listed and Resold.');
 }
+// Phone notifications (js/notify-ask.js): what Notify me does first
+const NF_HTML = '<div class="in-sw rsx-row" data-rsx="notif"><span class="in-k">Phone notifications</span><div class="seg" role="group" aria-label="Phone notifications">' + [['ask', 'Not asked'], ['on', 'Allowed'], ['blocked', 'Blocked']].map(([v, l]) => '<button type="button" data-nfset="' + v + '">' + l + '</button>').join('') + '</div></div>';
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#uPanel [data-rsold]'); if (!b || !window.RS_SET) return; e.stopPropagation(); RS_SET(b.dataset.rsold); }, true);
 let rbReset = false;
 function syncPanel() {
@@ -88,7 +90,7 @@ function syncPanel() {
   const row = rs.closest('.in-sw'); if (!row) return;
   if (!document.querySelector('#uPanel .rsx-row')) {
     row.insertAdjacentHTML('beforebegin', segHtml('rsol') + ORG_HTML + segHtml('rtype') + segHtml('rstage'));
-    row.insertAdjacentHTML('afterend', segHtml('rlots') + segHtml('rwhy') + segHtml('rwho') + SOLD_HTML);
+    row.insertAdjacentHTML('afterend', segHtml('rlots') + segHtml('rwhy') + segHtml('rwho') + NF_HTML + SOLD_HTML);
     row.classList.add('rsx-res');
   }
   const u = U(), r = RX(), shown = row.style.display !== 'none' && !row.hidden;
@@ -112,6 +114,7 @@ function syncPanel() {
   // only Solution and This ticket show (This ticket: not for Never, where it changes nothing); Event type and Primary sale stay hidden (the card clicks them)
   document.querySelectorAll('#uPanel .rsx-row').forEach(el => {
     const k = el.dataset.rsx, v = u[k] || DEF[k];
+    if (k === 'notif') { el.classList.toggle('rsx-hide', !shown || DEMO || r.t === 'off'); const now = NOTIF.get(); el.querySelectorAll('button').forEach(b => { const on = b.dataset.nfset === now; if (b.classList.contains('on') !== on) b.classList.toggle('on', on); setAttr(b, 'aria-pressed', on); }); return; }
     if (k === 'rsold') { el.classList.toggle('rsx-hide', !shown || DEMO || document.body.dataset.design === 'existing'); return; }   // the demo has a real buyer
     el.classList.toggle('rsx-hide', !shown || !(k === 'rsol' || (k === 'rlots' && (r.min || document.body.dataset.design !== 'existing') && open && !DEMO) || (k === 'rwhy' && r.t !== 'off') || (k === 'rwho' && !r.min && r.t !== 'off' && r.why !== 'ev' && !DEMO && document.body.dataset.design !== 'existing')));
     el.querySelectorAll('button').forEach(b => { const on = b.dataset.v === v; if (b.classList.contains('on') !== on) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } });
@@ -298,14 +301,25 @@ setTimeout(ebSync, 0);   // after upgrades.js has made UBOOK
 // alertSheet). Built on the centred confirm sheet (.u-confirm). X or a tap outside closes it. Just turned on (S.bellNew): a white Okay. Opened again from Alert on: Turn off alert.
 // S.bell: 'sell' (seller, U.resellAlert), 'org' (buyer, tell me if resale opens, U.buyerAlert), 'listed' (buyer, nothing listed yet, S.rlAlert), 'tn' (Tribute Night, S.e.notify)
 const IF_ORG = 'if the organiser opens resell';
+const bellWhen = k => k === 'listed' ? 'when tickets are listed' : k === 'sell' && (RX().min || RX().t === 'def') ? 'when resell opens' : RX().min ? 'if resell opens' : IF_ORG;
 const alertSheet = k => '<div class="drawer u-sheet u-confirm rs-bellsh" role="dialog" aria-labelledby="uSheetT">' + bi('close', 'sheetx') + '<div class="db u-cf"><span class="u-cf-ic" aria-hidden="true">' + (window.BELL_ON || '') + '</span><div class="u-cf-t" id="uSheetT">Your alert is on</div>'
-  + '<p class="u-cf-p">We’ll tell you ' + (k === 'listed' ? 'when tickets are listed' : k === 'sell' && (RX().min || RX().t === 'def') ? 'when resell opens' : RX().min ? 'if resell opens' : IF_ORG) + '. ' + (k === 'sell' ? 'Then you can list your ticket for resell.' : 'Then you can buy a resell ticket.') + '</p></div>'
+  + '<p class="u-cf-p">We’ll tell you ' + bellWhen(k) + '. ' + (k === 'sell' ? 'Then you can list your ticket for resell.' : 'Then you can buy a resell ticket.') + '</p></div>'
   + '<div class="u-cf-b">' + (S.bellNew ? '<button class="btn" data-act="sheetx">Okay</button>' : '<button class="btn sec" data-act="rs_belloff" data-k="' + k + '">' + window.BELL_X + 'Turn off alert</button>') + '</div></div>';
 // saved with the prototype's settings, so it is still on when they come back (both designs read it)
 const saveAlert = (key, on) => { U()[key] = on; let c = {}; try { c = JSON.parse(localStorage.getItem('wbk.tu.v1')) || {}; } catch (e) {} c[key] = on; try { localStorage.setItem('wbk.tu.v1', JSON.stringify(c)); } catch (e) {} };
 const setBuyer = on => saveAlert('buyerAlert', on);
 // was: the alert was already on before this tap
-const openBell = (k, was) => { S.bellNew = !was; const sc = document.querySelector('#screen .ebk, #screen .rll, #screen .body'), y = sc ? sc.scrollTop : 0; S.bell = k; S.sheet = 'rsbell'; draw(); const n = document.querySelector('#screen .ebk, #screen .rll, #screen .body'); if (n) n.scrollTop = y; };
+const openOver = sh => { const sc = document.querySelector('#screen .ebk, #screen .rll, #screen .body'), y = sc ? sc.scrollTop : 0; S.sheet = sh; draw(); const n = document.querySelector('#screen .ebk, #screen .rll, #screen .body'); if (n) n.scrollTop = y; };   // the page stays where it was
+const openBell = (k, was) => { S.bellNew = !was; S.bell = k; openOver('rsbell'); };
+// Notify me while the phone's notifications are off (js/notify-ask.js): this sheet comes first, and no alert is saved until they are on.
+// Then the tapped Notify me (S.nfAct) runs again and "Your alert is on" shows
+const NF_K = a => ({ u_resellnotify: 'sell', rs_rownotify: 'sell', enotify: 'tn', eb_alert: 'org', rl_alert: EBUY.openFor(S.rlId) ? 'listed' : 'org' })[a];
+const nfHas = a => a === 'enotify' ? !!(S.e && S.e.notify) : a === 'eb_alert' ? !!(S.eb && S.eb.alert) : a === 'rl_alert' ? (EBUY.openFor(S.rlId) ? !!S.rlAlert : !!U().buyerAlert) : !!RX().alert;   // already on: its sheet opens as before
+const notifSheet = () => { const c = NOTIF.copy(bellWhen(NF_K(S.nfAct))); return '<div class="drawer u-sheet u-confirm rs-bellsh rs-nfsh" role="dialog" aria-labelledby="uSheetT">' + bi('close', 'sheetx') + '<div class="db u-cf"><span class="u-cf-ic" aria-hidden="true">' + window.BELL_X + '</span><div class="u-cf-t" id="uSheetT">' + c.t + '</div>'
+  + '<p class="u-cf-p">' + c.p + '</p></div><div class="u-cf-b"><button class="btn" data-act="rs_nfgo">' + c.go + '</button><button class="btn sec" data-act="sheetx">Not now</button></div></div>'; };
+// Sidebar: Phone notifications. Not allowed any more = the alerts go off too, so Notify me can be tried again
+const clearAlerts = () => { ['resellAlert', 'buyerAlert'].forEach(k => U()[k] && saveAlert(k, false)); S.rlAlert = false; if (S.eb) S.eb.alert = false; if (S.e) S.e.notify = false; if (['rsbell', 'rsnotif'].includes(S.sheet)) S.sheet = null; };
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#uPanel [data-nfset]'); if (!b) return; e.stopPropagation(); NOTIF.set(b.dataset.nfset); if (!NOTIF.on()) clearAlerts(); syncPanel(); openOver(S.sheet); }, true);
 const BOUGHT_WHY = ['It was a gift from the organiser', 'You asked for a refund', 'This ticket type can’t be resold'];
 // Were these tickets bought on resale (a booking made on the Resell lists, d.resale)? The tapped ticket, else the open booking's tickets
 const allBought = ids => { const nos = ids.map(id => (/^el(.+)_\d+$/.exec(id) || [])[1]).filter(Boolean), os = window.EBUY ? EBUY.orders() : [];
@@ -332,7 +346,7 @@ function init() {
   // "Reset prototype": tickets bought on this page's event pages go too, so Bookings starts without them (an Elissa
   // booking shows only once its tickets are bought). The page reloads so the bookings made from them go as well.
   const rsReset = document.getElementById('reset');
-  if (rsReset && !DEMO) rsReset.addEventListener('click', () => { if (!window.EBUY) return;
+  if (rsReset && !DEMO) rsReset.addEventListener('click', () => { NOTIF.reset(); syncPanel(); if (!window.EBUY) return;
     const all = EBUY.orders(), keep = all.filter(d => (d.who || '') !== WHO); if (keep.length === all.length) return;
     try { localStorage.setItem(EBUY.OKEY, JSON.stringify(keep)); } catch (e) {} setTimeout(() => location.reload(), 0); });
   // Resell tab page in DS3 (same content as existing/js/resell.js V.resales; Figma Resell tickets 9112:13032)
@@ -373,6 +387,7 @@ function init() {
   };
   SHEETS.uresell = resellSheet;
   SHEETS.rsbell = () => alertSheet(S.bell);
+  SHEETS.rsnotif = notifSheet;
   elSummary(); mt2More();
   { const d = window.draw; window.draw = function () { const r = d.apply(this, arguments); try { soldView(); } catch (e) { console.warn('sold tickets', e); } try { syncSold(); } catch (e) {} return r; }; }
   setTimeout(demoDs3, 0);   // after ebSync has run
@@ -469,6 +484,11 @@ function init() {
     const elDone = S.e && S.e.zone === 'el' && (S.screen === 'etdone');
     if (elDone && a === 'close') { S.e = null; S.screen = 'rll'; S.rlEdp = true; S.sheet = null; draw(); top(); return true; }
     if (S.e && S.e.zone === 'el' && a === 'etickets') { const i = S.e.bk; S.e = null; S.rlEdp = false; S.sheet = null; if (window.UBOOK && i != null) UBOOK.open(i); return true; }
+    // Notify me while the phone's notifications are off: "Notifications are off" first
+    if (NF_K(a) && !NOTIF.on() && !nfHas(a)) { S.nfAct = a; openOver('rsnotif'); return true; }
+    if (a === 'rs_nfgo') { const act = S.nfAct, over = act === 'u_resellnotify' ? 'uresell' : null;
+      NOTIF.go(document.getElementById('phone'), () => { syncPanel(); S.sheet = over; window.venueIntercept(act, el); },
+        refused => { syncPanel(); openOver(refused ? null : 'rsnotif'); }); return true; }
     // Notify me / Alert on: the alert sheet
     // seller: the open sheet turns into it. Turning an alert on or off sends no email, only resale opening does
     if (a === 'u_resellnotify') { S.bellNew = true; saveAlert('resellAlert', true); draw(); return true; }
